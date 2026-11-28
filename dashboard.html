@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<!-- Adcash library: loaded once; the interstitial is requested only when a visitor chooses PDF/Word export. -->
+<script id="aclib" async src="https://acscdn.com/script/aclib.js"></script>
 
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4527272567990433"
      crossorigin="anonymous"></script>
@@ -5585,12 +5587,12 @@ function renderMergedPaper(value){
   wrap.appendChild(bar);
   document.getElementById("chatArea").appendChild(wrap);
   document.getElementById("downloadMergedPdfBtn")?.addEventListener("click", async () => {
-    const includeMonkeyScout = await chooseMonkeyScoutFooter();
-    if (includeMonkeyScout !== null) downloadMergedAsPDF(includeMonkeyScout);
+    const allowed = await runAdcashDownloadGate();
+    if (allowed) downloadMergedAsPDF(false); // Export without Monkey Scout branding.
   });
   document.getElementById("downloadMergedDocxBtn")?.addEventListener("click", async () => {
-    const includeMonkeyScout = await chooseMonkeyScoutFooter();
-    if (includeMonkeyScout !== null) downloadMergedAsDocx(includeMonkeyScout);
+    const allowed = await runAdcashDownloadGate();
+    if (allowed) downloadMergedAsDocx(false); // Export without Monkey Scout branding.
   });
 }
 
@@ -5969,6 +5971,93 @@ function buildMergedExportDocument(){
     throw new Error("Export content looks empty. Open the merged paper on screen, then try Download again.");
   }
   return doc;
+}
+
+/*
+ * Adcash download gate.
+ * Adcash's interstitial API does not expose a documented close callback here,
+ * so the site does not pretend to detect the close event. The visitor closes
+ * the ad when its own close control appears, then confirms Continue below.
+ */
+let adcashDownloadGateActive = false;
+
+function loadAdcashLibrary(timeoutMs = 4500) {
+  return new Promise(resolve => {
+    if (window.aclib && typeof window.aclib.runInterstitial === "function") {
+      resolve(true);
+      return;
+    }
+    let script = document.getElementById("aclib");
+    if (!script) {
+      script = document.createElement("script");
+      script.id = "aclib";
+      script.async = true;
+      script.src = "https://acscdn.com/script/aclib.js";
+      document.head.appendChild(script);
+    }
+    let settled = false;
+    const finish = value => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      script.removeEventListener("load", onLoad);
+      script.removeEventListener("error", onError);
+      resolve(value);
+    };
+    const onLoad = () => finish(!!(window.aclib && typeof window.aclib.runInterstitial === "function"));
+    const onError = () => finish(false);
+    const timer = setTimeout(() => finish(!!(window.aclib && typeof window.aclib.runInterstitial === "function")), timeoutMs);
+    script.addEventListener("load", onLoad, { once: true });
+    script.addEventListener("error", onError, { once: true });
+  });
+}
+
+function showAdcashContinueDialog() {
+  return new Promise(resolve => {
+    const previous = document.getElementById("adcashDownloadContinue");
+    if (previous) previous.remove();
+    const overlay = document.createElement("div");
+    overlay.id = "adcashDownloadContinue";
+    overlay.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:rgba(7,12,22,.78);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Inter,Arial,sans-serif;";
+    overlay.innerHTML = `
+      <section role="dialog" aria-modal="true" aria-labelledby="adcashContinueTitle" style="width:min(430px,100%);background:#fff;color:#172033;border-radius:18px;padding:24px;box-shadow:0 24px 80px rgba(0,0,0,.35);text-align:left;">
+        <div style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#64748b;margin-bottom:9px;">Advertisement</div>
+        <h3 id="adcashContinueTitle" style="font-size:20px;line-height:1.3;margin:0 0 10px;">Continue with your download</h3>
+        <p style="font-size:14px;line-height:1.6;color:#475569;margin:0 0 18px;">If the advertisement is still open, close it using its own close button. Then select Continue Download to prepare your document.</p>
+        <button type="button" data-adcash-continue style="width:100%;border:0;border-radius:11px;padding:13px 16px;background:#14532d;color:#fff;font-size:14px;font-weight:800;cursor:pointer;">Continue Download</button>
+        <button type="button" data-adcash-cancel style="display:block;margin:12px auto 0;border:0;background:transparent;color:#64748b;font-size:13px;cursor:pointer;">Cancel</button>
+      </section>`;
+    const finish = value => { overlay.remove(); resolve(value); };
+    overlay.addEventListener("click", event => {
+      if (event.target === overlay) return finish(false);
+      if (event.target.closest("[data-adcash-continue]")) return finish(true);
+      if (event.target.closest("[data-adcash-cancel]")) return finish(false);
+    });
+    document.body.appendChild(overlay);
+  });
+}
+
+async function runAdcashDownloadGate() {
+  if (adcashDownloadGateActive) return false;
+  adcashDownloadGateActive = true;
+  try {
+    const loaded = await loadAdcashLibrary();
+    if (loaded && window.aclib && typeof window.aclib.runInterstitial === "function") {
+      try {
+        window.aclib.runInterstitial({ zoneId: "12503934" });
+      } catch (error) {
+        console.warn("Adcash interstitial could not be started:", error);
+      }
+    } else {
+      console.warn("Adcash library did not load. The visitor can still continue with the download.");
+    }
+    // Adcash controls its own countdown and close button. This is only a
+    // short handoff delay, not a claim that the ad has definitely closed.
+    await new Promise(resolve => setTimeout(resolve, 6500));
+    return await showAdcashContinueDialog();
+  } finally {
+    adcashDownloadGateActive = false;
+  }
 }
 
 function chooseMonkeyScoutFooter(){
