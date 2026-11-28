@@ -5586,13 +5586,28 @@ function renderMergedPaper(value){
   `;
   wrap.appendChild(bar);
   document.getElementById("chatArea").appendChild(wrap);
+  // Ask about the document footer first. Only the "Without Monkey Scout"
+  // choice triggers the Adcash interstitial.
   document.getElementById("downloadMergedPdfBtn")?.addEventListener("click", async () => {
-    const allowed = await runAdcashDownloadGate();
-    if (allowed) downloadMergedAsPDF(false); // Export without Monkey Scout branding.
+    const includeMonkeyScout = await chooseMonkeyScoutFooter();
+    if (includeMonkeyScout === null) return;
+
+    if (includeMonkeyScout === false) {
+      const allowed = await runAdcashDownloadGate();
+      if (!allowed) return;
+    }
+    downloadMergedAsPDF(includeMonkeyScout);
   });
+
   document.getElementById("downloadMergedDocxBtn")?.addEventListener("click", async () => {
-    const allowed = await runAdcashDownloadGate();
-    if (allowed) downloadMergedAsDocx(false); // Export without Monkey Scout branding.
+    const includeMonkeyScout = await chooseMonkeyScoutFooter();
+    if (includeMonkeyScout === null) return;
+
+    if (includeMonkeyScout === false) {
+      const allowed = await runAdcashDownloadGate();
+      if (!allowed) return;
+    }
+    downloadMergedAsDocx(includeMonkeyScout);
   });
 }
 
