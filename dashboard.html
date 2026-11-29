@@ -18,7 +18,8 @@
 </script>
 
 <title>Monkey Scout | Term Paper Generation & Academic Workspace</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<!-- Desktop layout on all devices: fixed layout width, browser scales to fit -->
+<meta name="viewport" content="width=1100" />
 <meta property="og:image" content="https://i.postimg.cc/3xqH7Z6F/20261110-205017.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -127,9 +128,6 @@ svg { display: block; }
   z-index: 1000;
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   box-shadow: 8px 0 32px rgba(2, 6, 23, 0.25);
-  overflow-x: hidden;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
 }
 
 .logo {
@@ -236,10 +234,6 @@ svg { display: block; }
   margin-top: auto;
   padding-top: 14px;
   border-top: 1px solid var(--border);
-  flex-shrink: 0;
-  background: inherit;
-  position: relative;
-  z-index: 2;
 }
 
 .profile-box {
@@ -380,13 +374,12 @@ svg { display: block; }
 .dropdown-menu div {
   padding: 11px 14px;
   font-size: 13px;
-  color: white;
+  color: var(--text);
   cursor: pointer;
   transition: background 0.15s ease;
 }
 .dropdown-menu div:hover { background: rgba(255,255,255,0.05); }
 .dropdown-menu .danger { color: var(--danger); }
-.dropdown-menu .dropon { color: white; }
 
 .chat-area {
   flex: 1;
@@ -602,7 +595,7 @@ svg { display: block; }
   bottom: 0;
   left: 0;
   right: 0;
-  padding: 12px 80px;
+  padding: 20px 80px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -611,15 +604,6 @@ svg { display: block; }
   font-family: 'Inter', sans-serif;
   font-weight: 500;
   border-top: 1px solid rgba(15, 23, 42, 0.05);
-  background: linear-gradient(180deg, rgba(255,255,255,0) 0%, #ffffff 28%);
-  z-index: 2;
-  pointer-events: none;
-}
-.a4-footer span {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 70%;
 }
 
 .a4-content h1 {
@@ -1098,7 +1082,7 @@ svg { display: block; }
 
 @media (max-width: 900px) {
   .sidebar {
-    transform: translateX(-105%);
+    transform: translateX(-100%);
   }
   .sidebar.open { transform: translateX(0); }
   .main {
@@ -1106,7 +1090,17 @@ svg { display: block; }
     margin-left: 0;
   }
   .nav-toggle { display: flex; }
+  .topbar { padding: 0 16px; }
+  .chat-area { padding: 16px; }
+  .a4-page { padding: 40px 24px; min-height: auto; }
+  .input-container { padding: 12px 16px 16px; }
   .overlay.show { display: block; opacity: 1; }
+  .ai-chat-window {
+    width: min(86vw, 380px);
+    height: 500px;
+    right: 14px;
+    bottom: 120px;
+  }
 }
 
 @media (max-width: 520px) {
@@ -1498,35 +1492,18 @@ svg { display: block; }
   min-height:36px; padding:8px 14px; border:1px solid var(--border);
   border-radius:10px; color:var(--text); background:rgba(255,255,255,.05);
   font-size:12px; font-weight:600; cursor:pointer;
-  transition: transform .15s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease, color .15s ease;
+  transition: transform .15s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease;
 }
 .workflow-output-actions button:hover:not(:disabled), .workflow-merge-btn:hover:not(:disabled) {
-  background: #ffffff;
-  color: #0f172a;
-  border-color: rgba(15, 23, 42, 0.14);
+  background: rgba(255,255,255,.08);
   transform: translateY(-1px);
 }
-.workflow-output-actions button:active:not(:disabled), .workflow-merge-btn:active:not(:disabled) {
-  background: #ffffff;
-  color: #0f172a;
-  transform: translateY(0);
-}
 .workflow-output-actions button.primary, .workflow-merge-btn {
-  color:#fff !important;
-  background:var(--accent-gradient);
-  border-color:transparent;
-  box-shadow: 0 8px 16px rgba(8,116,71,0.28), inset 0 1px 0 rgba(255,255,255,0.18);
+  color:#fff; background:var(--accent-gradient); border-color:transparent;
+  box-shadow: 0 8px 16px rgba(99,102,241,0.28), inset 0 1px 0 rgba(255,255,255,0.18);
 }
 .workflow-output-actions button.primary:hover:not(:disabled), .workflow-merge-btn:hover:not(:disabled) {
-  color:#fff !important;
-  background: linear-gradient(135deg, #128653 0%, #075c3b 100%);
-  border-color: transparent;
-  box-shadow: 0 12px 22px rgba(8,116,71,0.36), inset 0 1px 0 rgba(255,255,255,0.22);
-}
-.workflow-output-actions button.primary:active:not(:disabled), .workflow-merge-btn:active:not(:disabled) {
-  color:#fff !important;
-  background: linear-gradient(135deg, #0e6b45 0%, #064a31 100%);
-  border-color: transparent;
+  box-shadow: 0 12px 22px rgba(99,102,241,0.36), inset 0 1px 0 rgba(255,255,255,0.22);
 }
 .workflow-output-actions button:disabled, .workflow-merge-btn:disabled {opacity:.5;cursor:wait;transform:none}
 .resend-menu { position: relative; display: inline-flex; }
@@ -1534,20 +1511,10 @@ svg { display: block; }
   list-style: none; min-height: 36px; padding: 8px 14px; border: 1px solid var(--border);
   border-radius: 10px; color: var(--text); background: rgba(255,255,255,.05);
   font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
-  transition: background .15s ease, color .15s ease, border-color .15s ease;
 }
 .resend-menu > summary::-webkit-details-marker { display: none; }
 .resend-menu > summary::after { content: "▾"; font-size: 10px; opacity: .8; }
-.resend-menu > summary:hover {
-  background: #ffffff;
-  color: #0f172a;
-  border-color: rgba(15, 23, 42, 0.14);
-}
-.resend-menu[open] > summary {
-  background: #ffffff;
-  color: #0f172a;
-  border-color: rgba(15, 23, 42, 0.14);
-}
+.resend-menu[open] > summary { background: rgba(255,255,255,.08); }
 .resend-menu .resend-panel {
   position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 40;
   min-width: 220px; padding: 6px; border-radius: 12px;
@@ -1933,22 +1900,22 @@ body { background-color: var(--bg); color: var(--text); }
 .tp-handle { background: #087447; }
 
 @media (max-width: 900px) {
-  .ai-chat-window { width: min(420px, calc(100vw - 24px)); max-width: calc(100vw - 24px); height: min(620px, calc(100dvh - 110px)); max-height: calc(100dvh - 110px); right: 12px; bottom: calc(88px + env(safe-area-inset-bottom)); }
-  .ai-fab { width: 52px; height: 52px; right: 14px; bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .ai-chat-window { width: min(420px, calc(100vw - 24px)); max-width: calc(100vw - 24px); height: min(620px, calc(100dvh - 110px)); max-height: calc(100dvh - 110px); right: 12px; bottom: 88px; }
+  .ai-fab { width: 56px; height: 56px; right: 16px; bottom: 16px; }
 }
 @media (max-width: 600px) {
   body { overflow: hidden; }
-  .topbar { min-height: 56px; height: 56px; padding: 0 12px; }
+  .topbar { min-height: 58px; height: 58px; padding: 0 12px; }
   .chat-area { padding: 12px 10px 18px; gap: 14px; }
-  .input-container { padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); }
-  .input-bar { gap: 8px; padding: 8px 10px 8px 14px; border-radius: 16px; }
-  .btn-icon { width: 42px; height: 42px; min-width: 42px; }
-  .a4-page { padding: 24px 16px 44px; }
-  .ai-chat-window { left: 12px !important; right: 12px !important; width: auto; bottom: calc(90px + env(safe-area-inset-bottom)); height: min(64dvh, 520px); max-height: calc(100dvh - 120px); border-radius: 18px; }
+  .input-container { padding: 10px 10px calc(12px + env(safe-area-inset-bottom)); }
+  .input-bar { gap: 8px; padding: 8px 9px 8px 12px; border-radius: 14px; }
+  .btn-icon { width: 40px; height: 40px; min-width: 40px; }
+  .a4-page { padding: 28px 18px; }
+  .ai-chat-window { left: 12px !important; right: 12px !important; width: auto; bottom: calc(82px + env(safe-area-inset-bottom)); height: min(68dvh, 560px); max-height: calc(100dvh - 110px); border-radius: 16px; }
   .ai-chat-header { padding: 13px 14px; }
   .ai-chat-body { padding: 12px; }
   .ai-chat-input { padding: 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
-  .ai-fab { right: 14px; bottom: calc(96px + env(safe-area-inset-bottom)); width: 52px; height: 52px; }
+  .ai-fab { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: 54px; height: 54px; }
   .ai-fab svg { width: 22px; height: 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2032,576 +1999,6 @@ body { background-color: var(--bg); color: var(--text); }
 }
 @media print {
   .merged-download-bar { display: none !important; }
-  .ms-ad-slot, .ms-ad-section, .ms-ad-sidebar, .ms-ad-prompt, .ms-social-bar, .ms-download-gate, .ms-ad-merged { display: none !important; }
-}
-
-/* ---------- Native / social ad slots (non-blocking) ---------- */
-.ms-ad-slot {
-  width: 100%;
-  max-width: 860px;
-  margin: 10px auto 14px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  border: 1px solid rgba(7, 63, 45, 0.14);
-  background: #fff;
-  box-shadow: 0 4px 14px rgba(7, 63, 45, 0.06);
-  overflow: visible;
-  min-height: 90px;
-}
-.ms-ad-slot .ms-ad-label {
-  display: block;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #7a9186;
-  margin-bottom: 6px;
-  font-family: Inter, system-ui, sans-serif;
-}
-.ms-ad-slot .ms-ad-body {
-  min-height: 70px;
-  overflow: visible;
-  width: 100%;
-}
-.ms-ad-slot .ms-ad-body > div,
-.ms-ad-slot .ms-ad-body iframe,
-.ms-ad-slot .ms-ad-body ins {
-  max-width: 100% !important;
-  margin: 0 auto !important;
-}
-.ms-ad-section {
-  margin-top: 4px;
-  margin-bottom: 18px;
-}
-.ms-ad-sidebar {
-  margin: 10px 8px 8px;
-  padding: 10px 8px;
-  border-radius: 12px;
-  border: 1px solid rgba(255,255,255,0.14);
-  background: rgba(0,0,0,0.22);
-  overflow: hidden;
-  min-height: 0;
-  max-height: 220px;
-  flex-shrink: 0;
-}
-.ms-ad-sidebar .ms-ad-label {
-  color: rgba(235,255,242,0.55);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  margin-bottom: 6px;
-  font-family: Inter, system-ui, sans-serif;
-}
-.ms-ad-sidebar .ms-ad-body {
-  min-height: 0;
-  max-height: 180px;
-  overflow: hidden;
-  width: 100%;
-}
-.ms-ad-sidebar .ms-ad-body img,
-.ms-ad-sidebar .ms-ad-body iframe,
-.ms-ad-sidebar .ms-ad-body > div {
-  max-width: 100% !important;
-  width: 100% !important;
-  height: auto !important;
-  max-height: 170px !important;
-  display: block;
-  margin: 0 auto !important;
-  border-radius: 8px;
-  object-fit: cover;
-}
-.ms-ad-prompt {
-  max-width: none;
-  margin: 0 0 14px;
-  border-style: solid;
-  border-color: rgba(7, 63, 45, 0.12);
-  background: #f7fbf8;
-}
-.ms-social-bar {
-  position: fixed;
-  left: 12px;
-  right: 12px;
-  bottom: 12px;
-  z-index: 2147483000;
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 10px 12px 12px;
-  border-radius: 14px;
-  background: #fff;
-  border: 1px solid rgba(7, 63, 45, 0.16);
-  box-shadow: 0 16px 40px rgba(7, 63, 45, 0.22);
-  font-family: Inter, system-ui, sans-serif;
-  animation: msSocialIn 0.22s ease;
-}
-@keyframes msSocialIn {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.ms-social-bar .ms-social-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 8px;
-}
-.ms-social-bar .ms-social-top strong {
-  font-size: 12px;
-  color: #17352a;
-}
-.ms-social-bar .ms-social-top button {
-  border: 0;
-  background: #f1f5f3;
-  color: #334155;
-  border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.ms-social-bar .ms-social-body {
-  min-height: 48px;
-  max-height: 110px;
-  overflow: hidden;
-}
-@media (max-width: 600px) {
-  .ms-ad-slot { margin: 8px 0 12px; padding: 7px 8px; }
-  .ms-social-bar { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); }
-  .ms-ad-section .ms-ad-body { overflow-x: auto; }
-}
-
-/* Download-gate modal (PDF/Word without Monkey Scout label) */
-.ms-download-gate {
-  position: fixed;
-  inset: 0;
-  z-index: 2147483600;
-  background: rgba(7, 20, 14, 0.55);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
-  animation: msSocialIn 0.2s ease;
-}
-.ms-download-gate-card {
-  width: min(760px, 100%);
-  background: #fff;
-  border-radius: 16px;
-  border: 1px solid rgba(7, 63, 45, 0.14);
-  box-shadow: 0 24px 60px rgba(7, 63, 45, 0.28);
-  padding: 14px 16px 18px;
-  font-family: Inter, system-ui, sans-serif;
-}
-.ms-download-gate-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-.ms-download-gate-top strong {
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #64796e;
-}
-.ms-download-gate-close {
-  border: 0;
-  background: #e8f3ec;
-  color: #0f3d2a;
-  border-radius: 9px;
-  padding: 8px 14px;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  min-width: 92px;
-}
-.ms-download-gate-close:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-.ms-download-gate-body {
-  min-height: 90px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: visible;
-}
-.ms-ad-merged {
-  max-width: 860px;
-  margin: 12px auto 20px;
-}
-@media print {
-  .ms-download-gate { display: none !important; }
-}
-
-/* =========================================================
-   MOBILE — strict match to Academic Editor screenshots
-   ========================================================= */
-@media (max-width: 900px) {
-  :root, [data-theme="light"], [data-theme="dark"] {
-    --bg: #eef6f1;
-    --bg-glow: radial-gradient(900px 480px at 50% -10%, rgba(21,148,93,.10), transparent 55%);
-    --text: #17352a;
-    --muted: #6b8176;
-    --border: rgba(7, 63, 45, 0.10);
-    --sidebar-width: 86vw;
-  }
-
-  body {
-    background: #eef6f1 !important;
-    background-image: radial-gradient(900px 480px at 50% -8%, rgba(21,148,93,.09), transparent 55%) !important;
-  }
-
-  /* Drawer sidebar — dark forest green like screenshot */
-  .sidebar {
-    width: min(86vw, 300px);
-    max-width: 300px;
-    transform: translateX(-105%);
-    box-shadow: none;
-    background: linear-gradient(180deg, #06432f 0%, #052e21 100%) !important;
-    border-right: 0 !important;
-  }
-  .sidebar.open {
-    transform: translateX(0);
-    box-shadow: 18px 0 48px rgba(2, 20, 12, 0.38);
-  }
-  .sidebar .logo {
-    padding: 10px 12px 18px;
-    font-size: 18px;
-    letter-spacing: -0.03em;
-  }
-  .sidebar .logo-dot {
-    width: 30px;
-    height: 30px;
-    border-radius: 9px;
-  }
-  .sidebar .menu-item {
-    padding: 12px 12px;
-    border-radius: 12px;
-  }
-  .sidebar .menu-item.active {
-    background: rgba(255,255,255,.14);
-    box-shadow: inset 3px 0 #9be0b6;
-  }
-  .ms-ad-sidebar {
-    margin: 10px 8px 6px;
-    border-radius: 12px;
-    background: rgba(0,0,0,.22);
-    border: 1px solid rgba(255,255,255,.12);
-    max-height: 190px;
-    overflow: hidden;
-  }
-  .ms-ad-sidebar .ms-ad-body {
-    max-height: 150px;
-    overflow: hidden;
-  }
-  .ms-ad-sidebar .ms-ad-body img,
-  .ms-ad-sidebar .ms-ad-body iframe {
-    max-height: 140px !important;
-  }
-  .submenu {
-    max-height: 160px;
-  }
-  .sidebar-bottom {
-    padding-top: 10px;
-    margin-top: auto;
-    flex-shrink: 0;
-    background: linear-gradient(180deg, transparent, #052e21 18%);
-  }
-  .profile-box {
-    padding: 10px;
-  }
-  .profile-info .name,
-  .profile-info .email {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  /* Dim overlay when drawer open */
-  .overlay {
-    background: rgba(4, 22, 14, 0.42);
-    backdrop-filter: blur(2px);
-    -webkit-backdrop-filter: blur(2px);
-  }
-
-  /* Main fills the phone; no left margin */
-  .main {
-    width: 100% !important;
-    margin-left: 0 !important;
-  }
-
-  /* Top bar — clean light bar, Academic Editor title */
-  .topbar {
-    height: 56px;
-    min-height: 56px;
-    padding: 0 12px !important;
-    background: rgba(238, 246, 241, 0.92) !important;
-    border-bottom: 1px solid rgba(7, 63, 45, 0.07) !important;
-    box-shadow: none !important;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
-  .topbar .heading {
-    font-size: 15.5px !important;
-    font-weight: 700 !important;
-    letter-spacing: -0.02em;
-    color: #124b35 !important;
-    background: none !important;
-    -webkit-text-fill-color: #124b35 !important;
-    background-clip: unset !important;
-    -webkit-background-clip: unset !important;
-  }
-  .nav-toggle,
-  .dots-btn {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-    border: 1px solid rgba(7, 63, 45, 0.10);
-    background: rgba(255,255,255,0.72);
-    color: #124b35;
-    box-shadow: 0 2px 8px rgba(7, 63, 45, 0.05);
-  }
-  .nav-toggle:hover,
-  .dots-btn:hover {
-    background: #fff;
-    border-color: rgba(7, 63, 45, 0.16);
-  }
-  .dropdown-menu {
-    background: #fff;
-    border: 1px solid rgba(7, 63, 45, 0.10);
-    box-shadow: 0 16px 36px rgba(7, 63, 45, 0.14);
-  }
-  .dropdown-menu div {
-    color: #17352a !important;
-  }
-  .dropdown-menu .danger { color: #dc5757 !important; }
-
-  /* Chat / paper area */
-  .chat-area {
-    padding: 12px 12px 18px !important;
-    gap: 14px;
-    background: transparent;
-  }
-  .chat-msg {
-    max-width: 100%;
-  }
-
-  /* Welcome card — centered soft white card */
-  .welcome-placeholder {
-    margin: auto;
-    margin-top: min(18vh, 140px);
-    max-width: 420px;
-    width: 100%;
-    padding: 28px 22px !important;
-    border-radius: 20px;
-    background: linear-gradient(160deg, #ffffff 0%, #f3faf5 100%) !important;
-    border: 1px solid rgba(8, 116, 71, 0.12) !important;
-    box-shadow: 0 14px 36px rgba(7, 63, 45, 0.08) !important;
-    color: #6b8176 !important;
-  }
-  .welcome-placeholder::before {
-    background: radial-gradient(circle, rgba(21,148,93,.12), transparent 70%) !important;
-  }
-  .welcome-placeholder h2 {
-    font-size: 20px !important;
-    color: #104b34 !important;
-    margin-bottom: 10px;
-  }
-
-  /* A4 paper cards */
-  .pages-container {
-    max-width: 100%;
-    gap: 12px;
-  }
-  .a4-page {
-    width: 100% !important;
-    max-width: 100% !important;
-    min-height: auto !important;
-    padding: 26px 18px 56px !important;
-    border-radius: 12px !important;
-    border: 1px solid rgba(15, 23, 42, 0.05) !important;
-    box-shadow:
-      0 1px 0 rgba(255,255,255,0.8) inset,
-      0 12px 28px rgba(7, 63, 45, 0.09) !important;
-    font-size: 14px !important;
-    line-height: 1.72 !important;
-    overflow: hidden;
-  }
-  .a4-page:hover {
-    box-shadow:
-      0 1px 0 rgba(255,255,255,0.8) inset,
-      0 14px 32px rgba(7, 63, 45, 0.11) !important;
-  }
-  .a4-content h1 { font-size: 20px !important; }
-  .a4-content h2 { font-size: 16.5px !important; margin: 20px 0 10px !important; }
-  .a4-content h3 { font-size: 14.5px !important; }
-  .a4-content p { margin-bottom: 12px; }
-  .page-number {
-    bottom: 12px !important;
-    right: 12px !important;
-    left: auto !important;
-    font-size: 11px;
-    padding: 4px 10px;
-    background: rgba(15, 23, 42, 0.05);
-    color: #475569;
-    z-index: 4;
-  }
-  .a4-footer {
-    padding: 10px 14px !important;
-    font-size: 10px !important;
-    background: #fff !important;
-    border-top: 1px solid rgba(15, 23, 42, 0.06);
-  }
-  .a4-footer span {
-    white-space: nowrap !important;
-    max-width: calc(100% - 52px);
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .document-stats {
-    max-width: 100%;
-    font-size: 11px;
-    padding: 10px 12px;
-  }
-
-  /* Workflow action bar under each section */
-  .workflow-output-actions {
-    max-width: 100%;
-    margin: 8px 0 4px;
-    padding: 8px;
-    gap: 6px;
-    background: #fff;
-    border: 1px solid rgba(7, 63, 45, 0.08);
-    border-radius: 14px;
-    box-shadow: 0 4px 14px rgba(7, 63, 45, 0.05);
-  }
-  .workflow-output-actions button {
-    flex: 1 1 auto;
-    min-height: 40px;
-    border-radius: 10px;
-    font-size: 12.5px;
-  }
-
-  /* Sponsored strip under Pull Next */
-  .ms-ad-slot,
-  .ms-ad-section {
-    max-width: 100%;
-    margin: 8px 0 14px;
-    padding: 10px 10px;
-    border-radius: 14px;
-    background: #fff;
-    border: 1px solid rgba(7, 63, 45, 0.10);
-    box-shadow: 0 4px 14px rgba(7, 63, 45, 0.05);
-  }
-  .ms-ad-section .ms-ad-body {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  /* Bottom composer */
-  .input-container {
-    padding: 10px 12px calc(12px + env(safe-area-inset-bottom)) !important;
-    background: rgba(238, 246, 241, 0.96) !important;
-    border-top: 1px solid rgba(7, 63, 45, 0.07) !important;
-  }
-  .input-bar {
-    max-width: 100%;
-    gap: 8px;
-    padding: 8px 10px 8px 14px;
-    border-radius: 16px;
-    background: #fff !important;
-    border: 1px solid rgba(7, 63, 45, 0.10) !important;
-    box-shadow: 0 6px 18px rgba(7, 63, 45, 0.06);
-  }
-  .input-bar:focus-within {
-    border-color: rgba(8, 116, 71, 0.35) !important;
-    box-shadow: 0 0 0 3px rgba(8, 116, 71, 0.10), 0 6px 18px rgba(7, 63, 45, 0.06);
-  }
-  .input-bar textarea,
-  .input-bar input {
-    color: #17352a;
-  }
-  .btn-icon {
-    width: 42px;
-    height: 42px;
-    min-width: 42px;
-    border-radius: 12px;
-    background: #087447;
-    color: #fff;
-  }
-  .btn-icon:hover { background: #065f3a; }
-  .input-hint {
-    text-align: center;
-    font-size: 10.5px;
-    color: #7a9186;
-    padding: 6px 4px 0;
-  }
-
-  /* Green chat FAB — clear of the composer */
-  .ai-fab {
-    right: 14px !important;
-    bottom: calc(96px + env(safe-area-inset-bottom)) !important;
-    width: 52px !important;
-    height: 52px !important;
-    background: linear-gradient(135deg, #15945d 0%, #087447 60%, #075c3b 100%) !important;
-    box-shadow: 0 12px 28px rgba(8, 116, 71, 0.38), 0 0 0 4px rgba(8, 116, 71, 0.12) !important;
-  }
-  .ai-fab svg { width: 22px; height: 22px; }
-
-  .ai-chat-window {
-    left: 12px !important;
-    right: 12px !important;
-    width: auto !important;
-    bottom: calc(90px + env(safe-area-inset-bottom));
-    height: min(64dvh, 520px);
-    max-height: calc(100dvh - 120px);
-    border-radius: 18px;
-    border: 1px solid rgba(7, 63, 45, 0.10);
-    box-shadow: 0 20px 48px rgba(7, 63, 45, 0.18);
-  }
-
-  /* Copy chip */
-  .chat-actions {
-    max-width: 100%;
-    padding-right: 4px;
-  }
-  .copy-latest-btn {
-    background: #fff;
-    border: 1px solid rgba(7, 63, 45, 0.12);
-    color: #124b35;
-    border-radius: 10px;
-  }
-
-  /* Merged download bar */
-  .merged-download-bar {
-    margin: 12px 0 18px;
-    padding: 12px;
-    background: #fff;
-    border: 1px solid rgba(7, 63, 45, 0.10);
-    border-radius: 14px;
-  }
-}
-
-@media (max-width: 520px) {
-  .topbar .heading { font-size: 15px !important; }
-  .welcome-placeholder {
-    margin-top: min(16vh, 110px);
-    padding: 24px 18px !important;
-  }
-  .welcome-placeholder h2 { font-size: 18.5px !important; }
-  .a4-page {
-    padding: 22px 16px 54px !important;
-    font-size: 13.5px !important;
-  }
-  .a4-content h1 { font-size: 18px !important; }
-  .a4-content h2 { font-size: 15.5px !important; }
-  .workflow-output-actions button {
-    flex: 1 1 calc(50% - 6px);
-    font-size: 12px;
-  }
 }
 
 </style>
@@ -2653,15 +2050,6 @@ body { background-color: var(--bg); color: var(--text); }
     </div>
   </div>
 
-  <!-- Native ad: sidebar — container + script must be adjacent (Adsterra pattern) -->
-  <div class="ms-ad-sidebar" id="msSidebarAd" aria-label="Sponsored">
-    <div class="ms-ad-label">Sponsored</div>
-    <div class="ms-ad-body" id="msSidebarAdBody">
-      <div id="container-028c1c95121d18a1c4e12a9303134f45"></div>
-      <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/028c1c95121d18a1c4e12a9303134f45"></script>
-    </div>
-  </div>
-
   <div class="sidebar-bottom">
     <div class="profile-box" onclick="window.location='settings.html'">
       <div class="profile-avatar" id="profileAvatar">G</div>
@@ -2686,9 +2074,9 @@ body { background-color: var(--bg); color: var(--text); }
         <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
       </button>
       <div class="dropdown-menu" id="dotsMenu">
-        <div class="dropon"id="menuNewChat">New Workspace</div>
-        <div class="dropon" onclick="window.location='settings.html'">Account Settings</div>
-        <div class="danger" onclick="window.location='https://monkeyscout.cv/#sign-in'">Sign Out</div>
+        <div id="menuNewChat">New Workspace</div>
+        <div onclick="window.location='settings.html'">Account Settings</div>
+        <div class="danger" onclick="window.location='index.html'">Sign Out</div>
       </div>
     </div>
   </div>
@@ -2728,7 +2116,7 @@ body { background-color: var(--bg); color: var(--text); }
   <div class="ai-chat-header" id="aiChatHeader">
     <div class="title">
       <div class="dot"></div>
-      Monkey Scout Assistant
+      Monkey Scout Copilot
     </div>
     <div class="controls">
       <button id="aiMinimizeBtn" aria-label="Minimize">−</button>
@@ -2737,7 +2125,7 @@ body { background-color: var(--bg); color: var(--text); }
   </div>
 
   <div class="ai-chat-body" id="aiChatBody">
-    <div class="ai-chat-msg ai">Hello! Having Problem with your Termpaper, let's help you out.</div>
+    <div class="ai-chat-msg ai">Hello! Paste a saved five-character prompt code here to create its table of contents, or ask a question.</div>
   </div>
 
   <div class="ai-chat-input">
@@ -2750,18 +2138,6 @@ body { background-color: var(--bg); color: var(--text); }
 
 <script>
 const API_URL = "https://term-paper-n4kl.onrender.com";
-/* Adsterra / bauval zones (final placement plan) */
-const MS_AD_SECTION_KEY = "c7933a61b80b513bb5c84b9dcef10b28";   // 468x60 under latest Pull Next
-const MS_AD_DL_MOBILE_KEY = "5bca0f2a98ef64da13ac1d3aa968ff43";  // 250x300 download gate (mobile)
-const MS_AD_DL_DESKTOP_KEY = "bab4c5eacd96cf1446b4b63c48457c4c"; // 728x90 download gate (desktop)
-const MS_AD_MERGED_KEY = "3bc995a2e177db0fc42ee790c89579c2";     // 320x50 end of merged document
-const MS_AD_NATIVE_SRC = "https://bauval.org/21/028c1c95121d18a1c4e12a9303134f45"; // sidebar native
-const MS_AD_SOCIAL_SRC = "https://bauval.org/14/7823f046e5c4c47913d44aab4c660c07"; // optional social bar
-const MS_AD_NATIVE_CONTAINER_ID = "container-028c1c95121d18a1c4e12a9303134f45";
-const MS_AD_IFRAME_BASE = "https://bauval.org/22/";
-let msNativeScriptLoaded = false;
-let msSocialScriptLoaded = false;
-let msDownloadGateTimer = null;
 let currentUser = null;
 let appSettings = {theme: 'system', fontSize: 16, notifications: true};
 let isGenerating = false;
@@ -2840,9 +2216,6 @@ function cleanPaperText(text){
     .replace(/\\[a-zA-Z]+/g, '')
     .replace(/^\s*\*\*\s*([0-9A-Za-z\.\-\,\s\(\)\"\'\’\“]+?)\s*\*\*\s*$/gm, '### $1')
     .replace(/^\s*\*\*\s*(.+?)\s*\*\*\s*$/gm, '### $1')
-    // Normalize accidental "### ### Title" or bare "###" noise from prior runs
-    .replace(/^\s*#{4,}\s*/gm, '### ')
-    .replace(/^\s*###\s*###\s*/gm, '### ')
     .replace(/\b((?:Fig\.?|Figure)\s*\d+(?:\.\d+)*)\s+\1\b/gi, '$1')
     .replace(/\n{3,}/g,'\n\n')
     .trim();
@@ -2898,24 +2271,6 @@ function cleanPaperText(text){
 }
 
 // Improved markdown -> HTML
-
-/** Remove leaked markdown heading markers (###, ##) that sometimes appear as visible text. */
-function msStripLeakedMarkdown(root) {
-  if (!root) return;
-  root.querySelectorAll("h1,h2,h3,h4,p,li,td,th,div").forEach(el => {
-    // Only touch text nodes that start with # markers
-    el.childNodes.forEach(node => {
-      if (node.nodeType === 3 && /^\s*#{1,6}\s+/.test(node.textContent || "")) {
-        node.textContent = (node.textContent || "").replace(/^\s*#{1,6}\s+/, "");
-      }
-    });
-    // If an element is ONLY "### Something", clean it
-    const t = (el.textContent || "").trim();
-    if (/^#{1,6}\s+\S/.test(t) && el.children.length === 0) {
-      el.textContent = t.replace(/^#{1,6}\s+/, "");
-    }
-  });
-}
 
 /** Renumber repeated "1." items inside Recommendations (and similar) sections in rendered HTML. */
 function renumberRecommendationLists(root) {
@@ -3991,8 +3346,6 @@ document.addEventListener("contextmenu", (e) => { e.preventDefault(); });
 document.addEventListener("DOMContentLoaded", async () => {
   ensureWorkflowDelegation();
   loadAppSettings();
-  // Sidebar native unit — defer one frame so profile/history paint first
-  requestAnimationFrame(() => { try { msEnsureNativeAdScript(); } catch (_) {} });
 
   const userId = localStorage.getItem("user_id") || "";
 
@@ -4101,21 +3454,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     suppressFabClick = false;
   }, true);
 
-  if (userId && /^\d+$/.test(String(userId))) {
-    // Paint the last known name immediately; refresh it in the background.
-    try {
-      const cached = JSON.parse(localStorage.getItem("ms_profile_cache_" + userId) || "null");
-      if (cached && cached.name) {
-        document.getElementById("profileAvatar").innerText = cached.name.charAt(0).toUpperCase();
-        document.getElementById("profileName").innerText = cached.name;
-        document.getElementById("profileEmail").innerText = cached.email || "";
-      } else {
-        document.getElementById("profileName").innerText = "Loading profile…";
-        document.getElementById("profileEmail").innerText = " ";
-      }
-    } catch (_) {}
-    loadProfile(userId); // Non-blocking: dashboard controls and chats initialize immediately.
-  } else {
+  if (userId && /^\d+$/.test(String(userId))) await loadProfile(userId);
+  else {
     document.getElementById("profileAvatar").innerText = "G";
     document.getElementById("profileName").innerText = "Guest User";
     document.getElementById("profileEmail").innerText = "Sign in to save papers";
@@ -4156,244 +3496,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 function getWorkflowUserId(){const id=localStorage.getItem("user_id")||"";return /^\d+$/.test(String(id))?String(id):"";}
-
-/**
- * Adsterra/bauval units only fill when the <script> is inserted *next to*
- * the placement in the document (not in <head>). Container-native zones
- * also require the fixed container id to exist before/with the script.
- */
-function msInjectScript(src, parent, attrs) {
-  if (!parent || !src) return null;
-  if (parent.querySelector(`script[data-ms-ad-src="${src}"]`)) return null;
-  const s = document.createElement("script");
-  s.async = true;
-  s.setAttribute("data-cfasync", "false");
-  s.setAttribute("data-ms-ad-src", src);
-  if (attrs && attrs.fetchpriority) s.setAttribute("fetchpriority", attrs.fetchpriority);
-  s.src = src;
-  parent.appendChild(s);
-  return s;
-}
-
-/** Inject an iframe banner (atOptions + script) into a mount element. */
-function msInjectIframeBanner(mountEl, key, width, height) {
-  if (!mountEl || !key) return;
-  // Clear previous content so re-mount is clean
-  mountEl.innerHTML = "";
-  const holder = document.createElement("div");
-  holder.style.cssText = `min-width:${width}px;min-height:${height}px;display:flex;align-items:center;justify-content:center;overflow:visible;margin:0 auto;`;
-  mountEl.appendChild(holder);
-  // atOptions must be global right before the zone script runs
-  try {
-    window.atOptions = {
-      key: key,
-      format: "iframe",
-      height: height,
-      width: width,
-      params: {}
-    };
-  } catch (_) {}
-  const s = document.createElement("script");
-  s.async = true;
-  s.setAttribute("data-cfasync", "false");
-  s.setAttribute("data-ms-ad-src", MS_AD_IFRAME_BASE + key);
-  s.src = MS_AD_IFRAME_BASE + key;
-  holder.appendChild(s);
-}
-
-/** Sidebar: ensure native container + script (official Adsterra pattern). */
-function msEnsureNativeAdScript() {
-  try {
-    const body = document.getElementById("msSidebarAdBody");
-    if (!body) return;
-    let host = document.getElementById(MS_AD_NATIVE_CONTAINER_ID);
-    if (!host) {
-      host = document.createElement("div");
-      host.id = MS_AD_NATIVE_CONTAINER_ID;
-      body.insertBefore(host, body.firstChild);
-    }
-    if (!body.querySelector(`script[data-ms-ad-src="${MS_AD_NATIVE_SRC}"], script[src="${MS_AD_NATIVE_SRC}"]`)) {
-      msInjectScript(MS_AD_NATIVE_SRC, body, { fetchpriority: "high" });
-    }
-    msNativeScriptLoaded = true;
-  } catch (_) {}
-}
-
-/** Optional social-bar zone (network-controlled floating bar). */
-function msEnsureSocialAdScript(mountEl) {
-  try {
-    const target = mountEl || document.body;
-    msInjectScript(MS_AD_SOCIAL_SRC, target);
-    msSocialScriptLoaded = true;
-  } catch (_) {}
-}
-
-/** Compact strip under a generated section (after Pull Next actions). */
-function msBuildSectionAdHTML() {
-  return (
-    `<div class="ms-ad-slot ms-ad-section" data-ms-section-ad="1" aria-label="Sponsored">` +
-      `<span class="ms-ad-label">Sponsored</span>` +
-      `<div class="ms-ad-body" data-ms-ad-body="section"></div>` +
-    `</div>`
-  );
-}
-
-/**
- * Only ONE section ad is visible at a time — under the latest Pull Next (or
- * the last section when opening from Recent). Older section ads are removed.
- */
-function msRefreshSectionAds() {
-  try {
-    const cards = [...document.querySelectorAll('#chatArea .chat-msg[data-kind]')].filter(
-      c => c.dataset.kind === "chapter" || c.dataset.kind === "preliminary"
-    );
-    // Remove all existing section ads first
-    document.querySelectorAll("#chatArea [data-ms-section-ad]").forEach(el => el.remove());
-    if (!cards.length) return;
-    const latest = cards[cards.length - 1];
-    const actions = latest.querySelector(".workflow-output-actions");
-    if (!actions) return;
-    actions.insertAdjacentHTML("afterend", msBuildSectionAdHTML());
-    const body = latest.querySelector("[data-ms-section-ad] [data-ms-ad-body]");
-    if (body) {
-      // 468x60 banner under latest section
-      msInjectIframeBanner(body, MS_AD_SECTION_KEY, 468, 60);
-    }
-    msEnsureNativeAdScript();
-  } catch (_) {}
-}
-
-/** Prompt / TOC top banner — 468x60 strip. */
-function msInjectPromptAd(shell) {
-  if (!shell) return;
-  let slot = shell.querySelector(".ms-ad-prompt");
-  if (!slot) {
-    const header = shell.querySelector(".prompt-toc-header");
-    const html =
-      `<div class="ms-ad-slot ms-ad-prompt" aria-label="Sponsored">` +
-        `<span class="ms-ad-label">Sponsored</span>` +
-        `<div class="ms-ad-body" id="msPromptAdBody"></div>` +
-      `</div>`;
-    if (header) header.insertAdjacentHTML("afterend", html);
-    else shell.insertAdjacentHTML("afterbegin", html);
-    slot = shell.querySelector(".ms-ad-prompt");
-  }
-  const body = slot && (slot.querySelector("#msPromptAdBody") || slot.querySelector(".ms-ad-body"));
-  if (body && body.dataset.filled !== "1") {
-    body.dataset.filled = "1";
-    msInjectIframeBanner(body, MS_AD_SECTION_KEY, 468, 60);
-  }
-}
-
-/** Download-gate popup: mobile 250x300 / desktop 728x90, 3s before Close. */
-function msShowDownloadGate() {
-  msHideDownloadGate();
-  const isMobile = window.matchMedia("(max-width: 700px)").matches;
-  const key = isMobile ? MS_AD_DL_MOBILE_KEY : MS_AD_DL_DESKTOP_KEY;
-  const w = isMobile ? 300 : 728;
-  const h = isMobile ? 250 : 90;
-
-  const overlay = document.createElement("div");
-  overlay.id = "msDownloadGate";
-  overlay.className = "ms-download-gate";
-  overlay.innerHTML =
-    `<div class="ms-download-gate-card" role="dialog" aria-modal="true" aria-label="Sponsored">` +
-      `<div class="ms-download-gate-top">` +
-        `<strong>Sponsored</strong>` +
-        `<button type="button" class="ms-download-gate-close" data-ms-gate-close disabled>Close (3)</button>` +
-      `</div>` +
-      `<div class="ms-download-gate-body" id="msDownloadGateBody"></div>` +
-    `</div>`;
-  document.body.appendChild(overlay);
-
-  const body = overlay.querySelector("#msDownloadGateBody");
-  msInjectIframeBanner(body, key, w, h);
-
-  const closeBtn = overlay.querySelector("[data-ms-gate-close]");
-  let left = 3;
-  msDownloadGateTimer = setInterval(() => {
-    left -= 1;
-    if (left <= 0) {
-      clearInterval(msDownloadGateTimer);
-      msDownloadGateTimer = null;
-      closeBtn.disabled = false;
-      closeBtn.textContent = "Close";
-    } else {
-      closeBtn.textContent = `Close (${left})`;
-    }
-  }, 1000);
-  closeBtn.onclick = () => {
-    if (closeBtn.disabled) return;
-    msHideDownloadGate();
-  };
-  // Backdrop click only after countdown
-  overlay.addEventListener("click", (e) => {
-    if (e.target === overlay && !closeBtn.disabled) msHideDownloadGate();
-  });
-  return overlay;
-}
-
-function msHideDownloadGate() {
-  if (msDownloadGateTimer) {
-    clearInterval(msDownloadGateTimer);
-    msDownloadGateTimer = null;
-  }
-  const el = document.getElementById("msDownloadGate");
-  if (el) el.remove();
-}
-
-/** Legacy social bar helpers kept for optional use; prefer download gate. */
-function msShowSocialBar() {
-  msHideSocialBar();
-  const bar = document.createElement("div");
-  bar.className = "ms-social-bar";
-  bar.id = "msSocialBar";
-  bar.innerHTML =
-    `<div class="ms-social-top">` +
-      `<strong>Sponsored</strong>` +
-      `<button type="button" data-ms-social-close>Close</button>` +
-    `</div>` +
-    `<div class="ms-social-body" id="msSocialBarBody"></div>`;
-  document.body.appendChild(bar);
-  bar.querySelector("[data-ms-social-close]").onclick = () => msHideSocialBar();
-  const body = bar.querySelector("#msSocialBarBody");
-  msEnsureSocialAdScript(body);
-  return bar;
-}
-
-function msHideSocialBar() {
-  const bar = document.getElementById("msSocialBar");
-  if (bar) bar.remove();
-}
-
-function msMaybeShowSocialOnExport(includeMonkeyScout) {
-  // Without Monkey Scout branding → show download-gate ad (mobile/desktop sizes)
-  if (includeMonkeyScout === false) {
-    msShowDownloadGate();
-  } else {
-    msHideDownloadGate();
-    msHideSocialBar();
-  }
-}
-
-/** 320x50 banner at the end of the merged document. */
-function msInjectMergedEndAd(wrap) {
-  if (!wrap) return;
-  let slot = wrap.querySelector("[data-ms-merged-ad]");
-  if (!slot) {
-    slot = document.createElement("div");
-    slot.className = "ms-ad-slot ms-ad-merged";
-    slot.setAttribute("data-ms-merged-ad", "1");
-    slot.setAttribute("aria-label", "Sponsored");
-    slot.innerHTML = '<span class="ms-ad-label">Sponsored</span><div class="ms-ad-body" data-ms-ad-body="merged"></div>';
-    wrap.appendChild(slot);
-  }
-  const body = slot.querySelector("[data-ms-ad-body]");
-  if (body && body.dataset.filled !== "1") {
-    body.dataset.filled = "1";
-    msInjectIframeBanner(body, MS_AD_MERGED_KEY, 320, 50);
-  }
-}
 
 function setView(view) {
   appState.view = view;
@@ -4571,29 +3673,12 @@ async function loadProfile(userId) {
         document.getElementById("profileAvatar").innerText = name[0].toUpperCase();
         document.getElementById("profileName").innerText = name;
         document.getElementById("profileEmail").innerText = currentUser.email;
-        try {
-          localStorage.setItem("ms_profile_cache_" + userId, JSON.stringify({
-            name: name,
-            email: currentUser.email || ""
-          }));
-        } catch (_) {}
         return true;
       }
     }
   } catch (e) {
     console.warn("Backend offline or slow, using guest defaults.");
   }
-  // If the profile API is unavailable, keep the last successful profile
-  // instead of replacing the signed-in user's name with Guest User.
-  try {
-    const cached = JSON.parse(localStorage.getItem("ms_profile_cache_" + userId) || "null");
-    if (cached && cached.name) {
-      document.getElementById("profileAvatar").innerText = cached.name.charAt(0).toUpperCase();
-      document.getElementById("profileName").innerText = cached.name;
-      document.getElementById("profileEmail").innerText = cached.email || "";
-      return true;
-    }
-  } catch (_) {}
   document.getElementById("profileAvatar").innerText = "G";
   document.getElementById("profileName").innerText = "Guest User";
   document.getElementById("profileEmail").innerText = "guest@monkeyscout.com";
@@ -4679,7 +3764,7 @@ function renderPromptBuilderView() {
             <div class="prompt-toc-kicker">Prompt Builder</div>
             <h2>Generated Prompt</h2>
           </div>
-          <button style="color: white;" class="prompt-toc-switch primary" id="switchToTocFromResultBtn" type="button">Switch to Table of Contents</button>
+          <button class="prompt-toc-switch primary" id="switchToTocFromResultBtn" type="button">Switch to Table of Contents</button>
         </div>
         <div class="ai-message-board">
           <div class="ai-message">
@@ -4713,7 +3798,6 @@ function renderPromptBuilderView() {
       appState.promptBuilderResult = null;
       renderPromptBuilderView();
     });
-    try { msInjectPromptAd(document.querySelector(".prompt-toc-shell")); } catch (_) {}
     return;
   }
 
@@ -4724,9 +3808,8 @@ function renderPromptBuilderView() {
           <div class="prompt-toc-kicker">Prompt Builder</div>
           <h2>Build your term-paper prompt</h2>
         </div>
-        <button style="color: white;" class="prompt-toc-switch primary" id="switchToTocBtn" type="button">Switch to Table of Contents</button>
+        <button class="prompt-toc-switch primary" id="switchToTocBtn" type="button">Switch to Table of Contents</button>
       </div>
-      <div class="ms-ad-slot ms-ad-prompt" aria-label="Sponsored"><span class="ms-ad-label">Sponsored</span><div class="ms-ad-body" id="msPromptAdBody"></div></div>
       <div class="prompt-builder-panel">
         <form id="promptBuilderPageForm" class="prompt-builder-form">
           <div class="form-field full">
@@ -4747,9 +3830,9 @@ function renderPromptBuilderView() {
           <div class="form-field full image-mode-field">
             <label class="image-mode-label" for="pbImages">Illustrations in this paper</label>
             <div class="checkbox-row image-mode-row">
-              <label><input type="checkbox" id="pbImages" name="pbImages" ${draft.include_images ? "checked" : ""}></label>
+              <label><input type="checkbox" id="pbImages" name="pbImages" ${draft.include_images ? "checked" : ""}> Ask Groq to mark useful image positions</label>
             </div>
-            <small class="image-mode-help">When enabled, Monkey Scout adds labelled “ADD IMAGE HERE” positions. You upload the actual pictures. You can also add images manually in any chapter even when this is OFF.</small>
+            <small class="image-mode-help">When enabled, Groq adds labelled “ADD IMAGE HERE” positions. You upload the actual pictures. You can also add images manually in any chapter even when this is OFF.</small>
           </div>
 
           <div class="form-field">
@@ -4866,7 +3949,6 @@ function renderPromptBuilderView() {
     renderPromptBuilderView();
   });
   document.getElementById("promptBuilderPageForm").addEventListener("submit", handlePromptBuilderSubmit);
-  try { msInjectPromptAd(document.querySelector(".prompt-toc-shell")); } catch (_) {}
 }
 
 function defaultPromptBuilderDraft() {
@@ -5065,9 +4147,8 @@ function renderTOCView() {
           <div class="prompt-toc-kicker">Table of Contents</div>
           <h2>Generate a Table of Contents</h2>
         </div>
-        <button style="color: white;" class="prompt-toc-switch primary" id="switchBackToPromptBtn" type="button">Switch Back to Prompts</button>
+        <button class="prompt-toc-switch primary" id="switchBackToPromptBtn" type="button">Switch Back to Prompts</button>
       </div>
-      <div class="ms-ad-slot ms-ad-prompt" aria-label="Sponsored"><span class="ms-ad-label">Sponsored</span><div class="ms-ad-body" id="msPromptAdBody"></div></div>
 
       <div class="prompt-toc-panel">
         <form id="tocForm" class="toc-form">
@@ -5103,7 +4184,6 @@ function renderTOCView() {
     renderTOCView();
   });
   document.getElementById("tocForm").addEventListener("submit", handleTOCSubmit);
-  try { msInjectPromptAd(document.querySelector(".prompt-toc-shell")); } catch (_) {}
 }
 
 function renderTOCResultBoard() {
@@ -5957,12 +5037,10 @@ function rerenderWorkflowSection(container, raw, opts={}){
   const words = content_plain_text_for_count(content).split(/\s+/).filter(Boolean).length;
   const heading = `<div data-section-heading style="font-weight:700;color:var(--text);margin:6px 0 10px">${escapeHTML(title)}</div>`;
   const actions = `<div class="workflow-output-actions">${workflowActionsHTML(kind)}</div>`;
-  const sectionAd = kind === "chapter" ? msBuildSectionAdHTML() : "";
   const pageOpts = {kind, startPage};
   if (kind === "toc") pageOpts.plainToc = content;
-  container.innerHTML = heading + createA4Pages(workflowContentHTML(content), words, pageOpts) + actions + sectionAd;
+  container.innerHTML = heading + createA4Pages(workflowContentHTML(content), words, pageOpts) + actions;
   try { renumberRecommendationLists(container); } catch (_) {}
-  try { msStripLeakedMarkdown(container); } catch (_) {}
   container.dataset.pageCount = String(
     kind === "toc"
       ? (packTocPages(formatTOCHTMLFromPlain(content, {showHeading:false})).length || 1)
@@ -5972,7 +5050,6 @@ function rerenderWorkflowSection(container, raw, opts={}){
   container.querySelectorAll(".tp-figure").forEach(fig => { delete fig.dataset.bound; });
   bindWorkflowButtons(container);
   bindFigureInteractions(container);
-  try { msRefreshSectionAds(); } catch (_) {}
   latestResultText = content;
   if(typeof toggleCopyButton === "function") toggleCopyButton(content);
 }
@@ -6082,16 +5159,14 @@ function addWorkflowSection(data,isInitial=false){
   const start=kind==="preliminary"?1:workflowArabicPage;
   const isToc=kind==="toc";
   const actions=workflowActionsHTML(kind);
-  container.innerHTML=`<div data-section-heading style="font-weight:700;color:var(--text);margin:6px 0 10px">${escapeHTML(data.title||"Generated section")}</div>${createA4Pages(workflowContentHTML(content),words,{kind,startPage:start})}<div class="workflow-output-actions">${actions}</div>${kind==="chapter"?msBuildSectionAdHTML():""}`;
+  container.innerHTML=`<div data-section-heading style="font-weight:700;color:var(--text);margin:6px 0 10px">${escapeHTML(data.title||"Generated section")}</div>${createA4Pages(workflowContentHTML(content),words,{kind,startPage:start})}<div class="workflow-output-actions">${actions}</div>`;
   try { renumberRecommendationLists(container); } catch (_) {}
-  try { msStripLeakedMarkdown(container); } catch (_) {}
   Object.assign(container.dataset,{title:data.title||"Generated section",raw:content,kind,projectId:String(data.project_id||activePaperProjectId||""),tocCode:data.toc_code||activeTocCode||"",pageStart:kind==="preliminary"?"i":String(start)});
   if(!isToc)container.dataset.orderNo=String(data.order_no??0);
   ensureWorkflowDelegation();
   bindWorkflowButtons(container);
   bindFigureInteractions(container);
   chatArea.appendChild(container);chatArea.scrollTop=chatArea.scrollHeight;
-  try { msRefreshSectionAds(); } catch (_) {}
   const pageCount=paginateContent(workflowContentHTML(content)).length||1;
   container.dataset.pageCount=String(pageCount);
   if(kind==="preliminary")workflowArabicPage=1;
@@ -6406,56 +5481,95 @@ async function mergeCurrentPaper(){
 }
 
 function renderMergedPaper(value){
-  // Reuse the saved section cards as the source of truth: do not flatten the
-  // paper into one HTML stream and paginate it again.
+  // Prefer the permanently saved merged document (includes editor edits + images).
+  // Fall back to live section cards only when no stored merged body exists yet.
   const old=document.getElementById("mergedPaperOutput");if(old)old.remove();
   const wrap=document.createElement("div");wrap.className="chat-msg";wrap.id="mergedPaperOutput";wrap.dataset.mergedContent=String(value||"");
   const title=document.createElement("div");title.className="merged-paper-heading";
   title.textContent="Complete Merged Term Paper";wrap.appendChild(title);
   const pages=document.createElement("div");pages.className="merged-pages";pages.id="mergedPagesRoot";
-  const cards=[...document.querySelectorAll('#chatArea .chat-msg[data-kind]')]
-    .filter(card=>card.dataset.kind!=="toc" && card.dataset.kind!=="status" && card.querySelector(".pages-container"));
-  let arabicPage=1,romanPage=1;
-  cards.forEach(card=>{
-    const kind=card.dataset.kind;
-    const sectionTitle=String(card.dataset.title||"").trim();
-    const sectionPageCount=card.querySelectorAll(".pages-container > .a4-page").length||Number(card.dataset.pageCount||1)||1;
-    [...card.querySelectorAll(".pages-container > .a4-page")].forEach((source,index)=>{
-      const page=source.cloneNode(true);page.classList.add("merged-page");
-      page.dataset.sectionTitle=sectionTitle;
-      page.dataset.sectionPageIndex=String(index);
-      page.dataset.sectionPageCount=String(sectionPageCount);
-      page.querySelectorAll(".page-number").forEach(n=>{
-        if(kind==="preliminary"){
-          n.textContent=index===0?"":romanNumber(index);
-          romanPage=index+1; // next roman after this page
-        } else {
-          n.textContent=String(arabicPage++);
-        }
+  const raw=String(value||"");
+  const RICH="[[TEMPAPER_RICH_HTML]]";
+  const PAGES="[[MERGED_PAGES_HTML]]";
+
+  const hydrateFromStored = () => {
+    if (!raw.trim()) return false;
+    if (raw.startsWith(PAGES)) {
+      const tmp=document.createElement("div");
+      tmp.innerHTML=raw.slice(PAGES.length);
+      const found=[...tmp.querySelectorAll(".a4-page")];
+      if (!found.length) return false;
+      found.forEach(p=>{
+        p.classList.add("merged-page");
+        p.querySelectorAll(".a4-content").forEach(c=>{
+          c.removeAttribute("contenteditable");
+          c.removeAttribute("spellcheck");
+        });
+        p.querySelectorAll(".tp-figure-handles,.tp-handle").forEach(n=>n.remove());
+        p.querySelectorAll(".tp-figure").forEach(f=>{ f.classList.remove("selected"); delete f.dataset.bound; });
+        pages.appendChild(p);
       });
-      pages.appendChild(page);
-    });
-  });
-  // Add the saved TOC after preliminary pages and before the first chapter.
-  const tocCard=document.querySelector('#chatArea .chat-msg[data-kind="toc"]');
-  if(tocCard){
-    const tocPages=[...tocCard.querySelectorAll(".pages-container > .a4-page")];
-    const firstBody=pages.querySelector(".body-page");
-    tocPages.forEach((source,index)=>{
-      const page=source.cloneNode(true);page.classList.add("merged-page");
-      page.querySelectorAll(".page-number").forEach(n=>n.textContent=romanNumber(romanPage++));
-      if(firstBody)pages.insertBefore(page,firstBody);else pages.appendChild(page);
-    });
-  }
-  if(!pages.children.length){
-    // Legacy fallback for merged records whose sections are not loaded in the view.
-    const marker="[[TEMPAPER_RICH_HTML]]",raw=String(value||"");
-    const html=raw.startsWith(marker)?raw.slice(marker.length):markdownToHTML(cleanPaperText(raw));
+      return pages.children.length>0;
+    }
+    // Rich HTML or markdown body → paginate
+    let html="";
+    if (raw.startsWith(RICH)) html=raw.slice(RICH.length);
+    else if (/<\/?[a-z][\s\S]*>/i.test(raw)) html=raw;
+    else html=markdownToHTML(cleanPaperText(raw));
+    if (!html.trim()) return false;
+    // Already contains pages
+    if (/class=["'][^"']*a4-page/.test(html) || /class=["']a4-page/.test(html)) {
+      const tmp=document.createElement("div");
+      tmp.innerHTML=html;
+      [...tmp.querySelectorAll(".a4-page")].forEach(p=>{ p.classList.add("merged-page"); pages.appendChild(p); });
+      if (pages.children.length) return true;
+    }
+    const wordCount=html.replace(/<[^>]*>/g," ").split(/\s+/).filter(Boolean).length;
     const fallback=document.createElement("div");
-    fallback.innerHTML=createA4Pages(html,html.replace(/<[^>]*>/g," ").split(/\s+/).filter(Boolean).length,{kind:"normal",startPage:1});
+    fallback.innerHTML=createA4Pages(html,wordCount,{kind:"normal",startPage:1});
     fallback.querySelectorAll(".document-stats").forEach(n=>n.remove());
     fallback.querySelectorAll(".pages-container > .a4-page").forEach(n=>pages.appendChild(n));
+    return pages.children.length>0;
+  };
+
+  const fromStore = hydrateFromStored();
+  if (!fromStore) {
+    // Build from live section cards (first merge / no stored body yet)
+    const cards=[...document.querySelectorAll('#chatArea .chat-msg[data-kind]')]
+      .filter(card=>card.dataset.kind!=="toc" && card.dataset.kind!=="status" && card.querySelector(".pages-container"));
+    let arabicPage=1,romanPage=1;
+    cards.forEach(card=>{
+      const kind=card.dataset.kind;
+      const sectionTitle=String(card.dataset.title||"").trim();
+      const sectionPageCount=card.querySelectorAll(".pages-container > .a4-page").length||Number(card.dataset.pageCount||1)||1;
+      [...card.querySelectorAll(".pages-container > .a4-page")].forEach((source,index)=>{
+        const page=source.cloneNode(true);page.classList.add("merged-page");
+        page.dataset.sectionTitle=sectionTitle;
+        page.dataset.sectionPageIndex=String(index);
+        page.dataset.sectionPageCount=String(sectionPageCount);
+        page.querySelectorAll(".page-number").forEach(n=>{
+          if(kind==="preliminary"){
+            n.textContent=index===0?"":romanNumber(index);
+            romanPage=index+1;
+          } else {
+            n.textContent=String(arabicPage++);
+          }
+        });
+        pages.appendChild(page);
+      });
+    });
+    const tocCard=document.querySelector('#chatArea .chat-msg[data-kind="toc"]');
+    if(tocCard){
+      const tocPages=[...tocCard.querySelectorAll(".pages-container > .a4-page")];
+      const firstBody=pages.querySelector(".body-page");
+      tocPages.forEach((source,index)=>{
+        const page=source.cloneNode(true);page.classList.add("merged-page");
+        page.querySelectorAll(".page-number").forEach(n=>n.textContent=romanNumber(romanPage++));
+        if(firstBody)pages.insertBefore(page,firstBody);else pages.appendChild(page);
+      });
+    }
   }
+  try { if (typeof bindFigureInteractions === "function") bindFigureInteractions(pages); } catch(_){}
   wrap.appendChild(pages);
   const note=document.createElement("div");note.className="workflow-merged-note";
   note.textContent="Merged document. Inline Groq refinement is disabled. Individual section edits remain saved through the existing backend.";
@@ -6474,30 +5588,77 @@ function renderMergedPaper(value){
       <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
       Download as PDF
     </button>
+    <button type="button" class="merged-download-btn" id="editMergedPaperBtn" title="Edit complete paper">
+      ✎ Edit Paper
+    </button>
   `;
   wrap.appendChild(bar);
   document.getElementById("chatArea").appendChild(wrap);
-  try { msInjectMergedEndAd(wrap); } catch (_) {}
+  document.getElementById("editMergedPaperBtn")?.addEventListener("click", () => {
+    try {
+      // Snapshot the live merged A4 pages for the mobile editor
+      localStorage.setItem("monkeyScoutEditorDoc", pages.innerHTML);
+      localStorage.setItem("monkeyScoutEditorReturn", "dashboard.html");
+      localStorage.removeItem("monkeyScoutEditedDoc");
+      localStorage.setItem("monkeyScoutEditorDirty", "0");
+      const uid = localStorage.getItem("user_id") || "";
+      if (uid) localStorage.setItem("monkeyScoutEditorUserId", uid);
+      if (activePaperProjectId) localStorage.setItem("monkeyScoutEditorProjectId", String(activePaperProjectId));
+      localStorage.setItem("monkeyScoutApiUrl", API_URL);
+    } catch (_) {}
+    // Prefer same-origin relative path (GitHub Pages / static host)
+    const editorUrl = new URL("edit.html", window.location.href).href;
+    window.open(editorUrl, "_blank");
+  });
+
+  // Apply edits saved from edit.html (other tab) and re-bind figure UI.
+  const applyEditedDoc = (html) => {
+    if (!html) return;
+    const root = document.getElementById("mergedPagesRoot");
+    const output = document.getElementById("mergedPaperOutput");
+    if (!root) return;
+    root.innerHTML = html;
+    if (output) {
+      // Persist the full page snapshot so refresh/reopen keeps edits + images
+      output.dataset.mergedContent = "[[MERGED_PAGES_HTML]]" + html;
+    }
+    try {
+      if (typeof bindFigureInteractions === "function") bindFigureInteractions(root);
+    } catch (_) {}
+    try { localStorage.setItem("monkeyScoutEditorDoc", html); } catch (_) {}
+    try { addWorkflowStatus("Merged paper updated from the editor (saved permanently when you used Save)."); } catch (_) {}
+  };
+
+  window.addEventListener("storage", (event) => {
+    if (event.key === "monkeyScoutEditedDoc" && event.newValue) {
+      applyEditedDoc(event.newValue);
+    }
+    if (event.key === "monkeyScoutEditorSavedAt" && event.newValue) {
+      try {
+        const html = localStorage.getItem("monkeyScoutEditedDoc") || localStorage.getItem("monkeyScoutEditorDoc");
+        if (html) applyEditedDoc(html);
+      } catch (_) {}
+    }
+  });
+
+  // When user returns to this tab, pick up any saved editor snapshot
+  window.addEventListener("focus", () => {
+    try {
+      const html = localStorage.getItem("monkeyScoutEditedDoc");
+      if (!html) return;
+      const root = document.getElementById("mergedPagesRoot");
+      if (!root) return;
+      if (root.innerHTML === html) return;
+      applyEditedDoc(html);
+    } catch (_) {}
+  });
   document.getElementById("downloadMergedPdfBtn")?.addEventListener("click", async () => {
     const includeMonkeyScout = await chooseMonkeyScoutFooter();
-    if (includeMonkeyScout === null) { msHideDownloadGate(); msHideSocialBar(); return; }
-    msMaybeShowSocialOnExport(includeMonkeyScout);
-    try {
-      await downloadMergedAsPDF(includeMonkeyScout);
-    } finally {
-      // Gate stays until user closes (3s countdown). Only auto-hide when branding kept.
-      if (includeMonkeyScout !== false) { msHideDownloadGate(); msHideSocialBar(); }
-    }
+    if (includeMonkeyScout !== null) downloadMergedAsPDF(includeMonkeyScout);
   });
   document.getElementById("downloadMergedDocxBtn")?.addEventListener("click", async () => {
     const includeMonkeyScout = await chooseMonkeyScoutFooter();
-    if (includeMonkeyScout === null) { msHideDownloadGate(); msHideSocialBar(); return; }
-    msMaybeShowSocialOnExport(includeMonkeyScout);
-    try {
-      await downloadMergedAsDocx(includeMonkeyScout);
-    } finally {
-      if (includeMonkeyScout !== false) { msHideDownloadGate(); msHideSocialBar(); }
-    }
+    if (includeMonkeyScout !== null) downloadMergedAsDocx(includeMonkeyScout);
   });
 }
 
@@ -6921,8 +6082,6 @@ async function downloadMergedAsPDF(includeMonkeyScout = false){
       }
       old.remove();
     }
-    // Export flow finished — dismiss social bar shortly after preview closes
-    setTimeout(() => msHideSocialBar(), 800);
   };
 
   try {
@@ -7034,48 +6193,30 @@ async function downloadMergedAsPDF(includeMonkeyScout = false){
     const printCss = [
       "@page { size: A4 portrait; margin: 18mm 16mm 20mm; }",
       "html, body { margin:0!important; padding:0!important; background:#fff!important; }",
-      "body { color:#111!important; font-family:'Times New Roman',Times,serif!important; font-size:12pt!important; line-height:1.55!important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }",
+      "body { color:#000!important; font-family:'Times New Roman',Times,serif!important; font-size:12pt!important; line-height:1.5!important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }",
       "*, *::before, *::after { box-sizing:border-box; }",
       ".export-section { display:block!important; margin:0!important; padding:0!important; }",
       ".export-section:not(:first-child) { break-before:page; page-break-before:always; }",
-      ".export-pagebreak, .page-number, .a4-footer, .document-stats, .tp-figure-handles, .tp-handle, .workflow-editor, .workflow-output-actions, .ms-ad-slot, .ms-ad-section, .ms-social-bar { display:none!important; }",
+      ".export-pagebreak, .page-number, .a4-footer, .document-stats, .tp-figure-handles, .tp-handle, .workflow-editor, .workflow-output-actions { display:none!important; }",
       ".ms-print-page { position:relative!important; background:#fff!important; width:auto!important; min-height:0!important; height:auto!important; padding:0!important; margin:0!important; }",
       "p { margin:0 0 10pt; text-align:justify; orphans:2; widows:2; }",
       "li, ol, ul { margin:0 0 4pt; page-break-inside:auto; break-inside:auto; }",
-      "h1 { font-size:18pt; font-weight:700; letter-spacing:-0.01em; margin:0 0 12pt; color:#0a0a0a; border-bottom:1.5pt solid #1a1a1a; padding-bottom:6pt; }",
-      "h2 { font-size:14pt; font-weight:700; margin:16pt 0 8pt; color:#111; }",
-      "h3 { font-size:12.5pt; font-weight:700; margin:12pt 0 6pt; color:#222; }",
-      "h1, h2, h3, h4 { break-after:avoid; page-break-after:avoid; page-break-inside:auto; break-inside:auto; }",
+      "h1, h2, h3, h4 { break-after:avoid; page-break-after:avoid; page-break-inside:auto; break-inside:auto; margin-top:14pt; }",
       ".ms-print-page h1,.ms-print-page h2,.ms-print-page h3,.ms-print-page h4 { font-family:'Times New Roman',Times,serif!important; break-after:avoid; page-break-after:avoid; }",
-      ".ms-print-page p,.ms-print-page li,.ms-print-page td,.ms-print-page th { font-family:'Times New Roman',Times,serif!important; font-size:12pt!important; line-height:1.55!important; }",
-      ".ms-print-page table { max-width:100%!important; margin:10pt 0; border-collapse:collapse; }",
-      ".ms-print-page th, .ms-print-page td { border:0.5pt solid #bbb; padding:5pt 7pt; }",
-      ".ms-print-page th { background:#f3f4f6; font-weight:700; }",
+      ".ms-print-page p,.ms-print-page li,.ms-print-page td,.ms-print-page th { font-family:'Times New Roman',Times,serif!important; font-size:12pt!important; line-height:1.5!important; }",
+      ".ms-print-page table { max-width:100%!important; margin:10pt 0; }",
       ".ms-print-page img, img { max-width:70%!important; height:auto!important; display:block; margin:10pt auto; }",
       ".tp-figure { display:block; width:70%; max-width:70%; margin:12pt auto; text-align:center; }",
-      ".fig-label, .fig-caption { font-size:10pt; color:#333; margin-top:4pt; }",
-      ".ms-print-footer { position:fixed; left:16mm; right:16mm; bottom:8mm; display:flex; justify-content:space-between; font:9pt 'Times New Roman',Times,serif; color:#555; border-top:0.5pt solid #ddd; padding-top:4pt; }",
-      ".ms-print-bar { position:sticky; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; background:linear-gradient(135deg,#0a4a35 0%,#073f2d 55%,#052e22 100%); color:#fff; box-shadow:0 4px 18px rgba(0,0,0,.18); font-family:Inter,system-ui,Arial,sans-serif; }",
-      ".ms-print-bar .ms-print-title { font-size:13px; font-weight:700; letter-spacing:0.02em; opacity:.95; }",
-      ".ms-print-bar button { border:0; border-radius:9px; padding:10px 16px; font-weight:700; font-size:13px; cursor:pointer; transition:transform .12s ease, box-shadow .12s ease, background .12s ease, color .12s ease; }",
-      ".ms-print-bar .go { background:#fff; color:#073f2d; box-shadow:0 2px 8px rgba(0,0,0,.12); }",
-      ".ms-print-bar .go:hover { background:#f0fdf4; color:#052e22; transform:translateY(-1px); box-shadow:0 4px 12px rgba(0,0,0,.16); }",
-      ".ms-print-bar .go:active { background:#fff; color:#052e22; transform:translateY(0); }",
+      ".ms-print-footer { position:fixed; left:16mm; right:16mm; bottom:8mm; display:flex; justify-content:space-between; font:9pt 'Times New Roman',Times,serif; color:#444; }",
+      ".ms-print-bar { position:sticky; top:0; z-index:5; display:flex; gap:8px; justify-content:flex-end; padding:10px 12px; background:#073f2d; }",
+      ".ms-print-bar button { border:0; border-radius:8px; padding:10px 14px; font-weight:700; cursor:pointer; }",
+      ".ms-print-bar .go { background:#fff; color:#073f2d; }",
       "@media print { .ms-print-bar { display:none!important; } html, body { background:#fff!important; } }",
-      "@media screen {",
-      "  html, body { background:linear-gradient(180deg,#0f2920 0%,#1a3d32 40%,#e8ece9 40%,#e8ece9 100%)!important; min-height:100%; }",
-      "  body { padding:0 0 40px; }",
-      "  .export-section {",
-      "    background:#fff; margin:20px auto; max-width:210mm; padding:18mm 16mm;",
-      "    box-shadow:0 12px 40px rgba(0,0,0,.18), 0 2px 8px rgba(0,0,0,.08);",
-      "    border-radius:2px; border:1px solid rgba(0,0,0,.06);",
-      "  }",
-      "  .export-section:first-of-type { margin-top:18px; }",
-      "}"
+      "@media screen { html, body { background:#e5e7eb!important; } .export-section { background:#fff; margin:12px auto; max-width:210mm; padding:16mm; box-shadow:0 2px 12px #0002; } }"
     ].join("\n");
 
     const printHtml = "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + title + "</title><style>" + printCss + "</style></head><body>" +
-      "<div class=\"ms-print-bar\"><span class=\"ms-print-title\">Monkey Scout · Print preview</span><button class=\"go\" type=\"button\" onclick=\"window.print()\">Print / Save as PDF</button></div>" +
+      "<div class=\"ms-print-bar\"><button class=\"go\" type=\"button\" onclick=\"window.print()\">Print / Save as PDF</button></div>" +
       built.innerHTML + "</body></html>";
 
     const blob = new Blob([printHtml], { type: "text/html" });
@@ -7086,17 +6227,14 @@ async function downloadMergedAsPDF(includeMonkeyScout = false){
     overlay.id = "msPrintOverlay";
     overlay.style.cssText = "position:fixed;inset:0;z-index:2147483646;background:#0b1f18;display:flex;flex-direction:column;";
     overlay.innerHTML =
-      "<div style=\"display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;background:linear-gradient(135deg,#0a4a35 0%,#073f2d 55%,#052e22 100%);color:#fff;font-family:Inter,system-ui,Arial,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.22);\">" +
-        "<div style=\"display:flex;align-items:center;gap:10px\">" +
-          "<span style=\"width:10px;height:10px;border-radius:50%;background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.25)\"></span>" +
-          "<strong style=\"font-size:14px;letter-spacing:0.01em\">Print preview</strong>" +
-        "</div>" +
+      "<div style=\"display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;background:#073f2d;color:#fff;font-family:Arial,sans-serif;\">" +
+        "<strong style=\"font-size:14px\">Print preview</strong>" +
         "<div style=\"display:flex;gap:8px\">" +
-          "<button type=\"button\" data-print style=\"border:0;border-radius:9px;padding:10px 16px;font-weight:700;font-size:13px;background:#fff;color:#073f2d;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)\">Print / Save as PDF</button>" +
-          "<button type=\"button\" data-close style=\"border:1px solid rgba(255,255,255,.28);border-radius:9px;padding:10px 14px;font-weight:600;font-size:13px;background:transparent;color:#fff;cursor:pointer\">Close</button>" +
+          "<button type=\"button\" data-print style=\"border:0;border-radius:8px;padding:9px 12px;font-weight:700;background:#fff;color:#073f2d;cursor:pointer\">Print / Save as PDF</button>" +
+          "<button type=\"button\" data-close style=\"border:0;border-radius:8px;padding:9px 12px;font-weight:700;background:transparent;color:#fff;cursor:pointer\">Close</button>" +
         "</div>" +
       "</div>" +
-      "<iframe title=\"Monkey Scout print preview\" style=\"flex:1;width:100%;border:0;background:#e8ece9\"></iframe>";
+      "<iframe title=\"Monkey Scout print preview\" style=\"flex:1;width:100%;border:0;background:#fff\"></iframe>";
     document.body.appendChild(overlay);
     const frame = overlay.querySelector("iframe");
     frame.dataset.blobUrl = blobUrl;
