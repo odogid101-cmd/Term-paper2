@@ -6530,6 +6530,46 @@ async function downloadMergedAsPDF(includeMonkeyScout = false){
 @media(max-width:900px){.sidebar{transform:translateX(-100%)}.sidebar.open,.sidebar.active{transform:translateX(0)}.main-content,.main,.content-area{margin-left:0!important;width:100%!important}.mobile-menu-btn,.menu-toggle{display:flex!important}.topbar{padding-left:12px;padding-right:12px}.main-content,.content-area{padding-left:14px!important;padding-right:14px!important}}
 @media(max-width:600px){body{width:100%;height:100dvh;overflow:hidden}.topbar{height:auto;min-height:58px;gap:6px;flex-wrap:wrap}.topbar>*{max-width:100%}.top-actions{gap:4px}.top-actions button,.top-actions .btn{min-height:40px;padding:8px 10px;font-size:12px}.main-content,.content-area,.workspace-main{padding:12px!important}.panel,.card,.section-card{border-radius:14px!important}.grid,.dashboard-grid{grid-template-columns:1fr!important}.modal,.dialog{width:calc(100vw - 24px)!important;max-width:calc(100vw - 24px)!important;max-height:90dvh!important;overflow:auto}.table-wrap{overflow-x:auto}.form-row{grid-template-columns:1fr!important}.sidebar{width:min(290px,85vw)}}
 @media(max-width:390px){.topbar{font-size:12px}.top-actions{flex-wrap:wrap}.top-actions button{padding:7px 8px}.logo{font-size:17px}}
+
+/* Compact, ChatGPT-inspired mobile workspace */
+@media (max-width: 600px) {
+  html { font-size: 14px; }
+  .topbar { height: 52px; min-height: 52px; padding: 0 10px; }
+  .topbar .heading { font-size: 13px; letter-spacing: -.01em; }
+  .chat-area { padding: 14px 12px 16px; gap: 16px; }
+  .chat-msg { max-width: 100%; }
+  .chat-msg.user { padding: 10px 13px; font-size: 13px; line-height: 1.55; border-radius: 16px 16px 5px 16px; box-shadow: none; }
+  .chat-msg.ai-normal { padding: 12px 13px; font-size: 13px; line-height: 1.65; border-radius: 13px; box-shadow: none; }
+  .document-stats { padding: 9px 11px; font-size: 11px; border-radius: 10px; }
+  .input-container { padding: 8px 10px calc(9px + env(safe-area-inset-bottom)); }
+  .input-bar { padding: 7px 8px 7px 11px; gap: 7px; border-radius: 18px; box-shadow: 0 2px 10px rgba(7,63,45,.06); }
+  .input { font-size: 13px; line-height: 1.5; min-height: 20px; padding: 4px 0; }
+  .btn-icon { width: 36px; height: 36px; min-width: 36px; border-radius: 12px; }
+  .action-buttons { gap: 5px; }
+  .copy-latest-btn { padding: 7px 10px; font-size: 11px; }
+  .a4-page { padding: 22px 14px; border-radius: 7px; min-height: auto; font-size: 13px; line-height: 1.7; }
+  .a4-content h1 { font-size: 21px; margin-bottom: 16px; padding-bottom: 10px; }
+  .a4-content h2 { font-size: 16px; margin: 20px 0 10px; }
+  .a4-content h3 { font-size: 14px; margin: 16px 0 8px; }
+  .a4-content p { line-height: 1.7; margin-bottom: 11px; }
+  .a4-content table { font-size: 11px; }
+  .a4-content table th, .a4-content table td { padding: 6px 8px; }
+  .loading-container { padding: 22px 14px; gap: 12px; }
+  .loading-text { font-size: 12px; }
+  .ai-fab { width: 46px; height: 46px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .ai-fab svg { width: 20px; height: 20px; }
+  .ai-chat-window { left: 8px !important; right: 8px !important; bottom: calc(68px + env(safe-area-inset-bottom)); width: auto; max-width: none; height: min(72dvh, 580px); border-radius: 15px; }
+  .ai-chat-header { padding: 11px 12px; }
+  .ai-chat-header .title { font-size: 13px; }
+  .ai-chat-body { padding: 10px; }
+  .ai-chat-msg { font-size: 12.5px; padding: 10px 11px; }
+  .ai-chat-input { padding: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 380px) {
+  .chat-area { padding: 10px 8px; }
+  .input-container { padding-left: 8px; padding-right: 8px; }
+  .chat-msg.ai-normal, .chat-msg.user { font-size: 12.5px; padding: 10px 11px; }
+}
 </style></head><body>" +
       "<div class=\"ms-print-bar\"><span class=\"ms-print-title\">Monkey Scout · Print preview</span><button class=\"go\" type=\"button\" onclick=\"window.print()\">Print / Save as PDF</button></div>" +
       built.innerHTML + "</body></html>";
