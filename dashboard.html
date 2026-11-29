@@ -6526,7 +6526,11 @@ async function downloadMergedAsPDF(includeMonkeyScout = false){
       "}"
     ].join("\n");
 
-    const printHtml = "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + title + "</title><style>" + printCss + "</style></head><body>" +
+    const printHtml = "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + title + "</title><style>" + printCss + "/* Responsive workspace improvements */
+@media(max-width:900px){.sidebar{transform:translateX(-100%)}.sidebar.open,.sidebar.active{transform:translateX(0)}.main-content,.main,.content-area{margin-left:0!important;width:100%!important}.mobile-menu-btn,.menu-toggle{display:flex!important}.topbar{padding-left:12px;padding-right:12px}.main-content,.content-area{padding-left:14px!important;padding-right:14px!important}}
+@media(max-width:600px){body{width:100%;height:100dvh;overflow:hidden}.topbar{height:auto;min-height:58px;gap:6px;flex-wrap:wrap}.topbar>*{max-width:100%}.top-actions{gap:4px}.top-actions button,.top-actions .btn{min-height:40px;padding:8px 10px;font-size:12px}.main-content,.content-area,.workspace-main{padding:12px!important}.panel,.card,.section-card{border-radius:14px!important}.grid,.dashboard-grid{grid-template-columns:1fr!important}.modal,.dialog{width:calc(100vw - 24px)!important;max-width:calc(100vw - 24px)!important;max-height:90dvh!important;overflow:auto}.table-wrap{overflow-x:auto}.form-row{grid-template-columns:1fr!important}.sidebar{width:min(290px,85vw)}}
+@media(max-width:390px){.topbar{font-size:12px}.top-actions{flex-wrap:wrap}.top-actions button{padding:7px 8px}.logo{font-size:17px}}
+</style></head><body>" +
       "<div class=\"ms-print-bar\"><span class=\"ms-print-title\">Monkey Scout · Print preview</span><button class=\"go\" type=\"button\" onclick=\"window.print()\">Print / Save as PDF</button></div>" +
       built.innerHTML + "</body></html>";
 
