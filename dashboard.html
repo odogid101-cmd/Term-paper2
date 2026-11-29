@@ -127,6 +127,9 @@ svg { display: block; }
   z-index: 1000;
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   box-shadow: 8px 0 32px rgba(2, 6, 23, 0.25);
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .logo {
@@ -233,6 +236,10 @@ svg { display: block; }
   margin-top: auto;
   padding-top: 14px;
   border-top: 1px solid var(--border);
+  flex-shrink: 0;
+  background: inherit;
+  position: relative;
+  z-index: 2;
 }
 
 .profile-box {
@@ -595,7 +602,7 @@ svg { display: block; }
   bottom: 0;
   left: 0;
   right: 0;
-  padding: 20px 80px;
+  padding: 12px 80px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -604,6 +611,15 @@ svg { display: block; }
   font-family: 'Inter', sans-serif;
   font-weight: 500;
   border-top: 1px solid rgba(15, 23, 42, 0.05);
+  background: linear-gradient(180deg, rgba(255,255,255,0) 0%, #ffffff 28%);
+  z-index: 2;
+  pointer-events: none;
+}
+.a4-footer span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 70%;
 }
 
 .a4-content h1 {
@@ -1082,7 +1098,7 @@ svg { display: block; }
 
 @media (max-width: 900px) {
   .sidebar {
-    transform: translateX(-100%);
+    transform: translateX(-105%);
   }
   .sidebar.open { transform: translateX(0); }
   .main {
@@ -1090,17 +1106,7 @@ svg { display: block; }
     margin-left: 0;
   }
   .nav-toggle { display: flex; }
-  .topbar { padding: 0 16px; }
-  .chat-area { padding: 16px; }
-  .a4-page { padding: 40px 24px; min-height: auto; }
-  .input-container { padding: 12px 16px 16px; }
   .overlay.show { display: block; opacity: 1; }
-  .ai-chat-window {
-    width: min(86vw, 380px);
-    height: 500px;
-    right: 14px;
-    bottom: 120px;
-  }
 }
 
 @media (max-width: 520px) {
@@ -1927,22 +1933,22 @@ body { background-color: var(--bg); color: var(--text); }
 .tp-handle { background: #087447; }
 
 @media (max-width: 900px) {
-  .ai-chat-window { width: min(420px, calc(100vw - 24px)); max-width: calc(100vw - 24px); height: min(620px, calc(100dvh - 110px)); max-height: calc(100dvh - 110px); right: 12px; bottom: 88px; }
-  .ai-fab { width: 56px; height: 56px; right: 16px; bottom: 16px; }
+  .ai-chat-window { width: min(420px, calc(100vw - 24px)); max-width: calc(100vw - 24px); height: min(620px, calc(100dvh - 110px)); max-height: calc(100dvh - 110px); right: 12px; bottom: calc(88px + env(safe-area-inset-bottom)); }
+  .ai-fab { width: 52px; height: 52px; right: 14px; bottom: calc(96px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 600px) {
   body { overflow: hidden; }
-  .topbar { min-height: 58px; height: 58px; padding: 0 12px; }
+  .topbar { min-height: 56px; height: 56px; padding: 0 12px; }
   .chat-area { padding: 12px 10px 18px; gap: 14px; }
-  .input-container { padding: 10px 10px calc(12px + env(safe-area-inset-bottom)); }
-  .input-bar { gap: 8px; padding: 8px 9px 8px 12px; border-radius: 14px; }
-  .btn-icon { width: 40px; height: 40px; min-width: 40px; }
-  .a4-page { padding: 28px 18px; }
-  .ai-chat-window { left: 12px !important; right: 12px !important; width: auto; bottom: calc(82px + env(safe-area-inset-bottom)); height: min(68dvh, 560px); max-height: calc(100dvh - 110px); border-radius: 16px; }
+  .input-container { padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); }
+  .input-bar { gap: 8px; padding: 8px 10px 8px 14px; border-radius: 16px; }
+  .btn-icon { width: 42px; height: 42px; min-width: 42px; }
+  .a4-page { padding: 24px 16px 44px; }
+  .ai-chat-window { left: 12px !important; right: 12px !important; width: auto; bottom: calc(90px + env(safe-area-inset-bottom)); height: min(64dvh, 520px); max-height: calc(100dvh - 120px); border-radius: 18px; }
   .ai-chat-header { padding: 13px 14px; }
   .ai-chat-body { padding: 12px; }
   .ai-chat-input { padding: 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
-  .ai-fab { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: 54px; height: 54px; }
+  .ai-fab { right: 14px; bottom: calc(96px + env(safe-area-inset-bottom)); width: 52px; height: 52px; }
   .ai-fab svg { width: 22px; height: 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2068,13 +2074,15 @@ body { background-color: var(--bg); color: var(--text); }
   margin-bottom: 18px;
 }
 .ms-ad-sidebar {
-  margin: 12px 8px 8px;
+  margin: 10px 8px 8px;
   padding: 10px 8px;
   border-radius: 12px;
   border: 1px solid rgba(255,255,255,0.14);
   background: rgba(0,0,0,0.22);
-  overflow: visible;
-  min-height: 80px;
+  overflow: hidden;
+  min-height: 0;
+  max-height: 220px;
+  flex-shrink: 0;
 }
 .ms-ad-sidebar .ms-ad-label {
   color: rgba(235,255,242,0.55);
@@ -2086,9 +2094,22 @@ body { background-color: var(--bg); color: var(--text); }
   font-family: Inter, system-ui, sans-serif;
 }
 .ms-ad-sidebar .ms-ad-body {
-  min-height: 60px;
-  overflow: visible;
+  min-height: 0;
+  max-height: 180px;
+  overflow: hidden;
   width: 100%;
+}
+.ms-ad-sidebar .ms-ad-body img,
+.ms-ad-sidebar .ms-ad-body iframe,
+.ms-ad-sidebar .ms-ad-body > div {
+  max-width: 100% !important;
+  width: 100% !important;
+  height: auto !important;
+  max-height: 170px !important;
+  display: block;
+  margin: 0 auto !important;
+  border-radius: 8px;
+  object-fit: cover;
 }
 .ms-ad-prompt {
   max-width: none;
@@ -2215,38 +2236,371 @@ body { background-color: var(--bg); color: var(--text); }
   .ms-download-gate { display: none !important; }
 }
 
-/* Mobile polish — match Academic Editor screenshots */
+/* =========================================================
+   MOBILE — strict match to Academic Editor screenshots
+   ========================================================= */
 @media (max-width: 900px) {
+  :root, [data-theme="light"], [data-theme="dark"] {
+    --bg: #eef6f1;
+    --bg-glow: radial-gradient(900px 480px at 50% -10%, rgba(21,148,93,.10), transparent 55%);
+    --text: #17352a;
+    --muted: #6b8176;
+    --border: rgba(7, 63, 45, 0.10);
+    --sidebar-width: 86vw;
+  }
+
+  body {
+    background: #eef6f1 !important;
+    background-image: radial-gradient(900px 480px at 50% -8%, rgba(21,148,93,.09), transparent 55%) !important;
+  }
+
+  /* Drawer sidebar — dark forest green like screenshot */
+  .sidebar {
+    width: min(86vw, 300px);
+    max-width: 300px;
+    transform: translateX(-105%);
+    box-shadow: none;
+    background: linear-gradient(180deg, #06432f 0%, #052e21 100%) !important;
+    border-right: 0 !important;
+  }
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: 18px 0 48px rgba(2, 20, 12, 0.38);
+  }
+  .sidebar .logo {
+    padding: 10px 12px 18px;
+    font-size: 18px;
+    letter-spacing: -0.03em;
+  }
+  .sidebar .logo-dot {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+  .sidebar .menu-item {
+    padding: 12px 12px;
+    border-radius: 12px;
+  }
+  .sidebar .menu-item.active {
+    background: rgba(255,255,255,.14);
+    box-shadow: inset 3px 0 #9be0b6;
+  }
+  .ms-ad-sidebar {
+    margin: 10px 8px 6px;
+    border-radius: 12px;
+    background: rgba(0,0,0,.22);
+    border: 1px solid rgba(255,255,255,.12);
+    max-height: 190px;
+    overflow: hidden;
+  }
+  .ms-ad-sidebar .ms-ad-body {
+    max-height: 150px;
+    overflow: hidden;
+  }
+  .ms-ad-sidebar .ms-ad-body img,
+  .ms-ad-sidebar .ms-ad-body iframe {
+    max-height: 140px !important;
+  }
+  .submenu {
+    max-height: 160px;
+  }
+  .sidebar-bottom {
+    padding-top: 10px;
+    margin-top: auto;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, transparent, #052e21 18%);
+  }
+  .profile-box {
+    padding: 10px;
+  }
+  .profile-info .name,
+  .profile-info .email {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Dim overlay when drawer open */
+  .overlay {
+    background: rgba(4, 22, 14, 0.42);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+  }
+
+  /* Main fills the phone; no left margin */
+  .main {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+
+  /* Top bar — clean light bar, Academic Editor title */
   .topbar {
-    background: rgba(244, 248, 245, 0.92);
-    border-bottom: 1px solid rgba(7, 63, 45, 0.08);
+    height: 56px;
+    min-height: 56px;
+    padding: 0 12px !important;
+    background: rgba(238, 246, 241, 0.92) !important;
+    border-bottom: 1px solid rgba(7, 63, 45, 0.07) !important;
+    box-shadow: none !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
   }
   .topbar .heading {
-    font-size: 15px;
-    font-weight: 700;
+    font-size: 15.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.02em;
     color: #124b35 !important;
     background: none !important;
     -webkit-text-fill-color: #124b35 !important;
+    background-clip: unset !important;
+    -webkit-background-clip: unset !important;
   }
-  .chat-area { padding: 14px 12px 20px; }
-  .a4-page {
-    border-radius: 10px;
-    padding: 32px 20px;
-    box-shadow: 0 10px 28px rgba(7, 63, 45, 0.10);
+  .nav-toggle,
+  .dots-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 1px solid rgba(7, 63, 45, 0.10);
+    background: rgba(255,255,255,0.72);
+    color: #124b35;
+    box-shadow: 0 2px 8px rgba(7, 63, 45, 0.05);
   }
-  .welcome-placeholder {
-    margin-top: 18vh;
-    box-shadow: 0 12px 32px rgba(7, 63, 45, 0.08);
+  .nav-toggle:hover,
+  .dots-btn:hover {
+    background: #fff;
+    border-color: rgba(7, 63, 45, 0.16);
   }
-  .input-container {
-    background: rgba(244, 248, 245, 0.96);
-    border-top: 1px solid rgba(7, 63, 45, 0.08);
+  .dropdown-menu {
+    background: #fff;
+    border: 1px solid rgba(7, 63, 45, 0.10);
+    box-shadow: 0 16px 36px rgba(7, 63, 45, 0.14);
   }
-  .workflow-output-actions {
+  .dropdown-menu div {
+    color: #17352a !important;
+  }
+  .dropdown-menu .danger { color: #dc5757 !important; }
+
+  /* Chat / paper area */
+  .chat-area {
+    padding: 12px 12px 18px !important;
+    gap: 14px;
     background: transparent;
   }
+  .chat-msg {
+    max-width: 100%;
+  }
+
+  /* Welcome card — centered soft white card */
+  .welcome-placeholder {
+    margin: auto;
+    margin-top: min(18vh, 140px);
+    max-width: 420px;
+    width: 100%;
+    padding: 28px 22px !important;
+    border-radius: 20px;
+    background: linear-gradient(160deg, #ffffff 0%, #f3faf5 100%) !important;
+    border: 1px solid rgba(8, 116, 71, 0.12) !important;
+    box-shadow: 0 14px 36px rgba(7, 63, 45, 0.08) !important;
+    color: #6b8176 !important;
+  }
+  .welcome-placeholder::before {
+    background: radial-gradient(circle, rgba(21,148,93,.12), transparent 70%) !important;
+  }
+  .welcome-placeholder h2 {
+    font-size: 20px !important;
+    color: #104b34 !important;
+    margin-bottom: 10px;
+  }
+
+  /* A4 paper cards */
+  .pages-container {
+    max-width: 100%;
+    gap: 12px;
+  }
+  .a4-page {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: auto !important;
+    padding: 26px 18px 56px !important;
+    border-radius: 12px !important;
+    border: 1px solid rgba(15, 23, 42, 0.05) !important;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,0.8) inset,
+      0 12px 28px rgba(7, 63, 45, 0.09) !important;
+    font-size: 14px !important;
+    line-height: 1.72 !important;
+    overflow: hidden;
+  }
+  .a4-page:hover {
+    box-shadow:
+      0 1px 0 rgba(255,255,255,0.8) inset,
+      0 14px 32px rgba(7, 63, 45, 0.11) !important;
+  }
+  .a4-content h1 { font-size: 20px !important; }
+  .a4-content h2 { font-size: 16.5px !important; margin: 20px 0 10px !important; }
+  .a4-content h3 { font-size: 14.5px !important; }
+  .a4-content p { margin-bottom: 12px; }
+  .page-number {
+    bottom: 12px !important;
+    right: 12px !important;
+    left: auto !important;
+    font-size: 11px;
+    padding: 4px 10px;
+    background: rgba(15, 23, 42, 0.05);
+    color: #475569;
+    z-index: 4;
+  }
+  .a4-footer {
+    padding: 10px 14px !important;
+    font-size: 10px !important;
+    background: #fff !important;
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
+  }
+  .a4-footer span {
+    white-space: nowrap !important;
+    max-width: calc(100% - 52px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .document-stats {
+    max-width: 100%;
+    font-size: 11px;
+    padding: 10px 12px;
+  }
+
+  /* Workflow action bar under each section */
+  .workflow-output-actions {
+    max-width: 100%;
+    margin: 8px 0 4px;
+    padding: 8px;
+    gap: 6px;
+    background: #fff;
+    border: 1px solid rgba(7, 63, 45, 0.08);
+    border-radius: 14px;
+    box-shadow: 0 4px 14px rgba(7, 63, 45, 0.05);
+  }
+  .workflow-output-actions button {
+    flex: 1 1 auto;
+    min-height: 40px;
+    border-radius: 10px;
+    font-size: 12.5px;
+  }
+
+  /* Sponsored strip under Pull Next */
+  .ms-ad-slot,
   .ms-ad-section {
+    max-width: 100%;
+    margin: 8px 0 14px;
+    padding: 10px 10px;
+    border-radius: 14px;
+    background: #fff;
+    border: 1px solid rgba(7, 63, 45, 0.10);
+    box-shadow: 0 4px 14px rgba(7, 63, 45, 0.05);
+  }
+  .ms-ad-section .ms-ad-body {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Bottom composer */
+  .input-container {
+    padding: 10px 12px calc(12px + env(safe-area-inset-bottom)) !important;
+    background: rgba(238, 246, 241, 0.96) !important;
+    border-top: 1px solid rgba(7, 63, 45, 0.07) !important;
+  }
+  .input-bar {
+    max-width: 100%;
+    gap: 8px;
+    padding: 8px 10px 8px 14px;
+    border-radius: 16px;
+    background: #fff !important;
+    border: 1px solid rgba(7, 63, 45, 0.10) !important;
+    box-shadow: 0 6px 18px rgba(7, 63, 45, 0.06);
+  }
+  .input-bar:focus-within {
+    border-color: rgba(8, 116, 71, 0.35) !important;
+    box-shadow: 0 0 0 3px rgba(8, 116, 71, 0.10), 0 6px 18px rgba(7, 63, 45, 0.06);
+  }
+  .input-bar textarea,
+  .input-bar input {
+    color: #17352a;
+  }
+  .btn-icon {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
     border-radius: 12px;
+    background: #087447;
+    color: #fff;
+  }
+  .btn-icon:hover { background: #065f3a; }
+  .input-hint {
+    text-align: center;
+    font-size: 10.5px;
+    color: #7a9186;
+    padding: 6px 4px 0;
+  }
+
+  /* Green chat FAB — clear of the composer */
+  .ai-fab {
+    right: 14px !important;
+    bottom: calc(96px + env(safe-area-inset-bottom)) !important;
+    width: 52px !important;
+    height: 52px !important;
+    background: linear-gradient(135deg, #15945d 0%, #087447 60%, #075c3b 100%) !important;
+    box-shadow: 0 12px 28px rgba(8, 116, 71, 0.38), 0 0 0 4px rgba(8, 116, 71, 0.12) !important;
+  }
+  .ai-fab svg { width: 22px; height: 22px; }
+
+  .ai-chat-window {
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    bottom: calc(90px + env(safe-area-inset-bottom));
+    height: min(64dvh, 520px);
+    max-height: calc(100dvh - 120px);
+    border-radius: 18px;
+    border: 1px solid rgba(7, 63, 45, 0.10);
+    box-shadow: 0 20px 48px rgba(7, 63, 45, 0.18);
+  }
+
+  /* Copy chip */
+  .chat-actions {
+    max-width: 100%;
+    padding-right: 4px;
+  }
+  .copy-latest-btn {
+    background: #fff;
+    border: 1px solid rgba(7, 63, 45, 0.12);
+    color: #124b35;
+    border-radius: 10px;
+  }
+
+  /* Merged download bar */
+  .merged-download-bar {
+    margin: 12px 0 18px;
+    padding: 12px;
+    background: #fff;
+    border: 1px solid rgba(7, 63, 45, 0.10);
+    border-radius: 14px;
+  }
+}
+
+@media (max-width: 520px) {
+  .topbar .heading { font-size: 15px !important; }
+  .welcome-placeholder {
+    margin-top: min(16vh, 110px);
+    padding: 24px 18px !important;
+  }
+  .welcome-placeholder h2 { font-size: 18.5px !important; }
+  .a4-page {
+    padding: 22px 16px 54px !important;
+    font-size: 13.5px !important;
+  }
+  .a4-content h1 { font-size: 18px !important; }
+  .a4-content h2 { font-size: 15.5px !important; }
+  .workflow-output-actions button {
+    flex: 1 1 calc(50% - 6px);
+    font-size: 12px;
   }
 }
 
