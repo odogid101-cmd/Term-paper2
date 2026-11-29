@@ -3454,8 +3454,21 @@ document.addEventListener("DOMContentLoaded", async () => {
     suppressFabClick = false;
   }, true);
 
-  if (userId && /^\d+$/.test(String(userId))) await loadProfile(userId);
-  else {
+  if (userId && /^\d+$/.test(String(userId))) {
+    // Instant paint from last successful profile so the sidebar does not flash "Guest".
+    try {
+      const cached = JSON.parse(localStorage.getItem("ms_profile_cache_" + userId) || "null");
+      if (cached && cached.name) {
+        document.getElementById("profileAvatar").innerText = cached.name.charAt(0).toUpperCase();
+        document.getElementById("profileName").innerText = cached.name;
+        document.getElementById("profileEmail").innerText = cached.email || "";
+      } else {
+        document.getElementById("profileName").innerText = "Loading profile…";
+        document.getElementById("profileEmail").innerText = " ";
+      }
+    } catch (_) {}
+    loadProfile(userId); // Non-blocking: dashboard controls and chats initialize immediately.
+  } else {
     document.getElementById("profileAvatar").innerText = "G";
     document.getElementById("profileName").innerText = "Guest User";
     document.getElementById("profileEmail").innerText = "Sign in to save papers";
@@ -3673,12 +3686,29 @@ async function loadProfile(userId) {
         document.getElementById("profileAvatar").innerText = name[0].toUpperCase();
         document.getElementById("profileName").innerText = name;
         document.getElementById("profileEmail").innerText = currentUser.email;
+        try {
+          localStorage.setItem("ms_profile_cache_" + userId, JSON.stringify({
+            name: name,
+            email: currentUser.email || ""
+          }));
+        } catch (_) {}
         return true;
       }
     }
   } catch (e) {
     console.warn("Backend offline or slow, using guest defaults.");
   }
+  // If the profile API is unavailable, keep the last successful profile
+  // instead of replacing the signed-in user's name with Guest User.
+  try {
+    const cached = JSON.parse(localStorage.getItem("ms_profile_cache_" + userId) || "null");
+    if (cached && cached.name) {
+      document.getElementById("profileAvatar").innerText = cached.name.charAt(0).toUpperCase();
+      document.getElementById("profileName").innerText = cached.name;
+      document.getElementById("profileEmail").innerText = cached.email || "";
+      return true;
+    }
+  } catch (_) {}
   document.getElementById("profileAvatar").innerText = "G";
   document.getElementById("profileName").innerText = "Guest User";
   document.getElementById("profileEmail").innerText = "guest@monkeyscout.com";
@@ -5481,95 +5511,56 @@ async function mergeCurrentPaper(){
 }
 
 function renderMergedPaper(value){
-  // Prefer the permanently saved merged document (includes editor edits + images).
-  // Fall back to live section cards only when no stored merged body exists yet.
+  // Reuse the saved section cards as the source of truth: do not flatten the
+  // paper into one HTML stream and paginate it again.
   const old=document.getElementById("mergedPaperOutput");if(old)old.remove();
   const wrap=document.createElement("div");wrap.className="chat-msg";wrap.id="mergedPaperOutput";wrap.dataset.mergedContent=String(value||"");
   const title=document.createElement("div");title.className="merged-paper-heading";
   title.textContent="Complete Merged Term Paper";wrap.appendChild(title);
   const pages=document.createElement("div");pages.className="merged-pages";pages.id="mergedPagesRoot";
-  const raw=String(value||"");
-  const RICH="[[TEMPAPER_RICH_HTML]]";
-  const PAGES="[[MERGED_PAGES_HTML]]";
-
-  const hydrateFromStored = () => {
-    if (!raw.trim()) return false;
-    if (raw.startsWith(PAGES)) {
-      const tmp=document.createElement("div");
-      tmp.innerHTML=raw.slice(PAGES.length);
-      const found=[...tmp.querySelectorAll(".a4-page")];
-      if (!found.length) return false;
-      found.forEach(p=>{
-        p.classList.add("merged-page");
-        p.querySelectorAll(".a4-content").forEach(c=>{
-          c.removeAttribute("contenteditable");
-          c.removeAttribute("spellcheck");
-        });
-        p.querySelectorAll(".tp-figure-handles,.tp-handle").forEach(n=>n.remove());
-        p.querySelectorAll(".tp-figure").forEach(f=>{ f.classList.remove("selected"); delete f.dataset.bound; });
-        pages.appendChild(p);
+  const cards=[...document.querySelectorAll('#chatArea .chat-msg[data-kind]')]
+    .filter(card=>card.dataset.kind!=="toc" && card.dataset.kind!=="status" && card.querySelector(".pages-container"));
+  let arabicPage=1,romanPage=1;
+  cards.forEach(card=>{
+    const kind=card.dataset.kind;
+    const sectionTitle=String(card.dataset.title||"").trim();
+    const sectionPageCount=card.querySelectorAll(".pages-container > .a4-page").length||Number(card.dataset.pageCount||1)||1;
+    [...card.querySelectorAll(".pages-container > .a4-page")].forEach((source,index)=>{
+      const page=source.cloneNode(true);page.classList.add("merged-page");
+      page.dataset.sectionTitle=sectionTitle;
+      page.dataset.sectionPageIndex=String(index);
+      page.dataset.sectionPageCount=String(sectionPageCount);
+      page.querySelectorAll(".page-number").forEach(n=>{
+        if(kind==="preliminary"){
+          n.textContent=index===0?"":romanNumber(index);
+          romanPage=index+1; // next roman after this page
+        } else {
+          n.textContent=String(arabicPage++);
+        }
       });
-      return pages.children.length>0;
-    }
-    // Rich HTML or markdown body → paginate
-    let html="";
-    if (raw.startsWith(RICH)) html=raw.slice(RICH.length);
-    else if (/<\/?[a-z][\s\S]*>/i.test(raw)) html=raw;
-    else html=markdownToHTML(cleanPaperText(raw));
-    if (!html.trim()) return false;
-    // Already contains pages
-    if (/class=["'][^"']*a4-page/.test(html) || /class=["']a4-page/.test(html)) {
-      const tmp=document.createElement("div");
-      tmp.innerHTML=html;
-      [...tmp.querySelectorAll(".a4-page")].forEach(p=>{ p.classList.add("merged-page"); pages.appendChild(p); });
-      if (pages.children.length) return true;
-    }
-    const wordCount=html.replace(/<[^>]*>/g," ").split(/\s+/).filter(Boolean).length;
+      pages.appendChild(page);
+    });
+  });
+  // Add the saved TOC after preliminary pages and before the first chapter.
+  const tocCard=document.querySelector('#chatArea .chat-msg[data-kind="toc"]');
+  if(tocCard){
+    const tocPages=[...tocCard.querySelectorAll(".pages-container > .a4-page")];
+    const firstBody=pages.querySelector(".body-page");
+    tocPages.forEach((source,index)=>{
+      const page=source.cloneNode(true);page.classList.add("merged-page");
+      page.querySelectorAll(".page-number").forEach(n=>n.textContent=romanNumber(romanPage++));
+      if(firstBody)pages.insertBefore(page,firstBody);else pages.appendChild(page);
+    });
+  }
+  if(!pages.children.length){
+    // Legacy fallback for merged records whose sections are not loaded in the view.
+    const marker="[[TEMPAPER_RICH_HTML]]",raw=String(value||"");
+    const html=raw.startsWith(marker)?raw.slice(marker.length):markdownToHTML(cleanPaperText(raw));
     const fallback=document.createElement("div");
-    fallback.innerHTML=createA4Pages(html,wordCount,{kind:"normal",startPage:1});
+    fallback.innerHTML=createA4Pages(html,html.replace(/<[^>]*>/g," ").split(/\s+/).filter(Boolean).length,{kind:"normal",startPage:1});
     fallback.querySelectorAll(".document-stats").forEach(n=>n.remove());
     fallback.querySelectorAll(".pages-container > .a4-page").forEach(n=>pages.appendChild(n));
-    return pages.children.length>0;
-  };
-
-  const fromStore = hydrateFromStored();
-  if (!fromStore) {
-    // Build from live section cards (first merge / no stored body yet)
-    const cards=[...document.querySelectorAll('#chatArea .chat-msg[data-kind]')]
-      .filter(card=>card.dataset.kind!=="toc" && card.dataset.kind!=="status" && card.querySelector(".pages-container"));
-    let arabicPage=1,romanPage=1;
-    cards.forEach(card=>{
-      const kind=card.dataset.kind;
-      const sectionTitle=String(card.dataset.title||"").trim();
-      const sectionPageCount=card.querySelectorAll(".pages-container > .a4-page").length||Number(card.dataset.pageCount||1)||1;
-      [...card.querySelectorAll(".pages-container > .a4-page")].forEach((source,index)=>{
-        const page=source.cloneNode(true);page.classList.add("merged-page");
-        page.dataset.sectionTitle=sectionTitle;
-        page.dataset.sectionPageIndex=String(index);
-        page.dataset.sectionPageCount=String(sectionPageCount);
-        page.querySelectorAll(".page-number").forEach(n=>{
-          if(kind==="preliminary"){
-            n.textContent=index===0?"":romanNumber(index);
-            romanPage=index+1;
-          } else {
-            n.textContent=String(arabicPage++);
-          }
-        });
-        pages.appendChild(page);
-      });
-    });
-    const tocCard=document.querySelector('#chatArea .chat-msg[data-kind="toc"]');
-    if(tocCard){
-      const tocPages=[...tocCard.querySelectorAll(".pages-container > .a4-page")];
-      const firstBody=pages.querySelector(".body-page");
-      tocPages.forEach((source,index)=>{
-        const page=source.cloneNode(true);page.classList.add("merged-page");
-        page.querySelectorAll(".page-number").forEach(n=>n.textContent=romanNumber(romanPage++));
-        if(firstBody)pages.insertBefore(page,firstBody);else pages.appendChild(page);
-      });
-    }
   }
-  try { if (typeof bindFigureInteractions === "function") bindFigureInteractions(pages); } catch(_){}
   wrap.appendChild(pages);
   const note=document.createElement("div");note.className="workflow-merged-note";
   note.textContent="Merged document. Inline Groq refinement is disabled. Individual section edits remain saved through the existing backend.";
@@ -5588,77 +5579,43 @@ function renderMergedPaper(value){
       <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
       Download as PDF
     </button>
-    <button type="button" class="merged-download-btn" id="editMergedPaperBtn" title="Edit complete paper">
-      ✎ Edit Paper
-    </button>
   `;
   wrap.appendChild(bar);
+  const downloadAd = document.createElement("div");
+  downloadAd.className = "ms-ad-slot ms-ad-download";
+  downloadAd.setAttribute("aria-label", "Sponsored");
+  downloadAd.innerHTML = '<span class="ms-ad-label">Sponsored</span><div class="ms-ad-body" data-ms-ad-body="download"></div>';
+  wrap.appendChild(downloadAd);
   document.getElementById("chatArea").appendChild(wrap);
-  document.getElementById("editMergedPaperBtn")?.addEventListener("click", () => {
-    try {
-      // Snapshot the live merged A4 pages for the mobile editor
-      localStorage.setItem("monkeyScoutEditorDoc", pages.innerHTML);
-      localStorage.setItem("monkeyScoutEditorReturn", "dashboard.html");
-      localStorage.removeItem("monkeyScoutEditedDoc");
-      localStorage.setItem("monkeyScoutEditorDirty", "0");
-      const uid = localStorage.getItem("user_id") || "";
-      if (uid) localStorage.setItem("monkeyScoutEditorUserId", uid);
-      if (activePaperProjectId) localStorage.setItem("monkeyScoutEditorProjectId", String(activePaperProjectId));
-      localStorage.setItem("monkeyScoutApiUrl", API_URL);
-    } catch (_) {}
-    // Prefer same-origin relative path (GitHub Pages / static host)
-    const editorUrl = new URL("edit.html", window.location.href).href;
-    window.open(editorUrl, "_blank");
-  });
-
-  // Apply edits saved from edit.html (other tab) and re-bind figure UI.
-  const applyEditedDoc = (html) => {
-    if (!html) return;
-    const root = document.getElementById("mergedPagesRoot");
-    const output = document.getElementById("mergedPaperOutput");
-    if (!root) return;
-    root.innerHTML = html;
-    if (output) {
-      // Persist the full page snapshot so refresh/reopen keeps edits + images
-      output.dataset.mergedContent = "[[MERGED_PAGES_HTML]]" + html;
+  try {
+    const downloadAdBody = downloadAd.querySelector("[data-ms-ad-body]");
+    if (downloadAdBody) {
+      downloadAdBody.dataset.filled = "1";
+      msEnsureSocialAdScript(downloadAdBody);
     }
-    try {
-      if (typeof bindFigureInteractions === "function") bindFigureInteractions(root);
-    } catch (_) {}
-    try { localStorage.setItem("monkeyScoutEditorDoc", html); } catch (_) {}
-    try { addWorkflowStatus("Merged paper updated from the editor (saved permanently when you used Save)."); } catch (_) {}
-  };
-
-  window.addEventListener("storage", (event) => {
-    if (event.key === "monkeyScoutEditedDoc" && event.newValue) {
-      applyEditedDoc(event.newValue);
-    }
-    if (event.key === "monkeyScoutEditorSavedAt" && event.newValue) {
-      try {
-        const html = localStorage.getItem("monkeyScoutEditedDoc") || localStorage.getItem("monkeyScoutEditorDoc");
-        if (html) applyEditedDoc(html);
-      } catch (_) {}
-    }
-  });
-
-  // When user returns to this tab, pick up any saved editor snapshot
-  window.addEventListener("focus", () => {
-    try {
-      const html = localStorage.getItem("monkeyScoutEditedDoc");
-      if (!html) return;
-      const root = document.getElementById("mergedPagesRoot");
-      if (!root) return;
-      if (root.innerHTML === html) return;
-      applyEditedDoc(html);
-    } catch (_) {}
-  });
+  } catch (_) {}
   document.getElementById("downloadMergedPdfBtn")?.addEventListener("click", async () => {
     const includeMonkeyScout = await chooseMonkeyScoutFooter();
-    if (includeMonkeyScout !== null) downloadMergedAsPDF(includeMonkeyScout);
+    if (includeMonkeyScout === null) { msHideSocialBar(); return; }
+    msMaybeShowSocialOnExport(includeMonkeyScout);
+    try {
+      await downloadMergedAsPDF(includeMonkeyScout);
+    } finally {
+      // Keep social bar visible briefly after without-logo export; user can close it.
+      if (includeMonkeyScout !== false) msHideSocialBar();
+    }
   });
   document.getElementById("downloadMergedDocxBtn")?.addEventListener("click", async () => {
     const includeMonkeyScout = await chooseMonkeyScoutFooter();
-    if (includeMonkeyScout !== null) downloadMergedAsDocx(includeMonkeyScout);
+    if (includeMonkeyScout === null) { msHideSocialBar(); return; }
+    msMaybeShowSocialOnExport(includeMonkeyScout);
+    try {
+      await downloadMergedAsDocx(includeMonkeyScout);
+    } finally {
+      if (includeMonkeyScout !== false) msHideSocialBar();
+      // Without-logo: auto-dismiss social bar a few seconds after Word finishes
+      if (includeMonkeyScout === false) setTimeout(() => msHideSocialBar(), 12000);
+    }
   });
 }
 
@@ -6082,6 +6039,8 @@ async function downloadMergedAsPDF(includeMonkeyScout = false){
       }
       old.remove();
     }
+    // Export flow finished — dismiss social bar shortly after preview closes
+    setTimeout(() => msHideSocialBar(), 800);
   };
 
   try {
@@ -6193,30 +6152,48 @@ async function downloadMergedAsPDF(includeMonkeyScout = false){
     const printCss = [
       "@page { size: A4 portrait; margin: 18mm 16mm 20mm; }",
       "html, body { margin:0!important; padding:0!important; background:#fff!important; }",
-      "body { color:#000!important; font-family:'Times New Roman',Times,serif!important; font-size:12pt!important; line-height:1.5!important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }",
+      "body { color:#111!important; font-family:'Times New Roman',Times,serif!important; font-size:12pt!important; line-height:1.55!important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }",
       "*, *::before, *::after { box-sizing:border-box; }",
       ".export-section { display:block!important; margin:0!important; padding:0!important; }",
       ".export-section:not(:first-child) { break-before:page; page-break-before:always; }",
-      ".export-pagebreak, .page-number, .a4-footer, .document-stats, .tp-figure-handles, .tp-handle, .workflow-editor, .workflow-output-actions { display:none!important; }",
+      ".export-pagebreak, .page-number, .a4-footer, .document-stats, .tp-figure-handles, .tp-handle, .workflow-editor, .workflow-output-actions, .ms-ad-slot, .ms-ad-section, .ms-social-bar { display:none!important; }",
       ".ms-print-page { position:relative!important; background:#fff!important; width:auto!important; min-height:0!important; height:auto!important; padding:0!important; margin:0!important; }",
       "p { margin:0 0 10pt; text-align:justify; orphans:2; widows:2; }",
       "li, ol, ul { margin:0 0 4pt; page-break-inside:auto; break-inside:auto; }",
-      "h1, h2, h3, h4 { break-after:avoid; page-break-after:avoid; page-break-inside:auto; break-inside:auto; margin-top:14pt; }",
+      "h1 { font-size:18pt; font-weight:700; letter-spacing:-0.01em; margin:0 0 12pt; color:#0a0a0a; border-bottom:1.5pt solid #1a1a1a; padding-bottom:6pt; }",
+      "h2 { font-size:14pt; font-weight:700; margin:16pt 0 8pt; color:#111; }",
+      "h3 { font-size:12.5pt; font-weight:700; margin:12pt 0 6pt; color:#222; }",
+      "h1, h2, h3, h4 { break-after:avoid; page-break-after:avoid; page-break-inside:auto; break-inside:auto; }",
       ".ms-print-page h1,.ms-print-page h2,.ms-print-page h3,.ms-print-page h4 { font-family:'Times New Roman',Times,serif!important; break-after:avoid; page-break-after:avoid; }",
-      ".ms-print-page p,.ms-print-page li,.ms-print-page td,.ms-print-page th { font-family:'Times New Roman',Times,serif!important; font-size:12pt!important; line-height:1.5!important; }",
-      ".ms-print-page table { max-width:100%!important; margin:10pt 0; }",
+      ".ms-print-page p,.ms-print-page li,.ms-print-page td,.ms-print-page th { font-family:'Times New Roman',Times,serif!important; font-size:12pt!important; line-height:1.55!important; }",
+      ".ms-print-page table { max-width:100%!important; margin:10pt 0; border-collapse:collapse; }",
+      ".ms-print-page th, .ms-print-page td { border:0.5pt solid #bbb; padding:5pt 7pt; }",
+      ".ms-print-page th { background:#f3f4f6; font-weight:700; }",
       ".ms-print-page img, img { max-width:70%!important; height:auto!important; display:block; margin:10pt auto; }",
       ".tp-figure { display:block; width:70%; max-width:70%; margin:12pt auto; text-align:center; }",
-      ".ms-print-footer { position:fixed; left:16mm; right:16mm; bottom:8mm; display:flex; justify-content:space-between; font:9pt 'Times New Roman',Times,serif; color:#444; }",
-      ".ms-print-bar { position:sticky; top:0; z-index:5; display:flex; gap:8px; justify-content:flex-end; padding:10px 12px; background:#073f2d; }",
-      ".ms-print-bar button { border:0; border-radius:8px; padding:10px 14px; font-weight:700; cursor:pointer; }",
-      ".ms-print-bar .go { background:#fff; color:#073f2d; }",
+      ".fig-label, .fig-caption { font-size:10pt; color:#333; margin-top:4pt; }",
+      ".ms-print-footer { position:fixed; left:16mm; right:16mm; bottom:8mm; display:flex; justify-content:space-between; font:9pt 'Times New Roman',Times,serif; color:#555; border-top:0.5pt solid #ddd; padding-top:4pt; }",
+      ".ms-print-bar { position:sticky; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; background:linear-gradient(135deg,#0a4a35 0%,#073f2d 55%,#052e22 100%); color:#fff; box-shadow:0 4px 18px rgba(0,0,0,.18); font-family:Inter,system-ui,Arial,sans-serif; }",
+      ".ms-print-bar .ms-print-title { font-size:13px; font-weight:700; letter-spacing:0.02em; opacity:.95; }",
+      ".ms-print-bar button { border:0; border-radius:9px; padding:10px 16px; font-weight:700; font-size:13px; cursor:pointer; transition:transform .12s ease, box-shadow .12s ease, background .12s ease, color .12s ease; }",
+      ".ms-print-bar .go { background:#fff; color:#073f2d; box-shadow:0 2px 8px rgba(0,0,0,.12); }",
+      ".ms-print-bar .go:hover { background:#f0fdf4; color:#052e22; transform:translateY(-1px); box-shadow:0 4px 12px rgba(0,0,0,.16); }",
+      ".ms-print-bar .go:active { background:#fff; color:#052e22; transform:translateY(0); }",
       "@media print { .ms-print-bar { display:none!important; } html, body { background:#fff!important; } }",
-      "@media screen { html, body { background:#e5e7eb!important; } .export-section { background:#fff; margin:12px auto; max-width:210mm; padding:16mm; box-shadow:0 2px 12px #0002; } }"
+      "@media screen {",
+      "  html, body { background:linear-gradient(180deg,#0f2920 0%,#1a3d32 40%,#e8ece9 40%,#e8ece9 100%)!important; min-height:100%; }",
+      "  body { padding:0 0 40px; }",
+      "  .export-section {",
+      "    background:#fff; margin:20px auto; max-width:210mm; padding:18mm 16mm;",
+      "    box-shadow:0 12px 40px rgba(0,0,0,.18), 0 2px 8px rgba(0,0,0,.08);",
+      "    border-radius:2px; border:1px solid rgba(0,0,0,.06);",
+      "  }",
+      "  .export-section:first-of-type { margin-top:18px; }",
+      "}"
     ].join("\n");
 
     const printHtml = "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + title + "</title><style>" + printCss + "</style></head><body>" +
-      "<div class=\"ms-print-bar\"><button class=\"go\" type=\"button\" onclick=\"window.print()\">Print / Save as PDF</button></div>" +
+      "<div class=\"ms-print-bar\"><span class=\"ms-print-title\">Monkey Scout · Print preview</span><button class=\"go\" type=\"button\" onclick=\"window.print()\">Print / Save as PDF</button></div>" +
       built.innerHTML + "</body></html>";
 
     const blob = new Blob([printHtml], { type: "text/html" });
@@ -6227,14 +6204,17 @@ async function downloadMergedAsPDF(includeMonkeyScout = false){
     overlay.id = "msPrintOverlay";
     overlay.style.cssText = "position:fixed;inset:0;z-index:2147483646;background:#0b1f18;display:flex;flex-direction:column;";
     overlay.innerHTML =
-      "<div style=\"display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;background:#073f2d;color:#fff;font-family:Arial,sans-serif;\">" +
-        "<strong style=\"font-size:14px\">Print preview</strong>" +
+      "<div style=\"display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;background:linear-gradient(135deg,#0a4a35 0%,#073f2d 55%,#052e22 100%);color:#fff;font-family:Inter,system-ui,Arial,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.22);\">" +
+        "<div style=\"display:flex;align-items:center;gap:10px\">" +
+          "<span style=\"width:10px;height:10px;border-radius:50%;background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.25)\"></span>" +
+          "<strong style=\"font-size:14px;letter-spacing:0.01em\">Print preview</strong>" +
+        "</div>" +
         "<div style=\"display:flex;gap:8px\">" +
-          "<button type=\"button\" data-print style=\"border:0;border-radius:8px;padding:9px 12px;font-weight:700;background:#fff;color:#073f2d;cursor:pointer\">Print / Save as PDF</button>" +
-          "<button type=\"button\" data-close style=\"border:0;border-radius:8px;padding:9px 12px;font-weight:700;background:transparent;color:#fff;cursor:pointer\">Close</button>" +
+          "<button type=\"button\" data-print style=\"border:0;border-radius:9px;padding:10px 16px;font-weight:700;font-size:13px;background:#fff;color:#073f2d;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)\">Print / Save as PDF</button>" +
+          "<button type=\"button\" data-close style=\"border:1px solid rgba(255,255,255,.28);border-radius:9px;padding:10px 14px;font-weight:600;font-size:13px;background:transparent;color:#fff;cursor:pointer\">Close</button>" +
         "</div>" +
       "</div>" +
-      "<iframe title=\"Monkey Scout print preview\" style=\"flex:1;width:100%;border:0;background:#fff\"></iframe>";
+      "<iframe title=\"Monkey Scout print preview\" style=\"flex:1;width:100%;border:0;background:#e8ece9\"></iframe>";
     document.body.appendChild(overlay);
     const frame = overlay.querySelector("iframe");
     frame.dataset.blobUrl = blobUrl;
