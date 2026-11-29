@@ -5581,41 +5581,16 @@ function renderMergedPaper(value){
     </button>
   `;
   wrap.appendChild(bar);
-  const downloadAd = document.createElement("div");
-  downloadAd.className = "ms-ad-slot ms-ad-download";
-  downloadAd.setAttribute("aria-label", "Sponsored");
-  downloadAd.innerHTML = '<span class="ms-ad-label">Sponsored</span><div class="ms-ad-body" data-ms-ad-body="download"></div>';
-  wrap.appendChild(downloadAd);
   document.getElementById("chatArea").appendChild(wrap);
-  try {
-    const downloadAdBody = downloadAd.querySelector("[data-ms-ad-body]");
-    if (downloadAdBody) {
-      downloadAdBody.dataset.filled = "1";
-      msEnsureSocialAdScript(downloadAdBody);
-    }
-  } catch (_) {}
   document.getElementById("downloadMergedPdfBtn")?.addEventListener("click", async () => {
     const includeMonkeyScout = await chooseMonkeyScoutFooter();
-    if (includeMonkeyScout === null) { msHideSocialBar(); return; }
-    msMaybeShowSocialOnExport(includeMonkeyScout);
-    try {
-      await downloadMergedAsPDF(includeMonkeyScout);
-    } finally {
-      // Keep social bar visible briefly after without-logo export; user can close it.
-      if (includeMonkeyScout !== false) msHideSocialBar();
-    }
+    if (includeMonkeyScout === null) return;
+    await downloadMergedAsPDF(includeMonkeyScout);
   });
   document.getElementById("downloadMergedDocxBtn")?.addEventListener("click", async () => {
     const includeMonkeyScout = await chooseMonkeyScoutFooter();
-    if (includeMonkeyScout === null) { msHideSocialBar(); return; }
-    msMaybeShowSocialOnExport(includeMonkeyScout);
-    try {
-      await downloadMergedAsDocx(includeMonkeyScout);
-    } finally {
-      if (includeMonkeyScout !== false) msHideSocialBar();
-      // Without-logo: auto-dismiss social bar a few seconds after Word finishes
-      if (includeMonkeyScout === false) setTimeout(() => msHideSocialBar(), 12000);
-    }
+    if (includeMonkeyScout === null) return;
+    await downloadMergedAsDocx(includeMonkeyScout);
   });
 }
 
@@ -6039,8 +6014,6 @@ async function downloadMergedAsPDF(includeMonkeyScout = false){
       }
       old.remove();
     }
-    // Export flow finished — dismiss social bar shortly after preview closes
-    setTimeout(() => msHideSocialBar(), 800);
   };
 
   try {
@@ -6156,7 +6129,7 @@ async function downloadMergedAsPDF(includeMonkeyScout = false){
       "*, *::before, *::after { box-sizing:border-box; }",
       ".export-section { display:block!important; margin:0!important; padding:0!important; }",
       ".export-section:not(:first-child) { break-before:page; page-break-before:always; }",
-      ".export-pagebreak, .page-number, .a4-footer, .document-stats, .tp-figure-handles, .tp-handle, .workflow-editor, .workflow-output-actions, .ms-ad-slot, .ms-ad-section, .ms-social-bar { display:none!important; }",
+      ".export-pagebreak, .page-number, .a4-footer, .document-stats, .tp-figure-handles, .tp-handle, .workflow-editor, .workflow-output-actions { display:none!important; }",
       ".ms-print-page { position:relative!important; background:#fff!important; width:auto!important; min-height:0!important; height:auto!important; padding:0!important; margin:0!important; }",
       "p { margin:0 0 10pt; text-align:justify; orphans:2; widows:2; }",
       "li, ol, ul { margin:0 0 4pt; page-break-inside:auto; break-inside:auto; }",
