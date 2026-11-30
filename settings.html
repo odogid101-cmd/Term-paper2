@@ -753,8 +753,31 @@ async function deleteAccount() {
     alert("Type DELETE in capital letters to confirm.");
     return;
   }
-  alert("Account deletion is not yet enabled on the server. Contact support if you need your data removed.");
-  closeModal("deleteModal");
+  const btn = document.querySelector('#deleteModal .danger-btn');
+  if (btn) btn.disabled = true;
+  try {
+    // Unsubscribe browser push first, when present.
+    try {
+      if ("serviceWorker" in navigator && "PushManager" in window) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        const sub = reg && await reg.pushManager.getSubscription();
+        if (sub) {
+          const uid = localStorage.getItem("user_id") || "";
+          try { await fetch(`${API_URL}/push/unsubscribe`, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({user_id:uid,endpoint:sub.endpoint})}); } catch (_) {}
+          await sub.unsubscribe();
+        }
+      }
+    } catch (_) {}
+    const uid = localStorage.getItem("user_id") || "";
+    let response = await fetch(`${API_URL}/account`, {method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({user_id:uid})});
+    if (!response.ok) response = await fetch(`${API_URL}/delete-account`, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({user_id:uid})});
+    if (!response.ok) throw new Error("Account deletion failed. Please try again.");
+    localStorage.clear(); sessionStorage.clear();
+    window.location.href = "setup-signin.html";
+  } catch (err) {
+    alert(err.message || "Account deletion failed.");
+    if (btn) btn.disabled = false;
+  }
 }
 
 function openModal(id) { document.getElementById(id).classList.add("show"); }
