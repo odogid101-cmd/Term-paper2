@@ -2001,6 +2001,7 @@ body { background-color: var(--bg); color: var(--text); }
   .merged-download-bar { display: none !important; }
 }
 
+ .recent-delete-dots{padding:2px 7px;color:inherit;cursor:pointer;font-size:18px;border-radius:6px}.recent-delete-dots:hover{background:rgba(255,255,255,.1)}.recent-delete-menu button{background:var(--card);color:var(--danger);padding:9px 12px;border-radius:8px;cursor:pointer;border:1px solid var(--border)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="https://unpkg.com/docx@9/dist/index.iife.js"></script>
@@ -4477,10 +4478,14 @@ function loadChats() {
     }
     submenu.innerHTML = rows.map((c, i) => {
       const label = escapeHTML((c.title || "Paper").substring(0, 40));
-      if (c.workflow && c.prompt_code && c.toc_code) {
-        return `<div class="submenu-item" title="${label}" onclick="openWorkflowFromRecent('${c.prompt_code}','${c.toc_code}')">${label}</div>`;
-      }
-      return `<div class="submenu-item" title="${label}" onclick="openChatSession(${i})">${label}</div>`;
+      const open = (c.workflow && c.prompt_code && c.toc_code)
+        ? `openWorkflowFromRecent('${c.prompt_code}','${c.toc_code}')` : `openChatSession(${i})`;
+      const pid = escapeHTML(String(c.project_id || c.id || ""));
+      return `<div class="submenu-item recent-row" title="${label}" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis" onclick="${open}">${label}</span>
+        <button type="button" class="recent-delete-dots" aria-label="Recent item menu" onclick="event.stopPropagation();toggleRecentDeleteMenu(this)">⋮</button>
+        <div class="recent-delete-menu" style="display:none;position:absolute;z-index:1000"><button onclick="event.stopPropagation();deleteRecentItem(${i})">Delete chat</button></div>
+      </div>`;
     }).join("");
     // stash ordered list for non-workflow open by index
     window.__recentChatRows = rows;
@@ -4493,6 +4498,33 @@ function loadChats() {
       .then(data => render(data.projects || []))
       .catch(() => render([]));
   }
+}
+
+
+
+function toggleRecentDeleteMenu(btn) {
+  document.querySelectorAll(".recent-delete-menu").forEach(m => m.style.display = "none");
+  const menu = btn.parentElement.querySelector(".recent-delete-menu");
+  if (menu) menu.style.display = menu.style.display === "none" ? "block" : "none";
+}
+async function deleteRecentItem(index) {
+  const rows = window.__recentChatRows || [];
+  const item = rows[index]; if (!item) return;
+  const uid = localStorage.getItem("user_id") || "";
+  const pid = item.project_id || item.id;
+  // Remove from visible/local state immediately.
+  rows.splice(index,1); window.__recentChatRows = rows;
+  const submenu = document.getElementById("historySubmenu");
+  if (submenu) { const row = submenu.children[index]; if (row) row.remove(); }
+  const removeFromArray = key => { try { const a=JSON.parse(localStorage.getItem(key)||"[]"); localStorage.setItem(key,JSON.stringify(a.filter(x=>String(x.id)!==String(item.id)&&String(x.project_id)!==String(pid)))); }catch(_){} };
+  ["recent_chats","recent_papers","projects","monkey_scout_projects",getChatKey()].forEach(removeFromArray);
+  ["project_"+pid,"chat_"+pid].forEach(k=>localStorage.removeItem(k));
+  try {
+    const payload={user_id:uid,project_id:pid,session_id:item.id,prompt_code:item.prompt_code,toc_code:item.toc_code};
+    let r=await fetch(`${API_URL}/projects/${encodeURIComponent(pid)}`,{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    if(!r.ok) r=await fetch(`${API_URL}/delete-project`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  } catch(e){console.warn("Server deletion pending",e);}
+  loadChats();
 }
 
 async function openWorkflowFromRecent(promptCode, tocCode) {
