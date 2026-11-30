@@ -2231,6 +2231,12 @@ function cleanPaperText(text){
     .replace(/\^{([^{}]+)}/g,'^$1')
     .replace(/_{([^{}]+)}/g,'_$1')
     .replace(/\\[a-zA-Z]+/g, '')
+    // Cover-page failure mode: TITLE#### BY#### Name  →  split onto separate lines
+    .replace(/#{2,}\s*(?=BY\b)/gi, '\n\n')
+    .replace(/\bBY\s*#{2,}\s*/gi, 'BY\n\n')
+    .replace(/#{2,}(?=\s*\[)/g, '\n\n')
+    // Strip any remaining mid-line or standalone hash runs (####, ###, ## used as separators)
+    .replace(/[ \t]*#{2,}[ \t]*/g, '\n\n')
     // Normalize bold-only heading lines to ### so markdownToHTML can style them
     .replace(/^\s*\*\*\s*([0-9A-Za-z\.\-\,\s\(\)\"\'\’\“]+?)\s*\*\*\s*$/gm, '### $1')
     .replace(/^\s*\*\*\s*(.+?)\s*\*\*\s*$/gm, '### $1')
@@ -2238,45 +2244,38 @@ function cleanPaperText(text){
     .replace(/\n{3,}/g,'\n\n')
     .trim();
 
-  // Renumber any run of lines that all start with "1." / "1)" into 1,2,3…
-  // and also fix lists under objectives / research questions / recommendations.
+  // Renumber consecutive "1." items into 1,2,3…
   const lines = t.split(/\n/);
   const fixed = [];
   let i = 0;
   while (i < lines.length) {
     const line = lines[i];
     const m1 = line.match(/^(\s*)(?:1[.)]|[-*+])\s+(.+)$/);
-    // Detect consecutive items that all begin with 1. (common LLM failure)
     if (m1) {
       const indent = m1[1];
-      const block = [{ indent, text: m1[2], raw: line }];
+      const block = [{ indent, text: m1[2] }];
       let j = i + 1;
       while (j < lines.length) {
         const m2 = lines[j].match(/^(\s*)(?:1[.)]|[-*+])\s+(.+)$/);
         if (m2 && m2[1] === indent) {
-          block.push({ indent: m2[1], text: m2[2], raw: lines[j] });
+          block.push({ indent: m2[1], text: m2[2] });
           j++;
         } else if (/^\s*$/.test(lines[j]) && j + 1 < lines.length && /^(\s*)(?:1[.)]|[-*+])\s+/.test(lines[j + 1])) {
-          // allow a single blank line inside a list
           j++;
           continue;
         } else break;
       }
       if (block.length >= 2) {
-        // Sequential renumber
-        block.forEach((item, idx) => {
-          fixed.push(`${item.indent}${idx + 1}. ${item.text}`);
-        });
+        block.forEach((item, idx) => fixed.push(`${item.indent}${idx + 1}. ${item.text}`));
         i = j;
         continue;
       }
     }
-    // Also fix runs that start 1. then 1. again after a heading like "Specific Objectives"
     fixed.push(line);
     i++;
   }
 
-  // Second pass: under headings that typically contain numbered lists, force sequential numbering
+  // Force sequential numbering under Objectives / Research Questions / Recommendations
   const listHeadRe = /^(#{1,3}\s+)?(.*\b(objectives?|research\s+questions?|recommendations?|specific\s+objectives?)\b.*)$/i;
   const out = [];
   let inForcedList = false;
@@ -2285,7 +2284,6 @@ function cleanPaperText(text){
     const line = fixed[k];
     const trimmed = line.trim();
     if (listHeadRe.test(trimmed) || /^#{1,3}\s+\d+(\.\d+)*\b/.test(trimmed) || /^(chapter\s+|conclusion|references|appendix)/i.test(trimmed)) {
-      // entering a new section — if this heading itself is objectives/questions, start forced list after it
       inForcedList = /\b(objectives?|research\s+questions?|recommendations?)\b/i.test(trimmed);
       forceCounter = 0;
       out.push(line);
@@ -2303,12 +2301,9 @@ function cleanPaperText(text){
       out.push(`${itemMatch[1]}${forceCounter}. ${itemMatch[2]}`);
       continue;
     }
-    if (trimmed === "") {
-      // blank line ends a forced list block
-      if (inForcedList && forceCounter > 0) {
-        inForcedList = false;
-        forceCounter = 0;
-      }
+    if (trimmed === "" && inForcedList && forceCounter > 0) {
+      inForcedList = false;
+      forceCounter = 0;
     }
     out.push(line);
   }
