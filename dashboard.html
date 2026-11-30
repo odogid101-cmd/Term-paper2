@@ -532,9 +532,9 @@ svg { display: block; }
     0 8px 16px rgba(2, 6, 23, 0.12);
   border-radius: 4px;
   border: 1px solid rgba(15, 23, 42, 0.06);
-  font-family: 'Merriweather', Georgia, serif;
-  line-height: 1.82;
-  font-size: 15px;
+  font-family: "Times New Roman", Times, serif;
+  line-height: 2;
+  font-size: 12pt;
   word-wrap: break-word;
   page-break-after: always;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
@@ -607,43 +607,60 @@ svg { display: block; }
 }
 
 .a4-content h1 {
-  font-family: 'Inter', sans-serif;
-  font-size: 28px;
-  font-weight: 800;
-  margin: 0 0 24px 0;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 16pt;
+  font-weight: 700;
+  margin: 0 0 18px 0;
   color: #0f172a;
   text-align: center;
-  border-bottom: 2px solid #e2e8f0;
-  padding-bottom: 16px;
-  letter-spacing: -0.02em;
-  line-height: 1.3;
+  border-bottom: none;
+  padding-bottom: 0;
+  letter-spacing: 0;
+  line-height: 1.35;
 }
 
 .a4-content h2 {
-  font-family: 'Inter', sans-serif;
-  font-size: 19px;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 14pt;
   font-weight: 700;
-  margin: 28px 0 14px 0;
+  margin: 22px 0 12px 0;
   color: #0f172a;
   border-left: 0;
   padding-left: 0;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
+  text-align: left;
 }
 
 .a4-content h3 {
-  font-family: 'Inter', sans-serif;
-  font-size: 16px;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 12pt;
   font-weight: 700;
-  margin: 20px 0 10px 0;
+  margin: 16px 0 8px 0;
   color: #1e293b;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
+  text-align: left;
 }
 
 .a4-content p {
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   text-align: justify;
-  color: #334155;
-  line-height: 1.82;
+  text-indent: 0.5in;
+  color: #1e293b;
+  line-height: 2;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 12pt;
+}
+.a4-content p:first-child,
+.a4-content h1 + p,
+.a4-content h2 + p,
+.a4-content h3 + p,
+.a4-page.preliminary-page .a4-content p,
+.a4-content .cover-block p,
+.a4-content p.no-indent {
+  text-indent: 0;
+}
+.a4-content em, .a4-content i {
+  font-style: italic;
 }
 
 .a4-content ul, .a4-content ol {
@@ -2214,97 +2231,91 @@ function cleanPaperText(text){
     .replace(/\^{([^{}]+)}/g,'^$1')
     .replace(/_{([^{}]+)}/g,'_$1')
     .replace(/\\[a-zA-Z]+/g, '')
+    // Normalize bold-only heading lines to ### so markdownToHTML can style them
     .replace(/^\s*\*\*\s*([0-9A-Za-z\.\-\,\s\(\)\"\'\’\“]+?)\s*\*\*\s*$/gm, '### $1')
     .replace(/^\s*\*\*\s*(.+?)\s*\*\*\s*$/gm, '### $1')
     .replace(/\b((?:Fig\.?|Figure)\s*\d+(?:\.\d+)*)\s+\1\b/gi, '$1')
     .replace(/\n{3,}/g,'\n\n')
     .trim();
+
+  // Renumber any run of lines that all start with "1." / "1)" into 1,2,3…
+  // and also fix lists under objectives / research questions / recommendations.
   const lines = t.split(/\n/);
   const fixed = [];
   let i = 0;
-  let inListSection = false;
-  let listCounter = 0;
   while (i < lines.length) {
     const line = lines[i];
-    const trimmed = line.trim();
-    // Detect start of a recommendations-like section or any major heading that often has numbered points
-    if (/^(#{1,3}\s+)?(recommendations?|\d+\.?\s+recommendations?|conclusions?\s+and\s+recommendations?)/i.test(trimmed)) {
-      inListSection = true;
-      listCounter = 0;
-      fixed.push(line);
-      i++;
-      continue;
-    }
-    // Reset on new major heading
-    if (/^#{1,3}\s+/.test(trimmed) || /^(chapter\s+|conclusion|references|appendix)/i.test(trimmed)) {
-      inListSection = false;
-      listCounter = 0;
-    }
-    const m1 = line.match(/^(\s*)1[.)]\s+(.+)$/);
-    if (m1 && (inListSection || listCounter > 0)) {
-      listCounter++;
-      const indent = m1[1];
-      fixed.push(`${indent}${listCounter}. ${m1[2]}`);
-      i++;
-      continue;
-    }
-    // Original consecutive block renumbering for other cases
+    const m1 = line.match(/^(\s*)(?:1[.)]|[-*+])\s+(.+)$/);
+    // Detect consecutive items that all begin with 1. (common LLM failure)
     if (m1) {
       const indent = m1[1];
-      const block = [m1[2]];
+      const block = [{ indent, text: m1[2], raw: line }];
       let j = i + 1;
       while (j < lines.length) {
-        const m2 = lines[j].match(/^(\s*)1[.)]\s+(.+)$/);
-        if (m2 && m2[1] === indent) { block.push(m2[2]); j++; }
-        else break;
+        const m2 = lines[j].match(/^(\s*)(?:1[.)]|[-*+])\s+(.+)$/);
+        if (m2 && m2[1] === indent) {
+          block.push({ indent: m2[1], text: m2[2], raw: lines[j] });
+          j++;
+        } else if (/^\s*$/.test(lines[j]) && j + 1 < lines.length && /^(\s*)(?:1[.)]|[-*+])\s+/.test(lines[j + 1])) {
+          // allow a single blank line inside a list
+          j++;
+          continue;
+        } else break;
       }
       if (block.length >= 2) {
-        block.forEach((body, n) => fixed.push(`${indent}${n + 1}. ${body}`));
+        // Sequential renumber
+        block.forEach((item, idx) => {
+          fixed.push(`${item.indent}${idx + 1}. ${item.text}`);
+        });
         i = j;
         continue;
       }
     }
+    // Also fix runs that start 1. then 1. again after a heading like "Specific Objectives"
     fixed.push(line);
     i++;
   }
-  return fixed.join("\n").replace(/\n{3,}/g, "\n\n").trim();
-}
 
-// Improved markdown -> HTML
-
-/** Renumber repeated "1." items inside Recommendations (and similar) sections in rendered HTML. */
-function renumberRecommendationLists(root) {
-  if (!root) return;
-  const headings = root.querySelectorAll("h1, h2, h3, .a4-content h2, .a4-content h3");
-  headings.forEach(h => {
-    const text = (h.textContent || "").trim().toLowerCase();
-    if (!/recommendation|recommendations/.test(text)) return;
-    let counter = 0;
-    let el = h.nextElementSibling;
-    while (el && !/^H[1-3]$/.test(el.tagName || "")) {
-      if (el.tagName === "OL" || el.tagName === "UL") {
-        el.querySelectorAll(":scope > li").forEach(li => {
-          const t = (li.textContent || "").trim();
-          if (/^1[.)]\s/.test(t) || counter > 0) {
-            counter++;
-            // Replace leading 1. with the correct number if present
-            const first = li.childNodes[0];
-            if (first && first.nodeType === 3 && /^1[.)]\s/.test(first.textContent)) {
-              first.textContent = first.textContent.replace(/^1[.)]\s/, counter + ". ");
-            }
-          }
-        });
-      } else if (el.tagName === "P" || el.tagName === "DIV") {
-        const t = (el.textContent || "").trim();
-        if (/^1[.)]\s/.test(t)) {
-          counter++;
-          el.innerHTML = el.innerHTML.replace(/^1[.)]\s/, counter + ". ");
-        }
-      }
-      el = el.nextElementSibling;
+  // Second pass: under headings that typically contain numbered lists, force sequential numbering
+  const listHeadRe = /^(#{1,3}\s+)?(.*\b(objectives?|research\s+questions?|recommendations?|specific\s+objectives?)\b.*)$/i;
+  const out = [];
+  let inForcedList = false;
+  let forceCounter = 0;
+  for (let k = 0; k < fixed.length; k++) {
+    const line = fixed[k];
+    const trimmed = line.trim();
+    if (listHeadRe.test(trimmed) || /^#{1,3}\s+\d+(\.\d+)*\b/.test(trimmed) || /^(chapter\s+|conclusion|references|appendix)/i.test(trimmed)) {
+      // entering a new section — if this heading itself is objectives/questions, start forced list after it
+      inForcedList = /\b(objectives?|research\s+questions?|recommendations?)\b/i.test(trimmed);
+      forceCounter = 0;
+      out.push(line);
+      continue;
     }
-  });
+    if (/^#{1,3}\s+/.test(trimmed)) {
+      inForcedList = false;
+      forceCounter = 0;
+      out.push(line);
+      continue;
+    }
+    const itemMatch = line.match(/^(\s*)(?:\d+[.)]|[-*+])\s+(.+)$/);
+    if (inForcedList && itemMatch) {
+      forceCounter++;
+      out.push(`${itemMatch[1]}${forceCounter}. ${itemMatch[2]}`);
+      continue;
+    }
+    if (trimmed === "") {
+      // blank line ends a forced list block
+      if (inForcedList && forceCounter > 0) {
+        inForcedList = false;
+        forceCounter = 0;
+      }
+    }
+    out.push(line);
+  }
+
+  return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
+
 
 function markdownToHTML(markdown) {
   if (!markdown) return "";
@@ -2579,9 +2590,9 @@ function paginateContent(html) {
   const measurePage = document.createElement('div');
   measurePage.style.width = '794px';
   measurePage.style.boxSizing = 'border-box';
-  measurePage.style.fontFamily = "'Merriweather', serif";
-  measurePage.style.fontSize = '15px';
-  measurePage.style.lineHeight = '1.82';
+  measurePage.style.fontFamily = '"Times New Roman", Times, serif';
+  measurePage.style.fontSize = '12pt';
+  measurePage.style.lineHeight = '2';
   measurePage.style.padding = '0';
 
   const measureBody = document.createElement('div');
@@ -2592,9 +2603,9 @@ function paginateContent(html) {
   const measureContent = document.createElement('div');
   measureContent.style.width = '100%';
   measureContent.style.boxSizing = 'border-box';
-  measureContent.style.fontFamily = "'Merriweather', serif";
-  measureContent.style.fontSize = '15px';
-  measureContent.style.lineHeight = '1.82';
+  measureContent.style.fontFamily = '"Times New Roman", Times, serif';
+  measureContent.style.fontSize = '12pt';
+  measureContent.style.lineHeight = '2';
 
   measureBody.appendChild(measureContent);
   measurePage.appendChild(measureBody);
@@ -3280,7 +3291,7 @@ function packTocPages(rowsHtml){
   measureWrapper.style.cssText = "position:absolute;left:-99999px;top:0;width:794px;";
   document.body.appendChild(measureWrapper);
   const page = document.createElement("div");
-  page.style.cssText = "width:794px;box-sizing:border-box;font-family:Inter,sans-serif;font-size:15px;line-height:1.5;";
+  page.style.cssText = "width:794px;box-sizing:border-box;font-family:'Times New Roman',Times,serif;font-size:12pt;line-height:2;";
   const body = document.createElement("div");
   body.style.cssText = "height:860px;overflow:hidden;box-sizing:border-box;";
   const content = document.createElement("div");
