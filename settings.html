@@ -773,7 +773,7 @@ async function deleteAccount() {
     if (!response.ok) response = await fetch(`${API_URL}/delete-account`, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({user_id:uid})});
     if (!response.ok) throw new Error("Account deletion failed. Please try again.");
     localStorage.clear(); sessionStorage.clear();
-    window.location.href = "setup-signin.html";
+    window.location.href = "https://monkeyscout.cv/#sign-in";
   } catch (err) {
     alert(err.message || "Account deletion failed.");
     if (btn) btn.disabled = false;
@@ -784,7 +784,7 @@ function openModal(id) { document.getElementById(id).classList.add("show"); }
 function closeModal(id) { document.getElementById(id).classList.remove("show"); }
 function logout() {
   localStorage.removeItem("user_id");
-  window.location.href = "setup-signin.html";
+  window.location.href = "https://monkeyscout.cv/#sign-in";
 }
 
 /* ===== Web Push ===== */
