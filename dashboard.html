@@ -2021,10 +2021,17 @@ body { background-color: var(--bg); color: var(--text); }
 
   <div class="menu-section-title">Workspace</div>
 
-  <div class="menu-item active" id="newChatBtn">
+  <div class="menu-item" id="newChatBtn">
     <div class="menu-left">
       <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
       New Project
+    </div>
+  </div>
+
+  <div class="menu-item active" id="dashboardBtn">
+    <div class="menu-left">
+      <svg viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      Dashboard
     </div>
   </div>
 
@@ -2082,7 +2089,95 @@ body { background-color: var(--bg); color: var(--text); }
     </div>
   </div>
 
-  <div class="chat-area" id="chatArea">
+  <!-- Dashboard — separate full-page view (not shared with New Project / Prompt-TOC) -->
+  <div id="dashboardHome" style="display:none;flex:1;overflow-y:auto;padding:0;background:transparent;">
+    <div style="max-width:1080px;margin:0 auto;padding:26px 26px 48px;">
+      <!-- Account + greeting card -->
+      <div style="display:grid;grid-template-columns:1.4fr 0.9fr;gap:14px;margin-bottom:18px;">
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:18px;padding:22px 24px;box-shadow:var(--shadow-card);display:flex;gap:16px;align-items:center;">
+          <div id="dashAvatar" style="width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#0c8b5a,#075b3d);color:#fff;display:grid;place-items:center;font-weight:800;font-size:22px;flex-shrink:0;box-shadow:0 10px 22px rgba(7,91,61,.28);">U</div>
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em;" id="dashGreetingLine">Good day</div>
+            <div style="font-size:22px;font-weight:800;letter-spacing:-0.03em;color:var(--text);margin:4px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="dashUsername">User</div>
+            <div style="font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="dashUserEmail">—</div>
+          </div>
+        </div>
+        <div style="background:linear-gradient(145deg,#0c8b5a 0%,#075b3d 55%,#053d28 100%);color:#fff;border-radius:18px;padding:22px 24px;box-shadow:0 16px 36px rgba(7,91,61,.32);display:flex;flex-direction:column;justify-content:center;">
+          <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.88;margin-bottom:6px;">Total credits</div>
+          <div style="font-size:40px;font-weight:800;letter-spacing:-0.04em;line-height:1;" id="dashCreditBalance">∞</div>
+          <div style="font-size:13px;opacity:.92;margin-top:8px;">Unlimited for now · all features open</div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px;">
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow-card);">
+          <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.07em;">Papers generated</div>
+          <div style="font-size:26px;font-weight:800;margin-top:8px;color:var(--text);" id="dashStatProjects">0</div>
+        </div>
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow-card);">
+          <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.07em;">Documents ready</div>
+          <div style="font-size:26px;font-weight:800;margin-top:8px;color:var(--text);" id="dashStatDocs">0</div>
+        </div>
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow-card);">
+          <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.07em;">Images saved</div>
+          <div style="font-size:26px;font-weight:800;margin-top:8px;color:var(--text);" id="dashStatImages">0</div>
+        </div>
+      </div>
+
+      <!-- Quick actions -->
+      <div style="margin-bottom:18px;">
+        <div style="font-size:13px;font-weight:700;margin-bottom:10px;color:var(--text);">Quick actions</div>
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;">
+          <button type="button" id="dashNewProject" style="text-align:left;border:1px solid var(--border);border-radius:14px;padding:14px;background:var(--card);color:var(--text);cursor:pointer;box-shadow:var(--shadow-card);">
+            <div style="font-weight:700;font-size:13px;margin-bottom:3px;">+ New Project</div>
+            <div style="font-size:11.5px;color:var(--muted);">Open the editor</div>
+          </button>
+          <button type="button" id="dashPromptToc" style="text-align:left;border:1px solid var(--border);border-radius:14px;padding:14px;background:var(--card);color:var(--text);cursor:pointer;box-shadow:var(--shadow-card);">
+            <div style="font-weight:700;font-size:13px;margin-bottom:3px;">Prompt / TOC</div>
+            <div style="font-size:11.5px;color:var(--muted);">Structure a paper</div>
+          </button>
+          <button type="button" id="dashRecent" style="text-align:left;border:1px solid var(--border);border-radius:14px;padding:14px;background:var(--card);color:var(--text);cursor:pointer;box-shadow:var(--shadow-card);">
+            <div style="font-weight:700;font-size:13px;margin-bottom:3px;">Recent Papers</div>
+            <div style="font-size:11.5px;color:var(--muted);">Continue a project</div>
+          </button>
+          <button type="button" onclick="window.location='settings.html'" style="text-align:left;border:1px solid var(--border);border-radius:14px;padding:14px;background:var(--card);color:var(--text);cursor:pointer;box-shadow:var(--shadow-card);">
+            <div style="font-weight:700;font-size:13px;margin-bottom:3px;">Settings</div>
+            <div style="font-size:11.5px;color:var(--muted);">Account preferences</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Documents + Images -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:var(--shadow-card);min-height:220px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <div style="font-size:14px;font-weight:700;">Word &amp; PDF documents</div>
+            <span style="font-size:11px;color:var(--muted);font-weight:600;">RE-DOWNLOAD</span>
+          </div>
+          <div id="dashDocumentsList" style="font-size:13px;color:var(--muted);line-height:1.55;">Loading documents…</div>
+        </div>
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:var(--shadow-card);min-height:220px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <div style="font-size:14px;font-weight:700;">Images library</div>
+            <span style="font-size:11px;color:var(--muted);font-weight:600;">REUSE IN PAPERS</span>
+          </div>
+          <div id="dashImagesList" style="font-size:13px;color:var(--muted);line-height:1.55;">Loading images…</div>
+        </div>
+      </div>
+
+      <!-- Recent activity -->
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:var(--shadow-card);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="font-size:14px;font-weight:700;">Recent activity</div>
+          <span style="font-size:11px;color:var(--muted);font-weight:600;">LATEST</span>
+        </div>
+        <div id="dashRecentActivity" style="font-size:13px;color:var(--muted);line-height:1.6;">No recent activity yet.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-area" id="chatArea" style="display:none;">
     <div class="welcome-placeholder" id="welcomeMsg">
       <h2>Monkey Scout Paper Generator</h2>
       Enter your topic or prompt below to research, structure, and generate a fully-formatted paper.
@@ -2158,13 +2253,14 @@ let activePaperMerged = false;
 let workflowLastPage = 1;
 
 const APP_VIEWS = {
+  DASHBOARD: "dashboard",
   CHAT: "chat",
   PROMPT: "prompt",
   TOC: "toc"
 };
 
 const appState = {
-  view: APP_VIEWS.CHAT,
+  view: APP_VIEWS.DASHBOARD,
   promptBuilderDraft: null,
   promptBuilderResult: null,
   tocResult: null,
@@ -2215,8 +2311,11 @@ function cleanPaperText(text){
     .replace(/\^{([^{}]+)}/g,'^$1')
     .replace(/_{([^{}]+)}/g,'_$1')
     .replace(/\\[a-zA-Z]+/g, '')
-    .replace(/^\s*\*\*\s*([0-9A-Za-z\.\-\,\s\(\)\"\'\’\“]+?)\s*\*\*\s*$/gm, '### $1')
-    .replace(/^\s*\*\*\s*(.+?)\s*\*\*\s*$/gm, '### $1')
+    // Promote bold-only heading lines to markdown headings (text only; hashes are consumed by markdownToHTML)
+    .replace(/^\s*\*\*\s*(\d+\.\d+(?:\.\d+)?\s+.+?)\s*\*\*\s*$/gm, '### $1')
+    .replace(/^\s*\*\*\s*([A-Z][0-9A-Za-z\.\-\,\s\(\)\"\'\’\“]{2,120}?)\s*\*\*\s*$/gm, '### $1')
+    // Never leave raw markdown hashes visible if a path skips the heading parser
+    .replace(/^\s*#{1,6}\s+(?=\d+\.\d+)/gm, '### ')
     .replace(/\b((?:Fig\.?|Figure)\s*\d+(?:\.\d+)*)\s+\1\b/gi, '$1')
     .replace(/\n{3,}/g,'\n\n')
     .trim();
@@ -3337,7 +3436,7 @@ function createA4Pages(htmlContent,totalWords,options={}){
       const heading = idx === 0 ? `<h2 style="font-weight:800;text-align:left;margin:0 0 20px">TABLE OF CONTENTS</h2>` : "";
       content = `<div class="toc-lines">${heading}${content}</div>`;
     }
-    pagesHTML+=`<div class="a4-page ${pageKind}"><div class="page-number">${label}</div><div class="a4-content">${content}</div><div class="a4-footer"><span>Monkey Scout Academic Engine</span><span></span></div></div>`;
+    pagesHTML+=`<div class="a4-page ${pageKind}"><div class="page-number">${label}</div><div class="a4-content">${content}</div></div>`;
   });
   return pagesHTML+"</div>";
 }
@@ -3499,6 +3598,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     setView(APP_VIEWS.PROMPT);
     closeDots();
   };
+  const dashBtn = document.getElementById("dashboardBtn");
+  if (dashBtn) dashBtn.onclick = () => setView(APP_VIEWS.DASHBOARD);
+
+  // Dashboard quick actions
+  document.getElementById("dashNewProject")?.addEventListener("click", () => startNewChat());
+  document.getElementById("dashPromptToc")?.addEventListener("click", () => setView(APP_VIEWS.PROMPT));
+  document.getElementById("dashRecent")?.addEventListener("click", () => {
+    const hist = document.getElementById("historyToggle");
+    if (hist) hist.click();
+  });
 
   document.addEventListener("click", (e) => {
     if (!e.target.closest(".top-actions")) closeDots();
@@ -3506,7 +3615,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   repositionChatWindowAboveInput();
   autoResizeTextarea();
-  setView(APP_VIEWS.CHAT);
+  // Land on Dashboard after login
+  setView(APP_VIEWS.DASHBOARD);
 });
 
 function getWorkflowUserId(){const id=localStorage.getItem("user_id")||"";return /^\d+$/.test(String(id))?String(id):"";}
@@ -3522,36 +3632,204 @@ function setView(view) {
   }
   if (aiChatWindow) aiChatWindow.classList.remove("show");
 
-  // Hide the bottom composer on Prompt Builder / TOC screens
   const inputContainer = document.querySelector(".input-container");
   const inputHint = document.querySelector(".input-hint");
-  const hideComposer = (view === APP_VIEWS.PROMPT || view === APP_VIEWS.TOC);
+  const chatArea = document.getElementById("chatArea");
+  const dashHome = document.getElementById("dashboardHome");
+  const topHeading = document.querySelector(".topbar .heading");
+
+  const onDashboard = view === APP_VIEWS.DASHBOARD;
+  const hideComposer = onDashboard || view === APP_VIEWS.PROMPT || view === APP_VIEWS.TOC;
+  const chatActions = document.getElementById("chatActions");
+
   if (inputContainer) inputContainer.style.display = hideComposer ? "none" : "";
   if (inputHint) inputHint.style.display = hideComposer ? "none" : "";
+  if (dashHome) dashHome.style.display = onDashboard ? "block" : "none";
+  if (chatArea) chatArea.style.display = onDashboard ? "none" : "";
+  if (chatActions && onDashboard) chatActions.style.display = "none";
+  if (topHeading) {
+    topHeading.textContent = onDashboard ? "Dashboard" :
+      (view === APP_VIEWS.PROMPT || view === APP_VIEWS.TOC) ? "Prompt / TOC" : "Academic Editor";
+  }
 
-  const chatArea = document.getElementById("chatArea");
-  if (!chatArea) return;
-
-  if (view === APP_VIEWS.PROMPT) {
+  if (view === APP_VIEWS.DASHBOARD) {
+    refreshDashboardHome();
+  } else if (view === APP_VIEWS.PROMPT) {
     renderPromptBuilderView();
   } else if (view === APP_VIEWS.TOC) {
     renderTOCView();
-  } else {
-    renderDefaultChatView();
+  } else if (view === APP_VIEWS.CHAT) {
+    // Keep existing content when returning to chat unless empty
+    if (chatArea && !chatArea.querySelector(".chat-msg") && !chatArea.querySelector(".document-container")) {
+      renderDefaultChatView();
+    }
   }
 }
 
 function updateSidebarHighlight() {
   const promptBtn = document.getElementById("promptTocBtn");
   const newChatBtn = document.getElementById("newChatBtn");
-  const active = appState.view === APP_VIEWS.PROMPT || appState.view === APP_VIEWS.TOC;
+  const dashBtn = document.getElementById("dashboardBtn");
+  const promptActive = appState.view === APP_VIEWS.PROMPT || appState.view === APP_VIEWS.TOC;
 
-  if (newChatBtn) {
-    newChatBtn.classList.toggle("active", appState.view === APP_VIEWS.CHAT);
+  if (newChatBtn) newChatBtn.classList.toggle("active", appState.view === APP_VIEWS.CHAT);
+  if (dashBtn) dashBtn.classList.toggle("active", appState.view === APP_VIEWS.DASHBOARD);
+  if (promptBtn) promptBtn.classList.toggle("active", promptActive);
+}
+
+function getTimeBasedGreeting() {
+  // Use the viewer's local clock
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 12) {
+    return { title: "Good morning", line: "Good morning — how was your night?" };
   }
-  if (promptBtn) {
-    promptBtn.classList.toggle("active", active);
+  if (hour >= 12 && hour < 17) {
+    return { title: "Good afternoon", line: "Good afternoon — what do we have for today?" };
   }
+  if (hour >= 17 && hour < 21) {
+    return { title: "Good evening", line: "Good evening — hope you are having a great day." };
+  }
+  return { title: "Good night", line: "Good night — hope you had a good day." };
+}
+
+function escapeDashHtml(s) {
+  return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function refreshDashboardHome() {
+  const greet = getTimeBasedGreeting();
+  const nameEl = document.getElementById("dashUsername");
+  const emailEl = document.getElementById("dashUserEmail");
+  const greetEl = document.getElementById("dashGreetingLine");
+  const avatarEl = document.getElementById("dashAvatar");
+  const profileName = document.getElementById("profileName");
+  const profileEmail = document.getElementById("profileEmail");
+
+  const username = (currentUser && currentUser.username)
+    || (profileName && profileName.textContent && profileName.textContent !== "Guest User" ? profileName.textContent.trim() : null)
+    || "User";
+  const email = (currentUser && currentUser.email)
+    || (profileEmail && profileEmail.textContent ? profileEmail.textContent.trim() : "")
+    || "—";
+
+  if (nameEl) nameEl.textContent = username;
+  if (emailEl) emailEl.textContent = email;
+  if (greetEl) greetEl.textContent = greet.line;
+  if (avatarEl) avatarEl.textContent = String(username).charAt(0).toUpperCase() || "U";
+
+  const bal = document.getElementById("dashCreditBalance");
+  if (bal) bal.textContent = "∞";
+
+  // Load library (papers + images) from backend; fall back to local history
+  const uid = localStorage.getItem("user_id") || "";
+  const docsEl = document.getElementById("dashDocumentsList");
+  const imgsEl = document.getElementById("dashImagesList");
+  const actEl = document.getElementById("dashRecentActivity");
+  const projEl = document.getElementById("dashStatProjects");
+  const docsStat = document.getElementById("dashStatDocs");
+  const imgStat = document.getElementById("dashStatImages");
+
+  if (!uid || !/^\d+$/.test(uid)) {
+    if (docsEl) docsEl.textContent = "Sign in to see your downloadable documents.";
+    if (imgsEl) imgsEl.textContent = "Sign in to build an image library you can reuse in papers.";
+    if (actEl) actEl.textContent = "Sign in to track recent activity.";
+    if (projEl) projEl.textContent = "0";
+    if (docsStat) docsStat.textContent = "0";
+    if (imgStat) imgStat.textContent = "0";
+    return;
+  }
+
+  fetch(`${API_URL}/user-library?user_id=${encodeURIComponent(uid)}`)
+    .then(r => r.json().catch(() => ({})))
+    .then(data => {
+      const papers = Array.isArray(data.papers) ? data.papers : [];
+      const images = Array.isArray(data.images) ? data.images : [];
+      if (projEl) projEl.textContent = String(data.paper_count != null ? data.paper_count : papers.length);
+      if (docsStat) docsStat.textContent = String(papers.filter(p => p.has_document).length);
+      if (imgStat) imgStat.textContent = String(data.image_count != null ? data.image_count : images.length);
+
+      if (docsEl) {
+        if (!papers.length) {
+          docsEl.innerHTML = "<span style='color:var(--muted)'>No papers yet. Create a project, merge it, then re-download Word/PDF from here anytime.</span>";
+        } else {
+          docsEl.innerHTML = papers.slice(0, 12).map(p => {
+            const title = escapeDashHtml(p.title || "Untitled paper");
+            const when = p.updated_at ? p.updated_at.slice(0, 10) : "";
+            const ready = p.has_document;
+            return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);">
+              <div style="min-width:0;flex:1;">
+                <div style="font-weight:650;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${title}</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:2px;">${when}${ready ? " · Document ready" : " · In progress"} · ${p.section_count || 0} sections</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                ${ready ? `<button type="button" data-open-project="${p.project_id}" style="border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;background:var(--card);color:var(--text);cursor:pointer;">Open / export</button>` : `<button type="button" data-open-project="${p.project_id}" style="border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;background:var(--card);color:var(--text);cursor:pointer;">Continue</button>`}
+              </div>
+            </div>`;
+          }).join("");
+          docsEl.querySelectorAll("[data-open-project]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              // Jump to Recent Papers so the user can open the saved project and export again
+              const hist = document.getElementById("historyToggle");
+              if (hist) hist.click();
+              const row = document.querySelector(`.submenu-item.recent-row[data-project-id="${btn.dataset.openProject}"], .submenu-item[data-project-id="${btn.dataset.openProject}"]`);
+              if (row) row.click();
+              else alert("Open Recent Papers and select this project to export Word or PDF again.");
+            });
+          });
+        }
+      }
+
+      if (imgsEl) {
+        // Merge server images with any locally cached uploads
+        let localImgs = [];
+        try { localImgs = JSON.parse(localStorage.getItem("ms_image_library_" + uid) || "[]"); } catch (_) {}
+        const seen = new Set();
+        const merged = [];
+        [...images, ...localImgs].forEach(img => {
+          const u = img.url || img.display_url;
+          if (!u || seen.has(u)) return;
+          seen.add(u);
+          merged.push(img);
+        });
+        if (!merged.length) {
+          imgsEl.innerHTML = "<span style='color:var(--muted)'>No images yet. When you add figures to a paper, they are saved here so you can reuse or download them later.</span>";
+        } else {
+          imgsEl.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;">` +
+            merged.slice(0, 24).map(img => {
+              const src = escapeDashHtml(img.display_url || img.url);
+              const name = escapeDashHtml(img.filename || "Image");
+              return `<div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#0b1220;">
+                <a href="${src}" target="_blank" rel="noopener" title="${name}" style="display:block;">
+                  <img src="${src}" alt="${name}" style="width:100%;height:72px;object-fit:cover;display:block;" loading="lazy"/>
+                </a>
+                <a href="${src}" download style="display:block;text-align:center;font-size:10px;font-weight:700;padding:5px 4px;color:var(--text);text-decoration:none;border-top:1px solid var(--border);">Download</a>
+              </div>`;
+            }).join("") + `</div>
+            <p style="margin:10px 0 0;font-size:11px;color:var(--muted);">Tip: when adding an image in a chapter, choose <strong>Previous images</strong> to reuse these without re-uploading.</p>`;
+        }
+      }
+
+      if (actEl) {
+        if (!papers.length) {
+          actEl.textContent = "No recent activity yet. Start a new project to begin.";
+        } else {
+          actEl.innerHTML = papers.slice(0, 8).map(p => {
+            const title = escapeDashHtml(p.title || "Untitled paper");
+            const when = p.updated_at ? p.updated_at.replace("T", " ").slice(0, 16) : "";
+            const status = p.merged ? "Merged document" : `Section ${p.section_count || 0}`;
+            return `<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:10px;">
+              <span style="color:var(--text);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${title}</span>
+              <span style="color:var(--muted);font-size:12px;flex-shrink:0;">${status}${when ? " · " + when : ""}</span>
+            </div>`;
+          }).join("");
+        }
+      }
+    })
+    .catch(() => {
+      if (docsEl) docsEl.textContent = "Could not load documents right now.";
+      if (imgsEl) imgsEl.textContent = "Could not load images right now.";
+      if (actEl) actEl.textContent = "Could not load activity.";
+    });
 }
 
 function renderDefaultChatView() {
@@ -3693,6 +3971,7 @@ async function loadProfile(userId) {
             email: currentUser.email || ""
           }));
         } catch (_) {}
+        try { refreshDashboardHome(); } catch (_) {}
         return true;
       }
     }
@@ -5614,15 +5893,12 @@ function renderMergedPaper(value){
   `;
   wrap.appendChild(bar);
   document.getElementById("chatArea").appendChild(wrap);
+  // Always export a clean academic document (no Monkey Scout footer / branding choice).
   document.getElementById("downloadMergedPdfBtn")?.addEventListener("click", async () => {
-    const includeMonkeyScout = await chooseMonkeyScoutFooter();
-    if (includeMonkeyScout === null) return;
-    await downloadMergedAsPDF(includeMonkeyScout);
+    await downloadMergedAsPDF(false);
   });
   document.getElementById("downloadMergedDocxBtn")?.addEventListener("click", async () => {
-    const includeMonkeyScout = await chooseMonkeyScoutFooter();
-    if (includeMonkeyScout === null) return;
-    await downloadMergedAsDocx(includeMonkeyScout);
+    await downloadMergedAsDocx(false);
   });
 }
 
@@ -6197,8 +6473,9 @@ async function downloadMergedAsPDF(includeMonkeyScout = false){
       "}"
     ].join("\n");
 
+    // Outer overlay already provides the single Print / Save as PDF control.
+    // Do not inject a second button inside the iframe document.
     const printHtml = "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + title + "</title><style>" + printCss + "</style></head><body>" +
-      "<div class=\"ms-print-bar\"><span class=\"ms-print-title\">Monkey Scout · Print preview</span><button class=\"go\" type=\"button\" onclick=\"window.print()\">Print / Save as PDF</button></div>" +
       built.innerHTML + "</body></html>";
 
     const blob = new Blob([printHtml], { type: "text/html" });
@@ -6681,14 +6958,32 @@ function showImagePanel(container, targetPlaceholder = null, preselectedFile = n
   const panel = document.createElement("div");
   panel.className = "tp-image-panel show";
 
+  // Build previous-images strip from local + session library
+  let prevHtml = "";
+  try {
+    const uidLib = getWorkflowUserId() || localStorage.getItem("user_id") || "guest";
+    const prev = JSON.parse(localStorage.getItem("ms_image_library_" + uidLib) || "[]");
+    if (prev.length) {
+      prevHtml = `<div style="margin:8px 0 4px;font-size:12px;font-weight:700;color:var(--text)">Previous images</div>
+        <div style="display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;">` +
+        prev.slice(0, 16).map((img, i) => {
+          const src = String(img.display_url || img.url || "").replace(/"/g, "");
+          return `<button type="button" data-prev-img="${i}" title="Reuse this image" style="flex:0 0 auto;width:64px;height:64px;border-radius:8px;border:1px solid var(--border);padding:0;overflow:hidden;cursor:pointer;background:#111;">
+            <img src="${src}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none"/>
+          </button>`;
+        }).join("") + `</div>`;
+    }
+  } catch (_) {}
+
   panel.innerHTML = `
     <h4>${targetPlaceholder ? "Fill this illustration position" : "Add Image to this section"}</h4>
-    <div class="hint">Choose an image from your gallery, or drag and drop one onto the green placeholder or this panel. The image will be saved at this position with its academic label and caption.</div>
+    <div class="hint">Choose from your device, or pick a previous image from your library. The figure is saved with its academic label and caption.</div>
     ${placeholderMain ? `<div class="image-target-label"><strong>${escapeHTML(placeholderMain)}</strong></div>` : ""}
+    ${prevHtml}
     <div class="dropzone" id="tpDropZone" tabindex="0" role="button" aria-label="Drop image here or click to choose">
       <div class="dz-icon">⬆</div>
-      <div class="dz-title">Drag & drop image here</div>
-      <div class="dz-sub">or click to browse · JPG, PNG, GIF, WebP · max 8 MB</div>
+      <div class="dz-title">From device — drag & drop or click</div>
+      <div class="dz-sub">JPG, PNG, GIF, WebP · max 8 MB</div>
       <input type="file" accept="image/*" id="tpImageFile" hidden />
     </div>
     <div class="preview-box" id="tpImagePreview"><span style="color:var(--muted);font-size:13px">No image selected</span></div>
@@ -6698,11 +6993,73 @@ function showImagePanel(container, targetPlaceholder = null, preselectedFile = n
     <div class="actions">
       <button type="button" data-cancel>Cancel</button>
       <button type="button" class="primary" data-upload>Upload & Insert</button>
+      <button type="button" class="primary" data-insert-prev style="display:none">Insert selected image</button>
     </div>
     <div class="status" id="tpImageStatus"></div>
   `;
   container.appendChild(panel);
   activeImagePanel = panel;
+
+  // Reuse previous image without re-upload
+  let selectedPrevUrl = "";
+  panel.querySelectorAll("[data-prev-img]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      try {
+        const uidLib = getWorkflowUserId() || localStorage.getItem("user_id") || "guest";
+        const prev = JSON.parse(localStorage.getItem("ms_image_library_" + uidLib) || "[]");
+        const img = prev[Number(btn.dataset.prevImg)];
+        if (!img) return;
+        selectedPrevUrl = img.display_url || img.url;
+        const preview = panel.querySelector("#tpImagePreview");
+        if (preview) preview.innerHTML = `<img src="${selectedPrevUrl}" alt="preview" style="max-width:100%;max-height:160px;border-radius:8px"/>`;
+        const up = panel.querySelector("[data-upload]");
+        const ins = panel.querySelector("[data-insert-prev]");
+        if (up) up.style.display = "none";
+        if (ins) ins.style.display = "";
+        panel.querySelectorAll("[data-prev-img]").forEach(b => b.style.outline = "");
+        btn.style.outline = "2px solid #0c8b5a";
+      } catch (_) {}
+    });
+  });
+  const insertPrevBtn = panel.querySelector("[data-insert-prev]");
+  if (insertPrevBtn) {
+    insertPrevBtn.onclick = () => {
+      if (!selectedPrevUrl) return;
+      const caption = (panel.querySelector("#tpImageCaption")?.value || "").trim();
+      const { label } = nextFigureLabel(container);
+      const mainLabel = placeholderMain;
+      const figHtml = buildFigureHTML(selectedPrevUrl, label, caption, 70, mainLabel, !!targetPlaceholder);
+      let baseHtml;
+      const currentRaw = container.dataset.raw || "";
+      if (currentRaw.startsWith("[[TEMPAPER_RICH_HTML]]")) {
+        baseHtml = currentRaw.slice("[[TEMPAPER_RICH_HTML]]".length);
+      } else {
+        baseHtml = markdownToHTML(cleanPaperText(currentRaw));
+      }
+      let nextHtml = baseHtml;
+      if (targetPlaceholder) {
+        const temp = document.createElement("div");
+        temp.innerHTML = baseHtml;
+        const target = [...temp.querySelectorAll(".tp-image-placeholder")].find(node => node.dataset.placeholderId === targetPlaceholder.dataset.placeholderId);
+        if (target) {
+          const figureNode = document.createElement("div");
+          figureNode.innerHTML = figHtml;
+          target.replaceWith(figureNode.firstElementChild);
+          nextHtml = temp.innerHTML;
+        } else {
+          nextHtml = baseHtml + figHtml;
+        }
+      } else {
+        nextHtml = baseHtml + figHtml;
+      }
+      const rich = "[[TEMPAPER_RICH_HTML]]" + nextHtml;
+      container.dataset.raw = rich;
+      rerenderWorkflowSection(container, rich, { title: container.dataset.title, kind: container.dataset.kind });
+      panel.remove();
+      activeImagePanel = null;
+      try { refreshListOfFigures(); } catch (_) {}
+    };
+  }
 
   // Inject dropzone styles once
   if (!document.getElementById("tp-dropzone-css")) {
@@ -6892,6 +7249,20 @@ function showImagePanel(container, targetPlaceholder = null, preselectedFile = n
       let data = {};
       try { data = await res.json(); } catch (_) {}
       if (!res.ok || !data.url) throw new Error(data.error || `Upload failed (${res.status}).`);
+
+      // Cache in local image library for Dashboard reuse + offline list
+      try {
+        const uidLib = getWorkflowUserId() || localStorage.getItem("user_id") || "guest";
+        const key = "ms_image_library_" + uidLib;
+        const prev = JSON.parse(localStorage.getItem(key) || "[]");
+        prev.unshift({
+          url: data.url,
+          display_url: data.display_url || data.url,
+          filename: (selectedFile && selectedFile.name) || "image",
+          created_at: new Date().toISOString()
+        });
+        localStorage.setItem(key, JSON.stringify(prev.slice(0, 80)));
+      } catch (_) {}
 
             const { label } = nextFigureLabel(container);
       const mainLabel = placeholderMain;
