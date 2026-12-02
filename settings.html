@@ -381,25 +381,14 @@ input:checked + .slider:before { transform: translateX(20px); }
   <span class="chevron">›</span>
 </div>
 
-<div class="section-label">Subscription</div>
+<div class="section-label">Credits</div>
 <div class="upgrade-group">
-  <div class="upgrade-header" onclick="toggleUpgrade()">
-    <span>Upgrade plan</span>
-    <span id="upgradeArrow">▾</span>
-  </div>
-  <div id="upgradePlans">
-    <div class="plan-item" onclick="selectPlan('Silver')">
-      <span>Silver</span>
-      <span class="price">More words · Priority</span>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+    <div>
+      <div style="font-weight:700;font-size:14px;">Your balance</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:3px;">All accounts currently have unlimited credits</div>
     </div>
-    <div class="plan-item" onclick="selectPlan('Gold')">
-      <span>Gold</span>
-      <span class="price">Unlimited · Images</span>
-    </div>
-    <div class="plan-item" onclick="selectPlan('Diamond')">
-      <span>Diamond</span>
-      <span class="price">Team · API access</span>
-    </div>
+    <div style="font-size:28px;font-weight:800;color:var(--accent);">∞</div>
   </div>
 </div>
 
