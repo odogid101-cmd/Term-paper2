@@ -2314,49 +2314,54 @@ function cleanPaperText(text){
     // Promote bold-only heading lines to markdown headings (text only; hashes are consumed by markdownToHTML)
     .replace(/^\s*\*\*\s*(\d+\.\d+(?:\.\d+)?\s+.+?)\s*\*\*\s*$/gm, '### $1')
     .replace(/^\s*\*\*\s*([A-Z][0-9A-Za-z\.\-\,\s\(\)\"\'\’\“]{2,120}?)\s*\*\*\s*$/gm, '### $1')
-    // Never leave raw markdown hashes visible if a path skips the heading parser
-    .replace(/^\s*#{1,6}\s+(?=\d+\.\d+)/gm, '### ')
+    // Normalize ALL markdown heading markers (####, #####, etc.) so none ever show raw
+    .replace(/^\s*#{1,6}\s+/gm, '### ')
     .replace(/\b((?:Fig\.?|Figure)\s*\d+(?:\.\d+)*)\s+\1\b/gi, '$1')
     .replace(/\n{3,}/g,'\n\n')
     .trim();
+
+  // Collapse progressive/streamed lines (e.g. "Amir," / "Amir, P." / "Amir, P., and …")
+  {
+    const rawLines = t.split(/\n/);
+    const collapsed = [];
+    for (const line of rawLines) {
+      const cur = line.trim();
+      if (!cur) { collapsed.push(line); continue; }
+      if (collapsed.length) {
+        const prev = collapsed[collapsed.length - 1].trim();
+        if (prev && cur.startsWith(prev) && cur.length > prev.length && cur.length - prev.length < 80) {
+          collapsed[collapsed.length - 1] = line;
+          continue;
+        }
+        if (prev && prev.startsWith(cur) && prev.length > cur.length && prev.length - cur.length < 80) {
+          continue;
+        }
+      }
+      collapsed.push(line);
+    }
+    t = collapsed.join("\n");
+  }
+
   const lines = t.split(/\n/);
   const fixed = [];
   let i = 0;
-  let inListSection = false;
-  let listCounter = 0;
   while (i < lines.length) {
     const line = lines[i];
-    const trimmed = line.trim();
-    // Detect start of a recommendations-like section or any major heading that often has numbered points
-    if (/^(#{1,3}\s+)?(recommendations?|\d+\.?\s+recommendations?|conclusions?\s+and\s+recommendations?)/i.test(trimmed)) {
-      inListSection = true;
-      listCounter = 0;
-      fixed.push(line);
-      i++;
-      continue;
-    }
-    // Reset on new major heading
-    if (/^#{1,3}\s+/.test(trimmed) || /^(chapter\s+|conclusion|references|appendix)/i.test(trimmed)) {
-      inListSection = false;
-      listCounter = 0;
-    }
     const m1 = line.match(/^(\s*)1[.)]\s+(.+)$/);
-    if (m1 && (inListSection || listCounter > 0)) {
-      listCounter++;
-      const indent = m1[1];
-      fixed.push(`${indent}${listCounter}. ${m1[2]}`);
-      i++;
-      continue;
-    }
-    // Original consecutive block renumbering for other cases
+    // Renumber runs of "1." items even when blank lines sit between them
     if (m1) {
       const indent = m1[1];
       const block = [m1[2]];
       let j = i + 1;
       while (j < lines.length) {
+        const blank = !lines[j].trim();
+        if (blank) { j++; continue; }
         const m2 = lines[j].match(/^(\s*)1[.)]\s+(.+)$/);
-        if (m2 && m2[1] === indent) { block.push(m2[2]); j++; }
-        else break;
+        if (m2 && m2[1] === indent) { block.push(m2[2]); j++; continue; }
+        // Also accept already-numbered consecutive items that should stay sequential
+        const mN = lines[j].match(new RegExp("^" + indent.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&") + "(\\d+)[.)]\\s+(.+)$"));
+        if (mN && Number(mN[1]) === block.length + 1) { block.push(mN[2]); j++; continue; }
+        break;
       }
       if (block.length >= 2) {
         block.forEach((body, n) => fixed.push(`${indent}${n + 1}. ${body}`));
@@ -2625,8 +2630,21 @@ function markdownToHTML(markdown) {
     }
     if (tableRows.length) flushTable();
 
-    let m = line.match(/^(#{1,3})\s+(.+)$/);
-    if (m) { flushParagraph(); flushList(); out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`); continue; }
+    // Accept # through ######; map to h1–h3 so raw hashes never appear
+    let m = line.match(/^(#{1,6})\s+(.+)$/);
+    if (m) {
+      flushParagraph(); flushList();
+      const level = Math.min(3, m[1].length);
+      out.push(`<h${level}>${inline(m[2])}</h${level}>`);
+      continue;
+    }
+    // Safety: strip any leftover leading hashes that slipped through
+    m = line.match(/^#{1,6}\s*(.+)$/);
+    if (m && m[1].trim()) {
+      flushParagraph(); flushList();
+      out.push(`<h3>${inline(m[1].trim())}</h3>`);
+      continue;
+    }
     m = line.match(/^\*\*\s*(\d+\.\d+(?:\.\d+)?\s+.+?)\s*\*\*$/);
     if (m) { flushParagraph(); flushList(); out.push(`<h3>${inline(m[1])}</h3>`); continue; }
     m = line.match(/^(\d+\.\d+(?:\.\d+)?)[.)]?\s+(.+)$/);
@@ -2961,6 +2979,10 @@ function parseTocLine(line){
   // Drop markdown heading markers before any other parsing so "## Chapter 1"
   // and "Chapter 1  ........  1" collapse to the same entry.
   label = stripTocMarkdownNoise(label);
+  // Ignore cover-page fill-in blanks so they never pollute the TOC
+  if (/_{4,}/.test(label) || /Institution\s*\/\s*University.*Faculty/i.test(label)) {
+    return { label: "", page: "" };
+  }
   // Preliminary-page TOCs commonly prefix entries with Roman numerals (i. Abstract).
   // Move that numeral into the page-number column instead of displaying it as part of the title.
   const leadingRoman = label.match(/^\s*([ivxlcdm]+)[.)]\s+(.+)$/i);
@@ -4760,8 +4782,8 @@ function loadChats() {
       const open = (c.workflow && c.prompt_code && c.toc_code)
         ? `openWorkflowFromRecent('${c.prompt_code}','${c.toc_code}')` : `openChatSession(${i})`;
       const pid = escapeHTML(String(c.project_id || c.id || ""));
-      return `<div class="submenu-item recent-row" title="${label}" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-        <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis" onclick="${open}">${label}</span>
+      return `<div class="submenu-item recent-row" data-project-id="${pid}" data-prompt-code="${escapeHTML(String(c.prompt_code || ""))}" data-toc-code="${escapeHTML(String(c.toc_code || ""))}" title="${label}" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;cursor:pointer" onclick="${open}">${label}</span>
         <button type="button" class="recent-delete-dots" aria-label="Recent item menu" onclick="event.stopPropagation();toggleRecentDeleteMenu(this)">⋮</button>
         <div class="recent-delete-menu" style="display:none;position:absolute;z-index:1000"><button onclick="event.stopPropagation();deleteRecentItem(${i})">Delete chat</button></div>
       </div>`;
@@ -4807,6 +4829,8 @@ async function deleteRecentItem(index) {
 }
 
 async function openWorkflowFromRecent(promptCode, tocCode) {
+  // Always leave Dashboard and open the Academic Editor immediately
+  try { setView(APP_VIEWS.CHAT); } catch (_) {}
   try {
     const codes = { prompt_code: String(promptCode).toUpperCase(), toc_code: String(tocCode).toUpperCase() };
     await startPaperWithCodes(codes, `PROMPT: ${codes.prompt_code} TOC: ${codes.toc_code}`);
@@ -4855,6 +4879,10 @@ function toggleHistory() {
   const arrow = document.getElementById("historyArrow");
   submenu.classList.toggle("show");
   arrow.style.transform = submenu.classList.contains("show") ? "rotate(90deg)" : "rotate(0deg)";
+  // Always refresh from server when opening so Dashboard → Recent works immediately
+  if (submenu.classList.contains("show")) {
+    try { loadChats(); } catch (_) {}
+  }
 }
 
 function logout() {
@@ -5471,19 +5499,65 @@ function repairPipeTablesInHTML(html){
   return tmp.innerHTML;
 }
 
+/** Fix leftover #### headings and all-1. lists inside already-rendered rich HTML. */
+function sanitizeRichHtmlDisplay(html) {
+  const tmp = document.createElement("div");
+  tmp.innerHTML = String(html || "");
+  // Convert paragraphs/divs that still start with markdown hashes into real headings
+  tmp.querySelectorAll("p, div, li, span").forEach(el => {
+    if (el.closest("table, .tp-figure, .toc-lines")) return;
+    const t = (el.textContent || "").trim();
+    const hm = t.match(/^#{1,6}\s+(.+)$/);
+    if (hm && el.children.length === 0) {
+      const h = document.createElement("h3");
+      h.textContent = hm[1];
+      el.replaceWith(h);
+    }
+  });
+  // Renumber runs of "1." paragraphs into 1,2,3…
+  const blocks = [...tmp.children];
+  let i = 0;
+  while (i < blocks.length) {
+    const el = blocks[i];
+    const t = (el.textContent || "").trim();
+    if (!/^1[.)]\s+\S/.test(t)) { i++; continue; }
+    const run = [el];
+    let j = i + 1;
+    while (j < blocks.length) {
+      const t2 = (blocks[j].textContent || "").trim();
+      if (!t2) { j++; continue; }
+      if (/^1[.)]\s+\S/.test(t2)) { run.push(blocks[j]); j++; continue; }
+      break;
+    }
+    if (run.length >= 2) {
+      run.forEach((node, idx) => {
+        const first = node.childNodes[0];
+        if (first && first.nodeType === 3 && /^1[.)]\s/.test(first.textContent)) {
+          first.textContent = first.textContent.replace(/^1[.)]\s/, (idx + 1) + ". ");
+        } else if (node.childNodes.length === 0 || (node.children.length === 0)) {
+          node.textContent = (node.textContent || "").replace(/^(\s*)1[.)]\s/, "$1" + (idx + 1) + ". ");
+        } else {
+          node.innerHTML = node.innerHTML.replace(/^(\s*)1[.)]\s/, "$1" + (idx + 1) + ". ");
+        }
+      });
+    }
+    i = j;
+  }
+  return tmp.innerHTML;
+}
+
 function workflowContentHTML(value){
   const marker="[[TEMPAPER_RICH_HTML]]";
   const raw=String(value||"");
   if (raw.startsWith(marker)) {
-    const html = raw.slice(marker.length);
+    let html = raw.slice(marker.length);
     // Repair any leftover pipe-markdown tables so PDF/Word get real grids
     if (/\|.+\|/.test(html) && !/<table[\s>]/i.test(html)) {
-      return repairPipeTablesInHTML(html);
+      html = repairPipeTablesInHTML(html);
+    } else if (/\|.+\|/.test(html) && /<p[^>]*>\s*\|/.test(html)) {
+      html = repairPipeTablesInHTML(html);
     }
-    if (/\|.+\|/.test(html) && /<p[^>]*>\s*\|/.test(html)) {
-      return repairPipeTablesInHTML(html);
-    }
-    return html;
+    return sanitizeRichHtmlDisplay(html);
   }
   return markdownToHTML(cleanPaperText(raw));
 }
