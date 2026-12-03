@@ -3465,11 +3465,118 @@ function createA4Pages(htmlContent,totalWords,options={}){
 
 document.addEventListener("contextmenu", (e) => { e.preventDefault(); });
 
+/** Device-local guest session (not shared across devices). */
+function getOrCreateDeviceId() {
+  let id = localStorage.getItem("ms_device_id");
+  if (!id) {
+    id = "d_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    localStorage.setItem("ms_device_id", id);
+  }
+  return id;
+}
+function isGuestMode() {
+  return localStorage.getItem("ms_mode") === "guest" || !!(currentUser && currentUser.is_guest);
+}
+function requireAccount(reason) {
+  const msg = reason || "Create an account or log in to continue.";
+  const go = confirm(msg + "\n\nOK = Sign in / Create account\nCancel = Stay as guest");
+  if (go) window.location.href = "index.html#sign-in";
+  return false;
+}
+function guardGuestDownload(e) {
+  if (!isGuestMode()) return true;
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+  requireAccount("Downloading documents requires an account. Create an account or log in to download Word/PDF files.");
+  return false;
+}
+function guardGuestSettings(e) {
+  if (!isGuestMode()) return true;
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+  requireAccount("Settings are available after you create an account or log in.");
+  return false;
+}
+async function ensureGuestSession() {
+  const deviceId = getOrCreateDeviceId();
+  localStorage.setItem("ms_mode", "guest");
+  try {
+    const res = await fetch(`${API_URL}/guest/session`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ device_id: deviceId })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Guest session failed");
+    localStorage.setItem("user_id", String(data.user_id));
+    localStorage.setItem("ms_guest_user_id", String(data.user_id));
+    if (data.expires_at) localStorage.setItem("ms_guest_expires_at", data.expires_at);
+    currentUser = data.user || { id: data.user_id, username: "Guest", is_guest: true };
+    return String(data.user_id);
+  } catch (err) {
+    console.warn("Guest session error", err);
+    // Offline fallback: local-only guest id (workflow server calls may fail until online)
+    const localGuest = localStorage.getItem("ms_guest_user_id") || ("0");
+    localStorage.setItem("ms_mode", "guest");
+    return localGuest;
+  }
+}
+async function claimGuestWork(realUserId) {
+  const guestUid = localStorage.getItem("ms_guest_user_id");
+  const deviceId = getOrCreateDeviceId();
+  if (!guestUid || !realUserId) return;
+  try {
+    await fetch(`${API_URL}/guest/claim`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user_id: Number(realUserId), guest_user_id: Number(guestUid), device_id: deviceId })
+    });
+  } catch (_) {}
+  localStorage.removeItem("ms_guest_user_id");
+  localStorage.removeItem("ms_guest_expires_at");
+  localStorage.setItem("ms_mode", "user");
+}
+function applyGuestChrome() {
+  const guest = isGuestMode();
+  // Soft-label profile for guests
+  if (guest) {
+    const nameEl = document.getElementById("profileName");
+    const emailEl = document.getElementById("profileEmail");
+    if (nameEl && (!currentUser || currentUser.is_guest)) nameEl.innerText = "Guest";
+    if (emailEl && (!currentUser || currentUser.is_guest)) emailEl.innerText = "Guest session · 4h on this device";
+  }
+  // Intercept settings links
+  document.querySelectorAll("[onclick*='settings.html'], a[href*='settings.html']").forEach(el => {
+    el.addEventListener("click", (e) => {
+      if (isGuestMode()) guardGuestSettings(e);
+    }, true);
+  });
+  // Intercept download buttons (merged bar + dashboard docs)
+  document.addEventListener("click", (e) => {
+    if (!isGuestMode()) return;
+    const t = e.target.closest(".merged-download-btn, [data-download], a[download], #dashDocumentsList button, .download-word, .download-pdf");
+    if (t) guardGuestDownload(e);
+  }, true);
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   ensureWorkflowDelegation();
   loadAppSettings();
 
-  const userId = localStorage.getItem("user_id") || "";
+  let userId = localStorage.getItem("user_id") || "";
+  const mode = localStorage.getItem("ms_mode") || "";
+  const wantsGuest = new URLSearchParams(location.search).get("guest") === "1" || mode === "guest";
+
+  // Never keep an admin-owner session as the normal app user
+  // (admin OTP used to write localStorage.user_id — clear that for dashboard)
+  if (mode === "admin_only") {
+    localStorage.removeItem("user_id");
+    userId = "";
+  }
+
+  if (wantsGuest || !userId || !/^\d+$/.test(userId)) {
+    userId = await ensureGuestSession();
+  } else {
+    localStorage.setItem("ms_mode", "user");
+  }
 
   const aiFab = document.getElementById("aiFab");
   const aiChatWindow = document.getElementById("aiChatWindow");
@@ -3584,18 +3691,24 @@ document.addEventListener("DOMContentLoaded", async () => {
         document.getElementById("profileAvatar").innerText = cached.name.charAt(0).toUpperCase();
         document.getElementById("profileName").innerText = cached.name;
         document.getElementById("profileEmail").innerText = cached.email || "";
+      } else if (isGuestMode()) {
+        document.getElementById("profileAvatar").innerText = "G";
+        document.getElementById("profileName").innerText = "Guest";
+        document.getElementById("profileEmail").innerText = "Guest session · 4h on this device";
       } else {
         document.getElementById("profileName").innerText = "Loading profile…";
         document.getElementById("profileEmail").innerText = " ";
       }
     } catch (_) {}
-    loadProfile(userId); // Non-blocking: dashboard controls and chats initialize immediately.
+    loadProfile(userId).then(() => applyGuestChrome()).catch(() => applyGuestChrome());
   } else {
     document.getElementById("profileAvatar").innerText = "G";
-    document.getElementById("profileName").innerText = "Guest User";
-    document.getElementById("profileEmail").innerText = "Sign in to save papers";
+    document.getElementById("profileName").innerText = "Guest";
+    document.getElementById("profileEmail").innerText = "Guest session · 4h on this device";
+    applyGuestChrome();
   }
   loadChats();
+  applyGuestChrome();
 
   document.getElementById("sendBtn").onclick = generatePaper;
   document.getElementById("micBtn").onclick = toggleRecording;
@@ -3978,19 +4091,34 @@ async function loadProfile(userId) {
     const timeoutId = setTimeout(() => controller.abort(), 6000);
     const res = await fetch(`${API_URL}/me?user_id=${userId}`, { signal: controller.signal });
     clearTimeout(timeoutId);
+    if (res.status === 410) {
+      // Guest expired — start a fresh local guest session
+      localStorage.removeItem("user_id");
+      localStorage.removeItem("ms_guest_user_id");
+      await ensureGuestSession();
+      document.getElementById("profileAvatar").innerText = "G";
+      document.getElementById("profileName").innerText = "Guest";
+      document.getElementById("profileEmail").innerText = "Previous guest session expired";
+      applyGuestChrome();
+      return false;
+    }
     if (res.ok) {
       const data = await res.json();
       if (data.user) {
         currentUser = data.user;
         currentUser.id = currentUser.id || currentUser.user_id;
-        const name = currentUser.username || currentUser.email.split("@")[0];
-        document.getElementById("profileAvatar").innerText = name[0].toUpperCase();
+        if (currentUser.is_guest) localStorage.setItem("ms_mode", "guest");
+        else localStorage.setItem("ms_mode", "user");
+        const name = currentUser.is_guest ? "Guest" : (currentUser.username || (currentUser.email || "User").split("@")[0]);
+        document.getElementById("profileAvatar").innerText = (name[0] || "G").toUpperCase();
         document.getElementById("profileName").innerText = name;
-        document.getElementById("profileEmail").innerText = currentUser.email;
+        document.getElementById("profileEmail").innerText = currentUser.is_guest
+          ? "Guest session · 4h on this device"
+          : (currentUser.email || "");
         try {
           localStorage.setItem("ms_profile_cache_" + userId, JSON.stringify({
             name: name,
-            email: currentUser.email || ""
+            email: currentUser.is_guest ? "" : (currentUser.email || "")
           }));
         } catch (_) {}
         try { refreshDashboardHome(); } catch (_) {}
