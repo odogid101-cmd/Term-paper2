@@ -175,7 +175,7 @@
   </nav>
   <div class="nav-actions">
     <button class="btn btn-outline" type="button" data-auth="login">Sign In</button>
-    <button class="btn btn-green" type="button" data-auth="register">Get Started <span aria-hidden="true">→</span></button>
+    <button class="btn btn-green" type="button" id="getStartedBtn">Get Started <span aria-hidden="true">→</span></button>
     <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
   </div>
 </header>
@@ -238,7 +238,7 @@
       <div class="section-kicker">START WITH A PLAN</div>
       <h2>Give your next project a structured beginning.</h2>
       <p>Set up your Monkey Scout account and access your academic workspace.</p>
-      <button class="btn btn-green" type="button" data-auth="register">Get Started with Monkey Scout →</button>
+      <button class="btn btn-green" type="button" id="getStartedBtn2">Get Started with Monkey Scout →</button>
     </div>
   </section>
 </main>
@@ -347,10 +347,44 @@
     menuToggle.textContent="☰";
   }));
 
+  function getOrCreateDeviceId(){
+    let id = localStorage.getItem("ms_device_id");
+    if(!id){
+      id = "d_"+Math.random().toString(36).slice(2)+Date.now().toString(36);
+      localStorage.setItem("ms_device_id", id);
+    }
+    return id;
+  }
+  function markGuestMode(){
+    localStorage.setItem("ms_mode", "guest");
+    localStorage.removeItem("token");
+    // user_id will be set by dashboard via /guest/session
+  }
+  async function claimGuestIfAny(realUserId){
+    const guestUid = localStorage.getItem("ms_guest_user_id");
+    const deviceId = localStorage.getItem("ms_device_id");
+    if(!guestUid || !realUserId || !deviceId) return;
+    try{
+      await fetch(API_BASE+"/guest/claim",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({user_id: realUserId, guest_user_id: Number(guestUid), device_id: deviceId})
+      });
+    }catch(_){}
+    localStorage.removeItem("ms_guest_user_id");
+    localStorage.removeItem("ms_guest_expires_at");
+    localStorage.setItem("ms_mode", "user");
+  }
   function saveAuth(data){
     if(data.token) localStorage.setItem("token",data.token);
     if(data.user_id) localStorage.setItem("user_id",data.user_id);
     else if(data.user && data.user.id) localStorage.setItem("user_id",data.user.id);
+    localStorage.setItem("ms_mode", "user");
+  }
+  function startAsGuest(){
+    markGuestMode();
+    localStorage.removeItem("user_id"); // dashboard will mint a fresh guest user for this device
+    window.location.href = "dashboard.html?guest=1";
   }
   function setMessage(message,success){
     msgEl.textContent=message;
@@ -381,10 +415,13 @@
       const data=await response.json().catch(()=>({error:"The server returned an invalid response."}));
       if(response.ok || (!isLogin && response.status===201)){
         saveAuth(data);
+        const realId = data.user_id || (data.user && data.user.id);
         if(isLogin){
           setMessage(data.message || "Sign in successful. Opening your workspace...",true);
+          await claimGuestIfAny(realId);
           setTimeout(()=>{window.location.href="dashboard.html";},500);
         }else{
+          // Registration still needs email verify; guest claim runs after verify/login
           setMessage(data.message || "Account created. Please check your email to verify your account.",true);
           setTimeout(()=>{window.location.href="verify.html?email="+encodeURIComponent(payload.email);},800);
         }
@@ -407,6 +444,11 @@
   // Support direct links such as index.html#sign-in and index.html#sign-up.
   if(window.location.hash==="#sign-in") showAuth("login");
   else if(window.location.hash==="#sign-up") showAuth("register");
+  // Get Started → guest workspace (device-local, 4-hour session)
+  document.getElementById("getStartedBtn")?.addEventListener("click", startAsGuest);
+  document.getElementById("getStartedBtn2")?.addEventListener("click", startAsGuest);
+  // Ensure device id exists early
+  try { getOrCreateDeviceId(); } catch(_){}
 })();
 </script>
 </body>
