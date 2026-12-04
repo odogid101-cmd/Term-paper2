@@ -2004,6 +2004,34 @@ body { background-color: var(--bg); color: var(--text); }
 }
 
  .recent-delete-dots{padding:2px 7px;color:inherit;cursor:pointer;font-size:18px;border-radius:6px}.recent-delete-dots:hover{background:rgba(255,255,255,.1)}.recent-delete-menu button{background:var(--card);color:var(--danger);padding:9px 12px;border-radius:8px;cursor:pointer;border:1px solid var(--border)}
+
+/* First-visit Monkey Scout walkthrough */
+.ms-tour-backdrop{position:fixed;inset:0;background:rgba(3,18,12,.62);backdrop-filter:blur(3px);z-index:5000;display:none;align-items:center;justify-content:center;padding:18px}
+.ms-tour-backdrop.show{display:flex}
+.ms-tour-card{width:min(480px,100%);background:#fff;color:#17352a;border:1px solid #dce9e1;border-radius:18px;padding:22px;box-shadow:0 24px 80px rgba(0,0,0,.35);font-family:Inter, sans-serif}
+.ms-tour-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.ms-tour-step{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#087447}
+.ms-tour-close{border:0;background:#eef5f0;color:#315b47;border-radius:8px;padding:7px 10px;cursor:pointer}
+.ms-tour-card h3{font-size:21px;line-height:1.25;margin:0 0 9px;color:#123b29}
+.ms-tour-card p{font-size:14px;line-height:1.65;color:#496455;margin:0 0 18px}
+.ms-tour-progress{height:5px;background:#e8f0eb;border-radius:99px;overflow:hidden;margin:0 0 18px}
+.ms-tour-progress span{display:block;height:100%;background:#0b8b5a;border-radius:99px;transition:width .2s ease}
+.ms-tour-actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ms-tour-actions button{border-radius:9px;padding:10px 15px;font-size:13px;font-weight:700;cursor:pointer}
+.ms-tour-skip{background:transparent;color:#64786c;border:1px solid #dce8e0}
+.ms-tour-next{background:#087447;color:#fff;border:1px solid #087447;min-width:104px}
+.ms-tour-highlight{position:relative!important;z-index:5001!important;outline:3px solid #16a36a!important;outline-offset:4px!important;border-radius:8px!important}
+.workflow-editor .rich-editor-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px;margin-bottom:9px;border:1px solid var(--border);border-radius:9px;background:var(--card)}
+.workflow-editor .rich-editor-toolbar button,.workflow-editor .rich-editor-toolbar select{min-height:34px;padding:6px 9px;border:1px solid var(--border);border-radius:7px;background:var(--panel);color:var(--text);font-size:12px;cursor:pointer}
+.workflow-editor .rich-editor-toolbar button{font-weight:700;min-width:34px}
+.workflow-editor .rich-editor-toolbar button:hover{background:var(--accent-soft)}
+.workflow-editor .rich-edit-area{min-height:320px;max-height:70vh;overflow:auto;padding:24px 28px;background:#fff;color:#1e293b;border:1px solid #d7e0dc;border-radius:9px;outline:none;font-family:Merriweather,Georgia,serif;font-size:15px;line-height:1.82;text-align:justify}
+.workflow-editor .rich-edit-area h1,.workflow-editor .rich-edit-area h2,.workflow-editor .rich-edit-area h3{font-family:Inter,sans-serif;color:#0f172a;margin:20px 0 10px}
+.workflow-editor .rich-edit-area p{margin:0 0 14px;text-align:justify}
+.workflow-editor .rich-edit-area ol,.workflow-editor .rich-edit-area ul{padding-left:28px;margin:12px 0}
+.workflow-editor .rich-edit-area li{margin-bottom:7px}
+@media(max-width:600px){.ms-tour-card{padding:18px}.workflow-editor .rich-edit-area{padding:18px 14px;min-height:260px;font-size:14px}.workflow-editor .rich-editor-toolbar{gap:5px}}
+
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script defer src="https://unpkg.com/docx@9/dist/index.iife.js"></script>
@@ -2014,6 +2042,17 @@ body { background-color: var(--bg); color: var(--text); }
 <body>
 
 <div class="overlay" id="overlay"></div>
+
+<div class="ms-tour-backdrop" id="msTourBackdrop" role="dialog" aria-modal="true" aria-labelledby="msTourTitle">
+  <div class="ms-tour-card">
+    <div class="ms-tour-top"><span class="ms-tour-step" id="msTourStep">STEP 1 OF 7</span><button class="ms-tour-close" type="button" id="msTourClose" aria-label="Close guide">✕</button></div>
+    <div class="ms-tour-progress"><span id="msTourProgress" style="width:14.28%"></span></div>
+    <h3 id="msTourTitle">Welcome to Monkey Scout</h3>
+    <p id="msTourText">This short guide will show you around your workspace.</p>
+    <div class="ms-tour-actions"><button class="ms-tour-skip" type="button" id="msTourSkip">Skip guide</button><button class="ms-tour-next" type="button" id="msTourNext">Next</button></div>
+  </div>
+</div>
+
 
 <div class="sidebar" id="sidebar">
   <div class="logo">
@@ -2053,6 +2092,8 @@ body { background-color: var(--bg); color: var(--text); }
   </div>
   <div class="submenu" id="historySubmenu"></div>
 
+  <div class="menu-item" id="restartMsTourBtn" role="button" tabindex="0"><div class="menu-left">Start Quick Tour</div></div>
+
   <a class="menu-item" href="guide.html" style="display:flex;align-items:center;text-decoration:none;">
     <div class="menu-left">
       <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h8"/></svg>
@@ -2067,7 +2108,7 @@ body { background-color: var(--bg); color: var(--text); }
     </div>
   </a>
 
-  <div class="menu-item" onclick="window.location='settings.html'">
+  <div class="menu-item" id="settingsNavBtn" onclick="window.location='settings.html'">
     <div class="menu-left">
       <svg viewBox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
       Settings
@@ -2315,6 +2356,7 @@ function cleanPaperText(text){
     .replace(/^\s*\.{2,}\s*$/gm,'')
     .replace(/^\s*\-{3,}\s*$/gm,'')
     .replace(/^\s*\*{3,}\s*$/gm,'')
+    .replace(/^\s*End of (?:Appendices|Preliminary(?: Pages)?)\.?\s*$/gim,'')
     .replace(/(\w+)-\s*\n\s*(\w+)/g,'$1$2')
     .replace(/\\\[|\\\]|\\\(|\\\)/g, '')
     .replace(/\\(?:frac|tfrac|dfrac)\{([^}]*)\}\{([^}]*)\}/g, '($1)/($2)')
@@ -3573,6 +3615,47 @@ function applyGuestChrome() {
   }, true);
 }
 
+const MONKEY_SCOUT_TOUR_STEPS=[
+  {title:"Welcome to Monkey Scout",text:"This is your workspace for creating, organising and editing academic research papers. Use this short walkthrough to learn where everything is.",target:"#dashboardHome"},
+  {title:"Your Dashboard",text:"The Dashboard is your starting point. You can see your activity, saved work and quick actions from here.",target:"#dashboardBtn"},
+  {title:"Start a New Project",text:"Tap New Project when you are ready to begin writing or generating a research paper. This opens your main writing workspace.",target:"#newChatBtn"},
+  {title:"Prompt and Table of Contents",text:"Open Prompt / TOC to create your research prompt and its table of contents. Your generated prompt and five-character prompt code appear here.",target:"#promptTocBtn"},
+  {title:"Generate your Table of Contents",text:"After creating your prompt, copy its five-character prompt code. Switch to Table of Contents, paste that prompt code into the box and generate your table of contents. The TOC code is shown with the result.",target:"#promptTocBtn"},
+  {title:"Switch between Prompt and TOC",text:"Use Switch to Table of Contents when you have your prompt code. Use Switch Back to Prompts whenever you need to return and create or review your prompt.",target:"#promptTocBtn"},
+  {title:"Settings and Help",text:"Use Settings to manage your account and preferences. You can open this quick tour again from the sidebar whenever you need a reminder.",target:"#settingsNavBtn"}
+];
+let monkeyScoutTourIndex=0;
+function closeMonkeyScoutTour(completed=false){
+  const modal=document.getElementById("msTourBackdrop");if(modal)modal.classList.remove("show");
+  document.querySelectorAll(".ms-tour-highlight").forEach(el=>el.classList.remove("ms-tour-highlight"));
+  if(completed){try{localStorage.setItem("ms_first_visit_tour_complete","1");}catch(_){}}
+}
+function renderMonkeyScoutTourStep(){
+  const step=MONKEY_SCOUT_TOUR_STEPS[monkeyScoutTourIndex];if(!step)return;
+  // Move the workspace behind the guide to the area being explained.
+  if(monkeyScoutTourIndex<=1) setView(APP_VIEWS.DASHBOARD);
+  else if(monkeyScoutTourIndex===2) setView(APP_VIEWS.CHAT);
+  else if(monkeyScoutTourIndex===3 || monkeyScoutTourIndex===5) setView(APP_VIEWS.PROMPT);
+  else if(monkeyScoutTourIndex===4) setView(APP_VIEWS.TOC);
+  document.querySelectorAll(".ms-tour-highlight").forEach(el=>el.classList.remove("ms-tour-highlight"));
+  const target=document.querySelector(step.target);if(target){target.classList.add("ms-tour-highlight");if(step.target==="#dashboardHome"||step.target==="#dashboardBtn"||step.target==="#newChatBtn"||step.target==="#promptTocBtn")target.scrollIntoView?.({block:"nearest",behavior:"smooth"});}
+  document.getElementById("msTourStep").textContent=`STEP ${monkeyScoutTourIndex+1} OF ${MONKEY_SCOUT_TOUR_STEPS.length}`;
+  document.getElementById("msTourTitle").textContent=step.title;
+  document.getElementById("msTourText").textContent=step.text;
+  document.getElementById("msTourProgress").style.width=`${((monkeyScoutTourIndex+1)/MONKEY_SCOUT_TOUR_STEPS.length)*100}%`;
+  document.getElementById("msTourNext").textContent=monkeyScoutTourIndex===MONKEY_SCOUT_TOUR_STEPS.length-1?"Finish":"Next";
+}
+function startMonkeyScoutTour(){monkeyScoutTourIndex=0;renderMonkeyScoutTourStep();document.getElementById("msTourBackdrop")?.classList.add("show");}
+function initMonkeyScoutTour(){
+  document.getElementById("msTourNext")?.addEventListener("click",()=>{if(monkeyScoutTourIndex<MONKEY_SCOUT_TOUR_STEPS.length-1){monkeyScoutTourIndex++;renderMonkeyScoutTourStep();}else closeMonkeyScoutTour(true);});
+  document.getElementById("msTourSkip")?.addEventListener("click",()=>closeMonkeyScoutTour(true));
+  document.getElementById("msTourClose")?.addEventListener("click",()=>closeMonkeyScoutTour(true));
+  const restart=document.getElementById("restartMsTourBtn");
+  if(restart){restart.addEventListener("click",startMonkeyScoutTour);restart.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();startMonkeyScoutTour();}});}
+  let seen=false;try{seen=localStorage.getItem("ms_first_visit_tour_complete")==="1";}catch(_){}
+  if(!seen){setTimeout(startMonkeyScoutTour,700);}
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   ensureWorkflowDelegation();
   loadAppSettings();
@@ -3788,8 +3871,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   repositionChatWindowAboveInput();
   autoResizeTextarea();
-  // Land on Dashboard after login
+  // Land on Dashboard after login, then show the first-visit walkthrough.
   setView(APP_VIEWS.DASHBOARD);
+  initMonkeyScoutTour();
 });
 
 function getWorkflowUserId(){const id=localStorage.getItem("user_id")||"";return /^\d+$/.test(String(id))?String(id):"";}
@@ -5712,11 +5796,17 @@ function sanitizeRichHtmlDisplay(html) {
   return tmp.innerHTML;
 }
 
+function removeUnwantedDocumentClosings(value){
+  return String(value||"")
+    .replace(/<(p|div|h[1-6])\b[^>]*>\s*End of (?:Appendices|Preliminary(?: Pages)?)\.?\s*<\/\1>/gi,"")
+    .replace(/^\s*End of (?:Appendices|Preliminary(?: Pages)?)\.?\s*$/gim,"");
+}
+
 function workflowContentHTML(value){
   const marker="[[TEMPAPER_RICH_HTML]]";
   const raw=String(value||"");
   if (raw.startsWith(marker)) {
-    let html = raw.slice(marker.length);
+    let html = removeUnwantedDocumentClosings(raw.slice(marker.length));
     // Repair any leftover pipe-markdown tables so PDF/Word get real grids
     if (/\|.+\|/.test(html) && !/<table[\s>]/i.test(html)) {
       html = repairPipeTablesInHTML(html);
@@ -5725,7 +5815,7 @@ function workflowContentHTML(value){
     }
     return sanitizeRichHtmlDisplay(html);
   }
-  return markdownToHTML(cleanPaperText(raw));
+  return markdownToHTML(removeUnwantedDocumentClosings(cleanPaperText(raw)));
 }
 
 function addWorkflowSection(data,isInitial=false){
@@ -5761,18 +5851,34 @@ function addWorkflowSection(data,isInitial=false){
 function showSectionEditor(container){
   if(container.querySelector(".workflow-editor"))return;
   const editor=document.createElement("div");editor.className="workflow-editor";
-  const area=document.createElement("textarea");
-  let rawValue = container.dataset.raw || "";
-  // TOC editor: strip HTML pollution and expand jammed end-matter into one title per line.
-  if (container.dataset.kind === "toc") {
-    rawValue = expandJammedTocText(rawValue);
+  const toolbar=document.createElement("div");toolbar.className="rich-editor-toolbar";toolbar.setAttribute("role","toolbar");toolbar.setAttribute("aria-label","Document formatting");
+  const area=document.createElement("div");area.className="rich-edit-area";area.contentEditable="true";area.spellcheck=true;area.setAttribute("role","textbox");area.setAttribute("aria-multiline","true");area.setAttribute("aria-label","Edit formatted academic section");
+  let rawValue=container.dataset.raw||"";
+  if(container.dataset.kind==="toc") rawValue=expandJammedTocText(rawValue);
+  if(container.dataset.kind==="toc"){
+    area.textContent=rawValue;
+    area.style.whiteSpace="pre-wrap";
+    area.style.textAlign="left";
+  }else{
+    area.innerHTML=workflowContentHTML(rawValue);
   }
-  area.value = rawValue;
-  area.setAttribute("aria-label","Edit academic section");
+  const addTool=(label,command,title)=>{
+    const b=document.createElement("button");b.type="button";b.textContent=label;b.title=title||label;
+    b.addEventListener("mousedown",e=>e.preventDefault());
+    b.addEventListener("click",()=>{area.focus();document.execCommand(command,false,null);});toolbar.appendChild(b);
+  };
+  if(container.dataset.kind!=="toc"){
+    addTool("B","bold","Bold");addTool("I","italic","Italic");addTool("U","underline","Underline");
+    addTool("• List","insertUnorderedList","Bulleted list");addTool("1. List","insertOrderedList","Numbered list");
+    addTool("Justify","justifyFull","Justify text");
+    const size=document.createElement("select");size.setAttribute("aria-label","Font size");
+    [["Font size",""],["10 pt","2"],["11 pt","3"],["12 pt","4"],["14 pt","5"],["16 pt","6"],["18 pt","7"]].forEach(([label,value])=>{const o=document.createElement("option");o.textContent=label;o.value=value;size.appendChild(o);});
+    size.addEventListener("change",()=>{if(!size.value)return;area.focus();document.execCommand("fontSize",false,size.value);size.value="";});toolbar.appendChild(size);
+  }
   const actions=document.createElement("div");actions.className="editor-actions";
   const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Cancel";cancel.onclick=()=>editor.remove();
-  const commit=document.createElement("button");commit.type="button";commit.className="primary";commit.textContent="Commit Edit";commit.onclick=()=>commitWorkflowEdit(container,area.value,commit);
-  actions.append(cancel,commit);editor.append(area,actions);container.appendChild(editor);area.focus();
+  const commit=document.createElement("button");commit.type="button";commit.className="primary";commit.textContent="Commit Edit";commit.onclick=()=>commitWorkflowEdit(container,container.dataset.kind==="toc"?area.innerText:"[[TEMPAPER_RICH_HTML]]"+area.innerHTML,commit);
+  actions.append(cancel,commit);editor.append(toolbar,area,actions);container.appendChild(editor);area.focus();
 }
 
 async function commitWorkflowEdit(container,value,button){
