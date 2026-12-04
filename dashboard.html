@@ -2162,7 +2162,7 @@ body { background-color: var(--bg); color: var(--text); }
         <div style="background:linear-gradient(145deg,#0c8b5a 0%,#075b3d 55%,#053d28 100%);color:#fff;border-radius:18px;padding:22px 24px;box-shadow:0 16px 36px rgba(7,91,61,.32);display:flex;flex-direction:column;justify-content:center;">
           <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.88;margin-bottom:6px;">Total credits</div>
           <div style="font-size:40px;font-weight:800;letter-spacing:-0.04em;line-height:1;" id="dashCreditBalance">∞</div>
-          <div style="font-size:13px;opacity:.92;margin-top:8px;">Unlimited for now · all features open</div>
+          <div style="font-size:13px;opacity:.92;margin-top:8px;">Unlimited Credit</div>
         </div>
       </div>
 
@@ -4412,9 +4412,9 @@ function renderPromptBuilderView() {
           <div class="form-field full image-mode-field">
             <label class="image-mode-label" for="pbImages">Illustrations in this paper</label>
             <div class="checkbox-row image-mode-row">
-              <label><input type="checkbox" id="pbImages" name="pbImages" ${draft.include_images ? "checked" : ""}> Ask Groq to mark useful image positions</label>
+              <label><input type="checkbox" id="pbImages" name="pbImages" ${draft.include_images ? "checked" : ""}></label>
             </div>
-            <small class="image-mode-help">When enabled, Groq adds labelled “ADD IMAGE HERE” positions. You upload the actual pictures. You can also add images manually in any chapter even when this is OFF.</small>
+            <small class="image-mode-help">When enabled, Monkey Scout adds labelled “ADD IMAGE HERE” positions. You upload the actual pictures. You can also add images manually in any chapter even when this is OFF.</small>
           </div>
 
           <div class="form-field">
@@ -7581,7 +7581,7 @@ function showImagePanel(container, targetPlaceholder = null, preselectedFile = n
     const btn = panel.querySelector("[data-upload]");
     btn.disabled = true;
     btn.textContent = "Uploading…";
-    status.textContent = "Uploading to ImgBB…";
+    status.textContent = "Uploading to image to termpapaer…";
     status.className = "status";
 
     try {
