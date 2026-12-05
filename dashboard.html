@@ -1196,6 +1196,8 @@ svg { display: block; }
 
 .prompt-builder-panel { padding: 18px; }
 
+.toc-page-sync-note { margin: 0 0 14px; padding: 11px 13px; border: 1px solid rgba(100,116,139,.22); border-radius: 10px; background: rgba(148,163,184,.08); color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+
 .prompt-builder-form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1765,7 +1767,8 @@ svg { display: block; }
   .chat-msg, .pages-container, .workflow-editor, .workflow-status { width:100%; max-width:100%; min-width:0; }
   .a4-page { width:100%; max-width:100%; min-width:0; box-sizing:border-box; padding:34px 22px; font-size:14px; line-height:1.72; overflow-wrap:anywhere; word-break:normal; }
   .a4-page .a4-content, .a4-page p, .a4-page li, .a4-page h1, .a4-page h2, .a4-page h3, .a4-page h4 { max-width:100%; overflow-wrap:anywhere; }
-  .prompt-toc-shell, .prompt-builder-panel, .prompt-toc-panel { width:100%; max-width:100%; min-width:0; }
+  .prompt-toc-shell, .prompt-builder-panel { width:100%; max-width:100%; min-width:0; }
+  .prompt-toc-panel { width:100%; max-width:100%; min-width:0; }
   .prompt-builder-form { grid-template-columns:minmax(0,1fr); gap:13px; }
   .prompt-builder-form .form-field { min-width:0; }
   .prompt-builder-form input, .prompt-builder-form select, .prompt-builder-form textarea { min-width:0; max-width:100%; font-size:14px; }
@@ -4733,6 +4736,9 @@ function renderTOCView() {
       </div>
 
       <div class="prompt-toc-panel">
+        <div class="toc-page-sync-note" role="note">
+          The topic outline supplies the chapter headings and numbered subheadings. Page numbers are added and refreshed from the actual rendered chapter pages as the paper is generated or edited; they are not guessed by the AI.
+        </div>
         <form id="tocForm" class="toc-form">
           <label class="toc-label" for="tocPromptCodeInput">Paste saved five-character prompt code</label>
           <input
