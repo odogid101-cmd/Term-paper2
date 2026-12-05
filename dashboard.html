@@ -2162,7 +2162,7 @@ body { background-color: var(--bg); color: var(--text); }
         <div style="background:linear-gradient(145deg,#0c8b5a 0%,#075b3d 55%,#053d28 100%);color:#fff;border-radius:18px;padding:22px 24px;box-shadow:0 16px 36px rgba(7,91,61,.32);display:flex;flex-direction:column;justify-content:center;">
           <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.88;margin-bottom:6px;">Total credits</div>
           <div style="font-size:40px;font-weight:800;letter-spacing:-0.04em;line-height:1;" id="dashCreditBalance">∞</div>
-          <div style="font-size:13px;opacity:.92;margin-top:8px;">Unlimited Credit</div>
+          <div style="font-size:13px;opacity:.92;margin-top:8px;">Unlimited for now · all features open</div>
         </div>
       </div>
 
@@ -3625,10 +3625,16 @@ const MONKEY_SCOUT_TOUR_STEPS=[
   {title:"Settings and Help",text:"Use Settings to manage your account and preferences. You can open this quick tour again from the sidebar whenever you need a reminder.",target:"#settingsNavBtn"}
 ];
 let monkeyScoutTourIndex=0;
+function monkeyScoutTourStorageKey(){
+  // Store completion against the signed-in account, not the physical device.
+  // This lets a second/new account on the same phone receive its own guide.
+  const accountId=String(localStorage.getItem("user_id")||"").trim();
+  return accountId ? `ms_first_visit_tour_complete_${accountId}` : "ms_first_visit_tour_complete_guest";
+}
 function closeMonkeyScoutTour(completed=false){
   const modal=document.getElementById("msTourBackdrop");if(modal)modal.classList.remove("show");
   document.querySelectorAll(".ms-tour-highlight").forEach(el=>el.classList.remove("ms-tour-highlight"));
-  if(completed){try{localStorage.setItem("ms_first_visit_tour_complete","1");}catch(_){}}
+  if(completed){try{localStorage.setItem(monkeyScoutTourStorageKey(),"1");}catch(_){}}
 }
 function renderMonkeyScoutTourStep(){
   const step=MONKEY_SCOUT_TOUR_STEPS[monkeyScoutTourIndex];if(!step)return;
@@ -3652,7 +3658,7 @@ function initMonkeyScoutTour(){
   document.getElementById("msTourClose")?.addEventListener("click",()=>closeMonkeyScoutTour(true));
   const restart=document.getElementById("restartMsTourBtn");
   if(restart){restart.addEventListener("click",startMonkeyScoutTour);restart.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();startMonkeyScoutTour();}});}
-  let seen=false;try{seen=localStorage.getItem("ms_first_visit_tour_complete")==="1";}catch(_){}
+  let seen=false;try{seen=localStorage.getItem(monkeyScoutTourStorageKey())==="1";}catch(_){}
   if(!seen){setTimeout(startMonkeyScoutTour,700);}
 }
 
@@ -4412,9 +4418,9 @@ function renderPromptBuilderView() {
           <div class="form-field full image-mode-field">
             <label class="image-mode-label" for="pbImages">Illustrations in this paper</label>
             <div class="checkbox-row image-mode-row">
-              <label><input type="checkbox" id="pbImages" name="pbImages" ${draft.include_images ? "checked" : ""}></label>
+              <label><input type="checkbox" id="pbImages" name="pbImages" ${draft.include_images ? "checked" : ""}> Ask Groq to mark useful image positions</label>
             </div>
-            <small class="image-mode-help">When enabled, Monkey Scout adds labelled “ADD IMAGE HERE” positions. You upload the actual pictures. You can also add images manually in any chapter even when this is OFF.</small>
+            <small class="image-mode-help">When enabled, Groq adds labelled “ADD IMAGE HERE” positions. You upload the actual pictures. You can also add images manually in any chapter even when this is OFF.</small>
           </div>
 
           <div class="form-field">
@@ -4773,12 +4779,12 @@ function renderTOCResultBoard() {
     return "";
   }
 
-  const { promptCode, tocCode, tocText } = appState.tocResult;
+  const { promptCode, tocCode, tocText, strategy } = appState.tocResult;
 
   return `
     <div class="ai-message-board">
       <div class="ai-message">
-        <div class="message-header">Generated TOC</div>
+        ${strategy ? `<div class="message-header">AI Generation Strategy — review this plan first</div><div class="message-body">${formatTextBlock(strategy)}</div><div class="message-header" style="margin-top:14px">Table of Contents</div>` : `<div class="message-header">Generated TOC</div>`}
         <div class="message-body">${formatTextBlock(tocText)}</div>
         <div class="code-banner">
           Prompt code: <strong>${escapeHTML(promptCode || "N/A")}</strong><br>
@@ -4939,7 +4945,8 @@ function extractTOCResult(data, fallbackPromptCode) {
   return {
     promptCode: firstAvailable(data.prompt_code, data.promptCode, fallbackPromptCode, "").toUpperCase(),
     tocCode: String(tocCode || "").trim().toUpperCase(),
-    tocText: String(tocText || "").trim()
+    tocText: String(tocText || "").trim(),
+    strategy: String(firstAvailable(data.strategy, data.generation_strategy, "") || "").trim()
   };
 }
 
@@ -7581,7 +7588,7 @@ function showImagePanel(container, targetPlaceholder = null, preselectedFile = n
     const btn = panel.querySelector("[data-upload]");
     btn.disabled = true;
     btn.textContent = "Uploading…";
-    status.textContent = "Uploading to image to termpapaer…";
+    status.textContent = "Uploading to ImgBB…";
     status.className = "status";
 
     try {
@@ -8123,7 +8130,7 @@ async function sendFloatingMessage() {
       const pending=document.getElementById("aiChatBody").lastElementChild;
       if(pending&&pending.classList.contains("ai"))pending.remove();
       if(!tocRes.ok)throw new Error(tocData.error||"Could not build table of contents.");
-      addFloatingMsg("ai",`TABLE OF CONTENTS\n\n${tocData.toc}\n\nTOC code: ${tocData.toc_code}\n\nPaste both codes in the main chat:\nPROMPT: ${codeMatch[1].toUpperCase()} TOC: ${tocData.toc_code}`,true);
+      addFloatingMsg("ai",`${tocData.strategy ? `GENERATION STRATEGY — REVIEW THIS PLAN FIRST\n\n${tocData.strategy}\n\n` : ""}TABLE OF CONTENTS\n\n${tocData.toc}\n\nTOC code: ${tocData.toc_code}\n\nPaste both codes in the main chat:\nPROMPT: ${codeMatch[1].toUpperCase()} TOC: ${tocData.toc_code}`,true);
       await copyTextToClipboard(`PROMPT: ${codeMatch[1].toUpperCase()} TOC: ${tocData.toc_code}`);
       return;
     }
