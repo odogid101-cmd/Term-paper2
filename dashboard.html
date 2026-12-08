@@ -1755,6 +1755,13 @@ svg { display: block; }
 .tp-image-placeholder small { max-width:95%; color:#52616b; font-size:12px; line-height:1.5; }
 .fig-main-label { display:block; margin:0 0 7px; font-weight:700; font-size:13px; color:var(--paper-text); }
 .image-mode-field { padding:13px 14px; border:1px solid var(--border); border-radius:12px; background:rgba(8,116,71,.045); }
+.academic-level-field { padding:13px 14px; border:1px solid var(--border); border-radius:12px; background:rgba(8,116,71,.035); }
+.academic-level-buttons { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+.academic-level-btn { min-height:40px; border:1px solid #cbd9d0; border-radius:10px; background:#f8fbf9; color:#244638; font-size:13px; font-weight:700; cursor:pointer; transition:background .15s,border-color .15s,transform .15s; }
+.academic-level-btn:hover { border-color:#168653; }
+.academic-level-btn.active { background:#087447; color:#fff; border-color:#087447; box-shadow:0 2px 8px rgba(8,116,71,.18); }
+@media(max-width:520px) { .academic-level-buttons { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
 .image-mode-label { font-size:13px !important; color:var(--text) !important; }
 .image-mode-help { color:var(--muted); font-size:12px; line-height:1.55; }
 .image-target-label { margin:0 0 8px; color:var(--text); font-size:13px; }
@@ -4398,6 +4405,13 @@ function renderPromptBuilderView() {
             <label for="pbTopic">Term-paper topic *</label>
             <input id="pbTopic" name="pbTopic" required maxlength="300" value="${escapeHTML(draft.topic || "")}" placeholder="Enter the complete research topic">
           </div>
+          <div class="form-field full academic-level-field">
+            <label>Academic level *</label>
+            <div class="academic-level-buttons" id="pbAcademicLevels" role="group" aria-label="Select academic level">
+              ${[100,200,300,400,500,600,700].map(level => `<button type="button" class="academic-level-btn ${String(draft.academic_level || "100 Level") === `${level} Level` ? "active" : ""}" data-level="${level} Level" aria-pressed="${String(draft.academic_level || "100 Level") === `${level} Level` ? "true" : "false"}">${level} Level</button>`).join("")}
+            </div>
+            <small class="image-mode-help">Choose the student's current academic level. It controls the depth of explanations, technical detail, examples and sources throughout the paper.</small>
+          </div>
 
           <div class="form-field">
             <label for="pbPages">Target A4 pages</label>
@@ -4531,11 +4545,22 @@ function renderPromptBuilderView() {
     renderPromptBuilderView();
   });
   document.getElementById("promptBuilderPageForm").addEventListener("submit", handlePromptBuilderSubmit);
+  document.querySelectorAll("#pbAcademicLevels .academic-level-btn").forEach(button => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll("#pbAcademicLevels .academic-level-btn").forEach(item => {
+        const selected = item === button;
+        item.classList.toggle("active", selected);
+        item.setAttribute("aria-pressed", selected ? "true" : "false");
+      });
+      if (appState.promptBuilderDraft) appState.promptBuilderDraft.academic_level = button.dataset.level;
+    });
+  });
 }
 
 function defaultPromptBuilderDraft() {
   return {
     topic: "",
+    academic_level: "100 Level",
     pages: 20,
     chapters: 5,
     conclusion_mode: "separate",
@@ -4565,6 +4590,7 @@ function defaultPromptBuilderDraft() {
 function getFormDraftFromInputs() {
   return {
     topic: document.getElementById("pbTopic") ? document.getElementById("pbTopic").value.trim() : "",
+    academic_level: document.querySelector("#pbAcademicLevels .academic-level-btn.active")?.dataset.level || "100 Level",
     pages: document.getElementById("pbPages") ? document.getElementById("pbPages").value : 20,
     chapters: document.getElementById("pbChapters") ? document.getElementById("pbChapters").value : 5,
     include_images: document.getElementById("pbImages") ? document.getElementById("pbImages").checked : false,
@@ -4623,6 +4649,7 @@ async function handlePromptBuilderSubmit(event) {
   try {
     const config = {
       topic: draft.topic,
+      academic_level: draft.academic_level || "100 Level",
       pages: draft.pages,
       chapters: draft.chapters,
       include_images: !!draft.include_images,
