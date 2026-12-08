@@ -6133,6 +6133,17 @@ async function mergeCurrentPaper(){
     const d=await workflowJSON("/merge-paper",{user_id:userId,project_id:activePaperProjectId},"Could not merge the paper.");
     if(!d.merged||!d.merged_content)throw new Error("The server did not confirm a complete merged document.");
     activePaperMerged=true;button.textContent="Paper Merged";
+    // Apply the server's final Groq-edited section text to the existing cards before
+    // building the merged page view, so the visible paper matches the saved export.
+    if(Array.isArray(d.edited_sections)){
+      d.edited_sections.forEach(item=>{
+        const card=[...document.querySelectorAll('#chatArea .chat-msg[data-kind]')]
+          .find(el=>Number(el.dataset.orderNo||0)===Number(item.order_no));
+        if(card && typeof item.content==="string"){
+          rerenderWorkflowSection(card,item.content,{title:item.title||card.dataset.title,kind:card.dataset.kind||"chapter"});
+        }
+      });
+    }
     document.querySelectorAll('#chatArea .inline-edit-toggle input').forEach(input=>{input.checked=false;input.disabled=true;});
     document.querySelectorAll('#chatArea [data-action="resend"]').forEach(b=>b.disabled=true);
     addWorkflowStatus(d.message||"Paper merged. Inline Groq refinement is now disabled.");
