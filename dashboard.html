@@ -2298,6 +2298,35 @@ body { background-color: var(--bg); color: var(--text); }
 
 <script>
 const API_URL = "https://term-paper-n4kl.onrender.com";
+// Central natural-writing rules (single source of truth on the server)
+window.MS_WRITING_RULES = null;
+async function loadWritingRules() {
+  // Prefer frontend-hosted file (same site), then backend API.
+  const candidates = [
+    "writing_rules.json",
+    "./writing_rules.json",
+    "/writing_rules.json",
+    `${API_URL}/api/writing-rules`,
+  ];
+  for (const url of candidates) {
+    try {
+      const res = await fetch(url, { method: "GET" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) continue;
+      const rules = data.rules || data;
+      if (rules && (rules.voice || rules.anti_ai_signs)) {
+        window.MS_WRITING_RULES = rules;
+        return rules;
+      }
+    } catch (err) {
+      /* try next */
+    }
+  }
+  console.warn("Writing rules could not be loaded from frontend or API");
+  return null;
+}
+// Prefetch rules for Student Guide / future UI; generation still applies them server-side.
+loadWritingRules();
 let currentUser = null;
 let appSettings = {theme: 'system', fontSize: 16, notifications: true};
 let isGenerating = false;
