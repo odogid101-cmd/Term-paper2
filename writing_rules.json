@@ -1,0 +1,389 @@
+{
+  "version": 1,
+  "title": "Monkey Scout Natural Academic Writing Rules",
+  "when_used": {
+    "every_generation": [
+      "voice",
+      "anti_ai_signs",
+      "integrity",
+      "vocabulary_guide",
+      "phrase_guide"
+    ],
+    "chapters": [
+      "no_research_proposal_template",
+      "toc_subheadings_only",
+      "nigerian_examples"
+    ],
+    "conclusion": [
+      "whole_paper_synthesis",
+      "no_chapter_recap",
+      "no_overall_opener"
+    ],
+    "recommendations": [
+      "grounded_in_paper",
+      "vary_item_shape",
+      "no_generic_more_research"
+    ],
+    "references": [
+      "real_sources_only",
+      "usable_urls_only",
+      "dedupe",
+      "level_appropriate"
+    ],
+    "merge_edit": [
+      "copy_edit_only",
+      "anti_ai_signs",
+      "preserve_facts_headings_figures"
+    ],
+    "postprocess": [
+      "soft_phrase_cleanup"
+    ]
+  },
+  "voice": [
+    "Write as a competent Nigerian undergraduate: mature, direct, readable — not a textbook, encyclopedia, or AI template.",
+    "Vary sentence openings, sentence length, and paragraph size.",
+    "Prefer plain wording; keep technical terms when accuracy needs them.",
+    "Use practical Nigerian examples (campuses, markets, NBC/SON, local rates) when the topic allows.",
+    "Never invent personal experiences, fieldwork, experiments, data, quotations, or opinions."
+  ],
+  "anti_ai_signs": [
+    "No inflated significance: pivotal, crucial, testament, marks a shift, evolving landscape, transformative.",
+    "No trailing -ing fillers: emphasizing..., highlighting..., underscoring..., fostering..., showcasing...",
+    "No forced rule-of-three adjective stacks.",
+    "No 'not just X, but Y' templates unless truly needed.",
+    "No AI vocabulary clusters used as hype: delve, tapestry, underscore, foster, intricate, vibrant, meticulous, robust.",
+    "No vague attribution: experts say, studies show (unless a named supplied source).",
+    "No section openers/closers: In summary, Overall, In conclusion, It is worth noting, It is important to note.",
+    "No promotional brochure tone or chatbot leftovers."
+  ],
+  "chapter_rules": [
+    "Do NOT insert Problem statement, Aim, Objectives, Research questions, Significance, or Scope and limitations unless those exact headings are in the TOC for this section.",
+    "Open with ordinary academic prose under the chapter title, then follow only the listed subheadings.",
+    "Do not force every subsection into definition → formula → example → limitations.",
+    "Equations: plain readable text only (e.g. E = k q / r^2). Never LaTeX fragments."
+  ],
+  "end_matter": {
+    "conclusion": [
+      "Begin with the heading exactly: Conclusion.",
+      "Synthesise only what the completed paper text established.",
+      "No chapter-by-chapter recap; no Overall / In conclusion / The discussion has shown openers."
+    ],
+    "recommendations": [
+      "Begin with the heading exactly: Recommendations.",
+      "Base every item on issues actually present in the completed paper text.",
+      "Vary openings and lengths; do not clone 'The Ministry should' or 'Chapter 2 showed' patterns.",
+      "No generic 'more research should be done' unless the paper names a precise gap."
+    ],
+    "references": [
+      "Begin with the heading exactly: References.",
+      "Real, level-appropriate sources only; no invented authors, titles, DOIs, or URLs.",
+      "URL only if checked usable or already in the paper.",
+      "Remove duplicates; if thin, use paper text + research notes for real intro textbooks/educational sites."
+    ]
+  },
+  "integrity": [
+    "Never fabricate sources, statistics, findings, or institutional claims.",
+    "Keep dedication, declaration, and acknowledgements brief and sincere.",
+    "Return only the requested section body — no chatbot prefaces, HTML, or code fences."
+  ],
+  "vocabulary": {
+    "commence": [
+      "start",
+      "begin"
+    ],
+    "utilize": [
+      "use",
+      "apply"
+    ],
+    "leverage": [
+      "use",
+      "apply",
+      "draw on"
+    ],
+    "facilitate": [
+      "help",
+      "support",
+      "make easier"
+    ],
+    "enhance": [
+      "improve",
+      "increase",
+      "strengthen"
+    ],
+    "optimize": [
+      "improve",
+      "adjust",
+      "refine"
+    ],
+    "demonstrate": [
+      "show",
+      "explain"
+    ],
+    "illustrate": [
+      "show",
+      "explain",
+      "describe"
+    ],
+    "showcase": [
+      "present",
+      "show"
+    ],
+    "delve": [
+      "explore",
+      "examine",
+      "study"
+    ],
+    "underscore": [
+      "show",
+      "stress",
+      "emphasize"
+    ],
+    "highlight": [
+      "show",
+      "point out"
+    ],
+    "numerous": [
+      "many",
+      "several"
+    ],
+    "substantial": [
+      "large",
+      "considerable"
+    ],
+    "significant": [
+      "important",
+      "major",
+      "notable"
+    ],
+    "crucial": [
+      "important",
+      "essential",
+      "necessary"
+    ],
+    "paramount": [
+      "most important",
+      "main",
+      "essential"
+    ],
+    "robust": [
+      "strong",
+      "reliable",
+      "effective"
+    ],
+    "comprehensive": [
+      "complete",
+      "detailed",
+      "thorough"
+    ],
+    "intricate": [
+      "complex",
+      "detailed"
+    ],
+    "multifaceted": [
+      "complex",
+      "varied"
+    ],
+    "transformative": [
+      "major",
+      "important"
+    ],
+    "innovative": [
+      "new",
+      "creative"
+    ],
+    "subsequently": [
+      "later",
+      "afterwards"
+    ],
+    "consequently": [
+      "therefore",
+      "as a result",
+      "so"
+    ],
+    "furthermore": [
+      "also",
+      "besides",
+      "in addition"
+    ],
+    "moreover": [
+      "also",
+      "besides",
+      "in addition"
+    ],
+    "mitigate": [
+      "reduce",
+      "limit",
+      "lessen"
+    ],
+    "foster": [
+      "encourage",
+      "support",
+      "promote"
+    ],
+    "harness": [
+      "use",
+      "apply"
+    ],
+    "elucidate": [
+      "explain",
+      "clarify"
+    ],
+    "paradigm": [
+      "model",
+      "approach",
+      "framework"
+    ],
+    "synergy": [
+      "cooperation",
+      "combined effort"
+    ],
+    "viable": [
+      "practical",
+      "possible",
+      "workable"
+    ],
+    "feasible": [
+      "possible",
+      "practical"
+    ],
+    "proliferation": [
+      "growth",
+      "increase",
+      "spread"
+    ],
+    "prevalent": [
+      "common",
+      "widespread"
+    ],
+    "salient": [
+      "main",
+      "important"
+    ],
+    "optimal": [
+      "best",
+      "most suitable"
+    ],
+    "indicates": [
+      "shows",
+      "suggests"
+    ],
+    "reveals": [
+      "shows",
+      "makes clear"
+    ],
+    "encompasses": [
+      "includes",
+      "covers"
+    ],
+    "entails": [
+      "involves",
+      "requires"
+    ],
+    "implement": [
+      "apply",
+      "carry out"
+    ],
+    "assess": [
+      "evaluate",
+      "examine"
+    ],
+    "address": [
+      "deal with",
+      "examine",
+      "tackle"
+    ]
+  },
+  "phrases": {
+    "it is important to note that": [
+      "Note that",
+      "One important point is"
+    ],
+    "in today's rapidly evolving world": [
+      "Today",
+      "In recent years"
+    ],
+    "this underscores the importance of": [
+      "This shows why",
+      "This points to the need for"
+    ],
+    "delving deeper into the issue": [
+      "Looking more closely at the issue",
+      "Examining the issue further"
+    ],
+    "it is evident that": [
+      "It is clear that",
+      "This suggests that"
+    ],
+    "plays a pivotal role in": [
+      "plays an important part in",
+      "helps to"
+    ],
+    "has far-reaching implications": [
+      "has wider effects",
+      "may have lasting effects"
+    ],
+    "in the context of this study": [
+      "In this study",
+      "For this research"
+    ],
+    "it is imperative to understand": [
+      "It is important to understand"
+    ],
+    "a multifaceted issue": [
+      "a complex issue"
+    ],
+    "in the realm of": [
+      "in the area of",
+      "in the field of"
+    ],
+    "with regard to": [
+      "about",
+      "concerning"
+    ],
+    "the aforementioned": [
+      "the earlier",
+      "this"
+    ],
+    "in the final analysis": [
+      "Overall",
+      "After considering the evidence"
+    ],
+    "this serves to demonstrate that": [
+      "This shows that"
+    ],
+    "a wide array of": [
+      "many",
+      "a range of"
+    ],
+    "has the potential to": [
+      "can",
+      "may",
+      "could"
+    ],
+    "of paramount importance": [
+      "very important",
+      "essential"
+    ],
+    "in conclusion, it is evident that": [
+      "Overall, the findings show that",
+      "The study shows that"
+    ],
+    "it can therefore be concluded that": [
+      "Therefore, the study finds that",
+      "Based on the findings"
+    ],
+    "further research should be conducted": [
+      "More research is needed",
+      "Future studies could examine"
+    ]
+  },
+  "vocabulary_prompt_rule": "NATURAL VOCABULARY RULE: Prefer natural university-level wording. When an expression sounds unnecessarily formal, artificial, or AI-like, choose a natural alternative that keeps the same meaning. Vary choices; do not always pick the first synonym. Do not replace technical terms needed for accuracy. Never sacrifice accuracy or grammar for simpler vocabulary. This is a guide, not a mechanical find-and-replace checklist.",
+  "additional_signs": [
+    "Do not start many paragraphs with Furthermore, Moreover, or Additionally.",
+    "Avoid the same sentence length throughout a section.",
+    "Avoid repeating the topic in almost every sentence.",
+    "Avoid ending many paragraphs with 'This highlights the importance of...'.",
+    "Avoid forced three-part lists when two points are enough.",
+    "Avoid generic examples unrelated to the research location or subject."
+  ]
+}
