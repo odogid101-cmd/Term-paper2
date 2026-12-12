@@ -1802,6 +1802,55 @@ svg { display: block; }
 
 /* Section-preserving merged document */
 .merged-paper-heading{max-width:860px;margin:8px auto 14px;color:var(--text);font-weight:800}
+
+/* Merged document reader controls */
+.merged-reader-toolbar{
+  position:sticky;top:8px;z-index:30;
+  width:min(100%,860px);margin:0 auto 14px;padding:10px 12px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:14px;box-shadow:var(--shadow-card);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+.merged-reader-toolbar button,.merged-reader-toolbar select{
+  min-height:38px;border:1px solid var(--border);border-radius:10px;
+  background:var(--card);color:var(--text);padding:0 11px;font-size:12px;
+}
+.merged-reader-toolbar button{cursor:pointer;font-weight:650}
+.merged-reader-toolbar button:disabled{opacity:.4;cursor:not-allowed}
+.merged-reader-progress{display:flex;align-items:center;gap:9px;flex:1;min-width:145px}
+.merged-reader-progress input{width:100%;min-width:70px;accent-color:var(--accent);cursor:pointer}
+.merged-reader-progress output,.merged-reader-zoom-label{
+  color:var(--muted);font-size:11px;font-weight:650;white-space:nowrap;
+  font-variant-numeric:tabular-nums
+}
+.merged-reader-toc-wrap{position:relative}
+.merged-reader-toc-menu{
+  display:none;position:absolute;top:calc(100% + 8px);left:0;
+  width:min( min(360px, calc(100vw - 42px)), 360px);
+  max-height:min(65vh,480px);overflow:auto;padding:6px;
+  background:var(--sidebar);border:1px solid var(--border);
+  border-radius:13px;box-shadow:var(--shadow-soft);z-index:50
+}
+.merged-reader-toc-menu.open{display:block}
+.merged-reader-toc-item{
+  display:block;width:100%;text-align:left;padding:10px 11px!important;
+  min-height:0!important;border:0!important;background:transparent!important;
+  border-radius:8px!important;font-weight:550!important;line-height:1.35;
+  white-space:normal
+}
+.merged-reader-toc-item:hover{background:var(--accent-soft)!important}
+.merged-reader-toc-item.sub{padding-left:25px!important;color:var(--muted)!important;font-weight:450!important}
+.merged-reader-toc-empty{padding:12px;color:var(--muted);font-size:12px}
+.merged-pages{--merged-reader-zoom:1}
+.merged-pages .a4-page{zoom:var(--merged-reader-zoom,1)}
+@media(max-width:640px){
+  .merged-reader-toolbar{top:4px;padding:8px;gap:7px;border-radius:12px}
+  .merged-reader-toolbar button,.merged-reader-toolbar select{min-height:36px;padding:0 9px}
+  .merged-reader-progress{order:3;flex-basis:100%}
+  .merged-reader-toc-menu{width:min(330px,calc(100vw - 36px))}
+}
+
 .merged-pages{display:flex;flex-direction:column;gap:16px;max-width:860px;width:100%;margin:0 auto}
 .merged-pages .a4-page{flex:0 0 auto;break-after:page;page-break-after:always}
 .merged-pages .a4-page:last-child{break-after:auto;page-break-after:auto}
@@ -6228,6 +6277,112 @@ async function mergeCurrentPaper(){
   }catch(err){button.disabled=false;button.textContent="Merge Complete Paper";alert(err.message||"Merge failed.");}
 }
 
+
+function buildMergedReaderControls(wrap,pages){
+  if(!wrap||!pages||wrap.querySelector(".merged-reader-toolbar"))return;
+  const area=document.getElementById("chatArea");
+  if(!area)return;
+  const toolbar=document.createElement("div");
+  toolbar.className="merged-reader-toolbar";
+  toolbar.innerHTML=`
+    <div class="merged-reader-toc-wrap">
+      <button type="button" class="merged-reader-toc-toggle" aria-expanded="false">☰ Contents</button>
+      <div class="merged-reader-toc-menu" role="menu" aria-label="Document sections"></div>
+    </div>
+    <div class="merged-reader-progress">
+      <input class="merged-reader-range" type="range" min="0" max="1000" value="0" aria-label="Scroll through document">
+      <output class="merged-reader-page">0%</output>
+    </div>
+    <button type="button" class="merged-reader-zoom-out" aria-label="Zoom out">−</button>
+    <span class="merged-reader-zoom-label">100%</span>
+    <button type="button" class="merged-reader-zoom-in" aria-label="Zoom in">+</button>`;
+  wrap.insertBefore(toolbar,pages);
+
+  const menu=toolbar.querySelector(".merged-reader-toc-menu");
+  const toggle=toolbar.querySelector(".merged-reader-toc-toggle");
+  const range=toolbar.querySelector(".merged-reader-range");
+  const progress=toolbar.querySelector(".merged-reader-page");
+  const zoomLabel=toolbar.querySelector(".merged-reader-zoom-label");
+  let zoom=1, scrollFrame=0;
+  const pageNodes=[...pages.querySelectorAll(":scope > .a4-page")];
+
+  const entries=[];
+  pageNodes.forEach((page,index)=>{
+    const sectionTitle=(page.dataset.sectionTitle||"").trim();
+    const sectionPageIndex=Number(page.dataset.sectionPageIndex||0);
+    if(sectionTitle && sectionPageIndex===0){
+      entries.push({title:sectionTitle,page,index,sub:false});
+    }
+    page.querySelectorAll(".a4-content h1,.a4-content h2,.a4-content h3").forEach(heading=>{
+      const title=(heading.textContent||"").replace(/\s+/g," ").trim();
+      if(!title)return;
+      const normalized=title.toLowerCase();
+      if(entries.some(e=>e.page===page&&e.title.toLowerCase()===normalized))return;
+      entries.push({title,page,index,sub:heading.tagName==="H3"||heading.tagName==="H2"});
+    });
+  });
+  if(!entries.length){
+    menu.innerHTML='<div class="merged-reader-toc-empty">No headings were found in this document.</div>';
+  }else{
+    entries.forEach(entry=>{
+      const item=document.createElement("button");
+      item.type="button";item.className="merged-reader-toc-item"+(entry.sub?" sub":"");
+      item.textContent=entry.title;item.title=entry.title;
+      item.addEventListener("click",()=>{
+        scrollToPage(entry.page);
+        menu.classList.remove("open");toggle.setAttribute("aria-expanded","false");
+      });
+      menu.appendChild(item);
+    });
+  }
+  function scrollToPage(page){
+    const areaRect=area.getBoundingClientRect(),pageRect=page.getBoundingClientRect();
+    area.scrollTo({top:area.scrollTop+pageRect.top-areaRect.top-12,behavior:"smooth"});
+  }
+  function documentScrollBounds(){
+    const areaRect=area.getBoundingClientRect(),pagesRect=pages.getBoundingClientRect();
+    const start=Math.max(0,area.scrollTop+pagesRect.top-areaRect.top-8);
+    const end=Math.max(start,start+pages.offsetHeight-area.clientHeight+16);
+    return {start,end};
+  }
+  function updateProgress(){
+    const bounds=documentScrollBounds();
+    const max=Math.max(1,bounds.end-bounds.start);
+    const value=Math.max(0,Math.min(1000,Math.round((area.scrollTop-bounds.start)/max*1000)));
+    range.value=String(value);
+    progress.textContent=Math.round(value/10)+"%";
+  }
+  function onScroll(){
+    if(scrollFrame)return;
+    scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;updateProgress();});
+  }
+  toggle.addEventListener("click",()=>{
+    const open=menu.classList.toggle("open");
+    toggle.setAttribute("aria-expanded",String(open));
+  });
+  range.addEventListener("input",()=>{
+    const bounds=documentScrollBounds();
+    area.scrollTo({top:bounds.start+(bounds.end-bounds.start)*(Number(range.value)/1000),behavior:"auto"});
+  });
+  toolbar.querySelector(".merged-reader-zoom-out").addEventListener("click",()=>{
+    zoom=Math.max(.7,Math.round((zoom-.1)*10)/10);
+    pages.style.setProperty("--merged-reader-zoom",String(zoom));
+    zoomLabel.textContent=Math.round(zoom*100)+"%";
+  });
+  toolbar.querySelector(".merged-reader-zoom-in").addEventListener("click",()=>{
+    zoom=Math.min(1.5,Math.round((zoom+.1)*10)/10);
+    pages.style.setProperty("--merged-reader-zoom",String(zoom));
+    zoomLabel.textContent=Math.round(zoom*100)+"%";
+  });
+  area.addEventListener("click",(event)=>{
+    if(!toolbar.contains(event.target)){
+      menu.classList.remove("open");toggle.setAttribute("aria-expanded","false");
+    }
+  });
+  area.addEventListener("scroll",onScroll,{passive:true});
+  updateProgress();
+}
+
 function renderMergedPaper(value){
   // Reuse the saved section cards as the source of truth: do not flatten the
   // paper into one HTML stream and paginate it again.
@@ -6280,6 +6435,7 @@ function renderMergedPaper(value){
     fallback.querySelectorAll(".pages-container > .a4-page").forEach(n=>pages.appendChild(n));
   }
   wrap.appendChild(pages);
+  buildMergedReaderControls(wrap,pages);
   const note=document.createElement("div");note.className="workflow-merged-note";
   note.textContent="Merged document. Inline Groq refinement is disabled. Individual section edits remain saved through the existing backend.";
   wrap.appendChild(note);
