@@ -2039,6 +2039,31 @@ body { background-color: var(--bg); color: var(--text); }
 .workflow-editor .rich-edit-area li{margin-bottom:7px}
 @media(max-width:600px){.ms-tour-card{padding:18px}.workflow-editor .rich-edit-area{padding:18px 14px;min-height:260px;font-size:14px}.workflow-editor .rich-editor-toolbar{gap:5px}}
 
+
+.ai-msg-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(148,163,184,0.18);
+  flex-wrap: wrap;
+}
+.ai-msg-actions button {
+  border: 1px solid rgba(148,163,184,0.25);
+  background: rgba(255,255,255,0.04);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.ai-msg-actions button:hover { background: rgba(255,255,255,0.08); }
+.ai-msg-actions button.picked {
+  border-color: rgba(99,102,241,0.55);
+  background: rgba(99,102,241,0.18);
+}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script defer src="https://unpkg.com/docx@9/dist/index.iife.js"></script>
@@ -2285,7 +2310,7 @@ body { background-color: var(--bg); color: var(--text); }
   </div>
 
   <div class="ai-chat-body" id="aiChatBody">
-    <div class="ai-chat-msg ai">Hello! What do we have today. Need some asscistance with your termpaper? I could be of help.</div>
+    <div class="ai-chat-msg ai">Hi — I'm Monkey Scout Copilot. Ask about your paper, prompt/TOC codes, references, the site, or school updates (JAMB, UNN, etc.).</div>
   </div>
 
   <div class="ai-chat-input">
@@ -7180,55 +7205,137 @@ async function downloadMergedAsDocx(includeMonkeyScout = false){
       });
     }
 
-    // NOTE: must not be named `document` — that shadows the global DOM document
-    // and triggers "Cannot access 'document' before initialization".
-    const wordDoc = new docx.Document({
-      creator: "Monkey Scout",
-      title: getMergedExportTitle().replace(/_/g, " "),
-      description: "Academic document exported from Monkey Scout",
-      styles: {
-        default: {
-          document: {
-            run: { font: "Times New Roman", size: 24 },
-            paragraph: { spacing: { line: LINE_115, lineRule: "auto", after: 120 } }
-          }
-        },
-        paragraphStyles: [
-          {
-            id: "Heading1",
-            name: "Heading 1",
-            basedOn: "Normal",
-            next: "Normal",
-            quickFormat: true,
-            run: { font: "Times New Roman", size: 32, bold: true },
-            paragraph: { spacing: { before: 240, after: 200, line: LINE_115, lineRule: "auto" }, alignment: "center" }
-          },
-          {
-            id: "Heading2",
-            name: "Heading 2",
-            basedOn: "Normal",
-            next: "Normal",
-            quickFormat: true,
-            run: { font: "Times New Roman", size: 28, bold: true },
-            paragraph: { spacing: { before: 240, after: 160, line: LINE_115, lineRule: "auto" } }
-          },
-          {
-            id: "Heading3",
-            name: "Heading 3",
-            basedOn: "Normal",
-            next: "Normal",
-            quickFormat: true,
-            run: { font: "Times New Roman", size: 24, bold: true },
-            paragraph: { spacing: { before: 200, after: 120, line: LINE_115, lineRule: "auto" } }
-          }
-        ]
+    // Shared Word styles for both export files
+    const wordStyles = {
+      default: {
+        document: {
+          run: { font: "Times New Roman", size: 24 },
+          paragraph: { spacing: { line: LINE_115, lineRule: "auto", after: 120 } }
+        }
       },
-      sections: docxSections
+      paragraphStyles: [
+        {
+          id: "Heading1",
+          name: "Heading 1",
+          basedOn: "Normal",
+          next: "Normal",
+          quickFormat: true,
+          run: { font: "Times New Roman", size: 32, bold: true },
+          paragraph: { spacing: { before: 240, after: 200, line: LINE_115, lineRule: "auto" }, alignment: "center" }
+        },
+        {
+          id: "Heading2",
+          name: "Heading 2",
+          basedOn: "Normal",
+          next: "Normal",
+          quickFormat: true,
+          run: { font: "Times New Roman", size: 28, bold: true },
+          paragraph: { spacing: { before: 240, after: 160, line: LINE_115, lineRule: "auto" } }
+        },
+        {
+          id: "Heading3",
+          name: "Heading 3",
+          basedOn: "Normal",
+          next: "Normal",
+          quickFormat: true,
+          run: { font: "Times New Roman", size: 24, bold: true },
+          paragraph: { spacing: { before: 200, after: 120, line: LINE_115, lineRule: "auto" } }
+        }
+      ]
+    };
+
+    // Deduplicate body vs prelim: drop body sections that are pure prelim/TOC repeats
+    const dedupeSecs = (list) => {
+      const seen = new Set();
+      const out = [];
+      list.forEach(sec => {
+        const key = (sec.getAttribute("data-section") || "") + "|" + (sec.textContent || "").replace(/\s+/g, " ").trim().slice(0, 120).toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        out.push(sec);
+      });
+      return out;
+    };
+    const prelimAll = dedupeSecs([...coverSecs, ...prelimSecs]);
+    const bodyOnly = dedupeSecs(bodySecs).filter(sec => {
+      const probe = String(sec.getAttribute("data-section") || (sec.querySelector("h1,h2,h3") || {}).textContent || "").toLowerCase();
+      // keep chapter/conclusion/recommendations/references/appendices only in body file
+      return /chapter|conclusion|recommendation|reference|bibliograph|appendix|appendices/.test(probe) || (sec.textContent || "").length > 80;
     });
 
-    const blob = await docx.Packer.toBlob(wordDoc);
-    if (!blob || blob.size < 1000) throw new Error("The Word file was not generated correctly.");
-    saveAs(blob, getMergedExportTitle() + ".docx");
+    const baseTitle = getMergedExportTitle() || "Monkey_Scout_Paper";
+    const packOne = async (sectionsProps, filename) => {
+      // NOTE: must not be named `document` — shadows the global DOM document
+      const wordDoc = new docx.Document({
+        creator: "Monkey Scout",
+        title: filename.replace(/_/g, " ").replace(/\.docx$/i, ""),
+        description: "Academic document exported from Monkey Scout",
+        styles: wordStyles,
+        sections: sectionsProps
+      });
+      const blob = await docx.Packer.toBlob(wordDoc);
+      if (!blob || blob.size < 400) throw new Error("The Word file was not generated correctly: " + filename);
+      saveAs(blob, filename);
+      return blob.size;
+    };
+
+    // FILE 1 — Cover + preliminary + TOC (Roman numerals, no Arabic chapter numbers)
+    const prelimDocxSections = [];
+    if (coverChildren.length) {
+      prelimDocxSections.push({
+        properties: { page: pageSize },
+        footers: { default: makeFooter(false) },
+        children: coverChildren
+      });
+    }
+    if (prelimChildren.length) {
+      prelimDocxSections.push({
+        properties: {
+          page: {
+            ...pageSize,
+            pageNumbers: { start: 1, formatType: (docx.NumberFormat && docx.NumberFormat.LOWER_ROMAN) || "lowerRoman" }
+          }
+        },
+        footers: { default: makeFooter(true) },
+        children: prelimChildren
+      });
+    }
+
+    // FILE 2 — Chapter 1 to end (Arabic numerals starting at 1)
+    const bodyDocxSections = [];
+    if (bodyChildren.length) {
+      bodyDocxSections.push({
+        properties: {
+          page: {
+            ...pageSize,
+            pageNumbers: { start: 1, formatType: (docx.NumberFormat && docx.NumberFormat.DECIMAL) || "decimal" }
+          }
+        },
+        footers: { default: makeFooter(true) },
+        children: bodyChildren
+      });
+    }
+
+    if (!prelimDocxSections.length && !bodyDocxSections.length) {
+      throw new Error("The Word converter could not read the paper content.");
+    }
+
+    btn.textContent = "Saving Word files…";
+    let saved = 0;
+    if (prelimDocxSections.length) {
+      await packOne(prelimDocxSections, baseTitle + "_1_Preliminary_TOC.docx");
+      saved++;
+      // brief pause so browsers don't coalesce dual downloads
+      await new Promise(r => setTimeout(r, 450));
+    }
+    if (bodyDocxSections.length) {
+      await packOne(bodyDocxSections, baseTitle + "_2_Chapters_to_End.docx");
+      saved++;
+    }
+    if (!saved) throw new Error("No Word content to export.");
+    try {
+      addWorkflowStatus("Downloaded " + saved + " Word file(s): preliminary (Roman) and/or chapters (Arabic).");
+    } catch (_) {}
   } catch (err) {
     console.error(err);
     alert("Could not generate Word file: " + (err.message || "Unknown error"));
@@ -8148,27 +8255,60 @@ async function sendFloatingMessage() {
   addFloatingMsg("user", text);
   document.getElementById("aiChatInput").value = "";
   addFloatingMsg("ai", "Thinking...");
-  const codeMatch=text.match(/\b([A-Z0-9]{5})\b/i);
-  const workflowUserId=getWorkflowUserId();
+  const codeMatch = text.match(/\b([A-Z0-9]{5})\b/i);
+  const workflowUserId = getWorkflowUserId();
+  const wantsOnlyToc = /\b(build|generate|show|get)\b.{0,20}\b(toc|table of contents)\b/i.test(text)
+    && !/reference|humaniz|rewrite|question|explain|when|jamb|unn|hostel/i.test(text);
 
   try {
-    if(codeMatch && workflowUserId){
-      const tocRes=await fetch(`${API_URL}/build-toc`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({user_id:workflowUserId,prompt_code:codeMatch[1].toUpperCase()})});
-      const tocData=await tocRes.json();
-      const pending=document.getElementById("aiChatBody").lastElementChild;
-      if(pending&&pending.classList.contains("ai"))pending.remove();
-      if(!tocRes.ok)throw new Error(tocData.error||"Could not build table of contents.");
-      addFloatingMsg("ai",`TABLE OF CONTENTS\n\n${tocData.toc}\n\nTOC code: ${tocData.toc_code}\n\nPaste both codes in the main chat:\nPROMPT: ${codeMatch[1].toUpperCase()} TOC: ${tocData.toc_code}`,true);
+    // Only auto-build TOC when the user is clearly asking for the TOC, not for references/help with codes.
+    if (codeMatch && workflowUserId && wantsOnlyToc) {
+      const tocRes = await fetch(`${API_URL}/build-toc`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: workflowUserId, prompt_code: codeMatch[1].toUpperCase() })
+      });
+      const tocData = await tocRes.json();
+      const pending = document.getElementById("aiChatBody").lastElementChild;
+      if (pending && pending.classList.contains("ai")) pending.remove();
+      if (!tocRes.ok) throw new Error(tocData.error || "Could not build table of contents.");
+      addFloatingMsg("ai", `TABLE OF CONTENTS\n\n${tocData.toc}\n\nTOC code: ${tocData.toc_code}\n\nPaste both codes in the main chat:\nPROMPT: ${codeMatch[1].toUpperCase()} TOC: ${tocData.toc_code}`, true);
       await copyTextToClipboard(`PROMPT: ${codeMatch[1].toUpperCase()} TOC: ${tocData.toc_code}`);
       return;
     }
+
+    // Collect live paper context from the workspace (abstract + chapter titles/snippets)
+    let paperContext = "";
+    try {
+      const cards = [...document.querySelectorAll("#chatArea .chat-msg[data-kind]")];
+      const bits = [];
+      cards.forEach(card => {
+        const kind = card.dataset.kind || "";
+        const title = card.dataset.title || "";
+        const raw = (card.dataset.raw || "").replace(/\s+/g, " ").trim();
+        if (!raw) return;
+        if (kind === "toc" || /table of contents/i.test(title)) {
+          bits.push("TOC:\n" + raw.slice(0, 2500));
+        } else if (/abstract/i.test(title) || /abstract/i.test(raw.slice(0, 80))) {
+          bits.push("ABSTRACT:\n" + raw.slice(0, 1200));
+        } else if (kind === "chapter" || /^chapter\b/i.test(title)) {
+          bits.push((title || "Chapter") + ":\n" + raw.slice(0, 900));
+        }
+      });
+      paperContext = bits.slice(0, 8).join("\n\n").slice(0, 9000);
+    } catch (_) {}
+
     const res = await fetch(`${API_URL}/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         prompt: text,
         user_id: localStorage.getItem("user_id") || "guest",
-        save: false
+        save: false,
+        prompt_code: (typeof activePromptCode !== "undefined" && activePromptCode) ? activePromptCode : null,
+        toc_code: (typeof activeTocCode !== "undefined" && activeTocCode) ? activeTocCode : null,
+        paper_context: paperContext || null,
+        assistant_mode: true
       })
     });
     const data = await res.json();
@@ -8191,11 +8331,35 @@ function addFloatingMsg(role, text, renderMarkdown=false) {
   const aiChatBody = document.getElementById("aiChatBody");
   const el = document.createElement("div");
   el.className = `ai-chat-msg ${role}`;
+  el.dataset.rawText = String(text || "");
   if (renderMarkdown) {
     const cleaned = cleanPaperText(text);
     el.innerHTML = markdownToHTML(cleaned);
   } else {
     el.innerText = text;
+  }
+  if (role === "ai" && text && text !== "Thinking...") {
+    const actions = document.createElement("div");
+    actions.className = "ai-msg-actions";
+    actions.innerHTML = `
+      <button type="button" class="ai-act-copy" title="Copy">Copy</button>
+      <button type="button" class="ai-act-up" title="Helpful">👍</button>
+      <button type="button" class="ai-act-down" title="Not helpful">👎</button>
+    `;
+    actions.querySelector(".ai-act-copy").onclick = async () => {
+      const ok = await copyTextToClipboard(el.dataset.rawText || el.innerText || "");
+      actions.querySelector(".ai-act-copy").textContent = ok ? "Copied" : "Failed";
+      setTimeout(() => { actions.querySelector(".ai-act-copy").textContent = "Copy"; }, 1200);
+    };
+    actions.querySelector(".ai-act-up").onclick = (e) => {
+      actions.querySelectorAll("button").forEach(b => b.classList.remove("picked"));
+      e.currentTarget.classList.add("picked");
+    };
+    actions.querySelector(".ai-act-down").onclick = (e) => {
+      actions.querySelectorAll("button").forEach(b => b.classList.remove("picked"));
+      e.currentTarget.classList.add("picked");
+    };
+    el.appendChild(actions);
   }
   aiChatBody.appendChild(el);
   aiChatBody.scrollTop = aiChatBody.scrollHeight;
