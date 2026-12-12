@@ -19,13 +19,11 @@
 
 <title>Monkey Scout | Term Paper Generation & Academic Workspace</title>
 <!-- Desktop layout on all devices: fixed layout width, browser scales to fit -->
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="viewport" content="width=1100" />
 <meta property="og:image" content="https://i.postimg.cc/3xqH7Z6F/20261110-205017.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&display=swap">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet"></noscript>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg: #070b14;
@@ -1755,13 +1753,6 @@ svg { display: block; }
 .tp-image-placeholder small { max-width:95%; color:#52616b; font-size:12px; line-height:1.5; }
 .fig-main-label { display:block; margin:0 0 7px; font-weight:700; font-size:13px; color:var(--paper-text); }
 .image-mode-field { padding:13px 14px; border:1px solid var(--border); border-radius:12px; background:rgba(8,116,71,.045); }
-.academic-level-field { padding:13px 14px; border:1px solid var(--border); border-radius:12px; background:rgba(8,116,71,.035); }
-.academic-level-buttons { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
-.academic-level-btn { min-height:40px; border:1px solid #cbd9d0; border-radius:10px; background:#f8fbf9; color:#244638; font-size:13px; font-weight:700; cursor:pointer; transition:background .15s,border-color .15s,transform .15s; }
-.academic-level-btn:hover { border-color:#168653; }
-.academic-level-btn.active { background:#087447; color:#fff; border-color:#087447; box-shadow:0 2px 8px rgba(8,116,71,.18); }
-@media(max-width:520px) { .academic-level-buttons { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-
 .image-mode-label { font-size:13px !important; color:var(--text) !important; }
 .image-mode-help { color:var(--muted); font-size:12px; line-height:1.55; }
 .image-target-label { margin:0 0 8px; color:var(--text); font-size:13px; }
@@ -2010,81 +2001,16 @@ body { background-color: var(--bg); color: var(--text); }
   .merged-download-bar { display: none !important; }
 }
 
- .recent-delete-dots{padding:2px 7px;color:inherit;cursor:pointer;font-size:18px;border-radius:6px}.recent-delete-dots:hover{background:rgba(255,255,255,.1)}.recent-delete-menu button{background:var(--card);color:var(--danger);padding:9px 12px;border-radius:8px;cursor:pointer;border:1px solid var(--border)}
-
-/* First-visit Monkey Scout walkthrough */
-.ms-tour-backdrop{position:fixed;inset:0;background:rgba(3,18,12,.62);backdrop-filter:blur(3px);z-index:5000;display:none;align-items:center;justify-content:center;padding:18px}
-.ms-tour-backdrop.show{display:flex}
-.ms-tour-card{width:min(480px,100%);background:#fff;color:#17352a;border:1px solid #dce9e1;border-radius:18px;padding:22px;box-shadow:0 24px 80px rgba(0,0,0,.35);font-family:Inter, sans-serif}
-.ms-tour-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-.ms-tour-step{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#087447}
-.ms-tour-close{border:0;background:#eef5f0;color:#315b47;border-radius:8px;padding:7px 10px;cursor:pointer}
-.ms-tour-card h3{font-size:21px;line-height:1.25;margin:0 0 9px;color:#123b29}
-.ms-tour-card p{font-size:14px;line-height:1.65;color:#496455;margin:0 0 18px}
-.ms-tour-progress{height:5px;background:#e8f0eb;border-radius:99px;overflow:hidden;margin:0 0 18px}
-.ms-tour-progress span{display:block;height:100%;background:#0b8b5a;border-radius:99px;transition:width .2s ease}
-.ms-tour-actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.ms-tour-actions button{border-radius:9px;padding:10px 15px;font-size:13px;font-weight:700;cursor:pointer}
-.ms-tour-skip{background:transparent;color:#64786c;border:1px solid #dce8e0}
-.ms-tour-next{background:#087447;color:#fff;border:1px solid #087447;min-width:104px}
-.ms-tour-highlight{position:relative!important;z-index:5001!important;outline:3px solid #16a36a!important;outline-offset:4px!important;border-radius:8px!important}
-.workflow-editor .rich-editor-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px;margin-bottom:9px;border:1px solid var(--border);border-radius:9px;background:var(--card)}
-.workflow-editor .rich-editor-toolbar button,.workflow-editor .rich-editor-toolbar select{min-height:34px;padding:6px 9px;border:1px solid var(--border);border-radius:7px;background:var(--panel);color:var(--text);font-size:12px;cursor:pointer}
-.workflow-editor .rich-editor-toolbar button{font-weight:700;min-width:34px}
-.workflow-editor .rich-editor-toolbar button:hover{background:var(--accent-soft)}
-.workflow-editor .rich-edit-area{min-height:320px;max-height:70vh;overflow:auto;padding:24px 28px;background:#fff;color:#1e293b;border:1px solid #d7e0dc;border-radius:9px;outline:none;font-family:Merriweather,Georgia,serif;font-size:15px;line-height:1.82;text-align:justify}
-.workflow-editor .rich-edit-area h1,.workflow-editor .rich-edit-area h2,.workflow-editor .rich-edit-area h3{font-family:Inter,sans-serif;color:#0f172a;margin:20px 0 10px}
-.workflow-editor .rich-edit-area p{margin:0 0 14px;text-align:justify}
-.workflow-editor .rich-edit-area ol,.workflow-editor .rich-edit-area ul{padding-left:28px;margin:12px 0}
-.workflow-editor .rich-edit-area li{margin-bottom:7px}
-@media(max-width:600px){.ms-tour-card{padding:18px}.workflow-editor .rich-edit-area{padding:18px 14px;min-height:260px;font-size:14px}.workflow-editor .rich-editor-toolbar{gap:5px}}
-
-
-.ai-msg-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px solid rgba(148,163,184,0.18);
-  flex-wrap: wrap;
-}
-.ai-msg-actions button {
-  border: 1px solid rgba(148,163,184,0.25);
-  background: rgba(255,255,255,0.04);
-  color: var(--text);
-  border-radius: 8px;
-  padding: 4px 10px;
-  font-size: 11.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
-}
-.ai-msg-actions button:hover { background: rgba(255,255,255,0.08); }
-.ai-msg-actions button.picked {
-  border-color: rgba(99,102,241,0.55);
-  background: rgba(99,102,241,0.18);
-}
 </style>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<script defer src="https://unpkg.com/docx@9/dist/index.iife.js"></script>
-<script defer src="https://unpkg.com/docx@9/dist/math.umd.cjs"></script>
-<script defer src="https://unpkg.com/docx@9/dist/html.umd.cjs"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://unpkg.com/docx@9/dist/index.iife.js"></script>
+<script src="https://unpkg.com/docx@9/dist/math.umd.cjs"></script>
+<script src="https://unpkg.com/docx@9/dist/html.umd.cjs"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
 </head>
 <body>
 
 <div class="overlay" id="overlay"></div>
-
-<div class="ms-tour-backdrop" id="msTourBackdrop" role="dialog" aria-modal="true" aria-labelledby="msTourTitle">
-  <div class="ms-tour-card">
-    <div class="ms-tour-top"><span class="ms-tour-step" id="msTourStep">STEP 1 OF 7</span><button class="ms-tour-close" type="button" id="msTourClose" aria-label="Close guide">✕</button></div>
-    <div class="ms-tour-progress"><span id="msTourProgress" style="width:14.28%"></span></div>
-    <h3 id="msTourTitle">Welcome to Monkey Scout</h3>
-    <p id="msTourText">This short guide will show you around your workspace.</p>
-    <div class="ms-tour-actions"><button class="ms-tour-skip" type="button" id="msTourSkip">Skip guide</button><button class="ms-tour-next" type="button" id="msTourNext">Next</button></div>
-  </div>
-</div>
-
 
 <div class="sidebar" id="sidebar">
   <div class="logo">
@@ -2094,17 +2020,10 @@ body { background-color: var(--bg); color: var(--text); }
 
   <div class="menu-section-title">Workspace</div>
 
-  <div class="menu-item" id="newChatBtn">
+  <div class="menu-item active" id="newChatBtn">
     <div class="menu-left">
       <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
       New Project
-    </div>
-  </div>
-
-  <div class="menu-item active" id="dashboardBtn">
-    <div class="menu-left">
-      <svg viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-      Dashboard
     </div>
   </div>
 
@@ -2124,23 +2043,7 @@ body { background-color: var(--bg); color: var(--text); }
   </div>
   <div class="submenu" id="historySubmenu"></div>
 
-  <div class="menu-item" id="restartMsTourBtn" role="button" tabindex="0"><div class="menu-left">Start Quick Tour</div></div>
-
-  <a class="menu-item" href="guide.html" style="display:flex;align-items:center;text-decoration:none;">
-    <div class="menu-left">
-      <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h8"/></svg>
-      Student Guide
-    </div>
-  </a>
-
-  <a class="menu-item" href="https://wa.me/2349136573852?text=Good%20day%2C%20Monkey%20Scout%20team!%20I%20really%20need%20your%20help.%20Please%20assist%20me%20with%20my%20question.%20Thank%20you." target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;text-decoration:none;">
-    <div class="menu-left">
-      <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20l1.2-5.3A8.4 8.4 0 1 1 21 11.5Z"/><path d="M8.8 8.5c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4 0 .6.5.8 1.2 1.5 2 2 .2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.5.7c.3.1.4.3.4.5 0 .4-.2 1-.6 1.3-.4.4-1 .6-1.6.5-1-.1-2.3-.7-3.7-2-1.4-1.2-2.2-2.6-2.5-3.6-.2-.7 0-1.3.2-1.7Z"/></svg>
-      Contact Support
-    </div>
-  </a>
-
-  <div class="menu-item" id="settingsNavBtn" onclick="window.location='settings.html'">
+  <div class="menu-item" onclick="window.location='settings.html'">
     <div class="menu-left">
       <svg viewBox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
       Settings
@@ -2171,102 +2074,14 @@ body { background-color: var(--bg); color: var(--text); }
         <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
       </button>
       <div class="dropdown-menu" id="dotsMenu">
-        <div style="color: white;" id="menuNewChat">New Workspace</div>
-        <div style="color: white;" onclick="window.location='settings.html'">Account Settings</div>
-        <div class="danger" onclick="window.location='https://monkeyscout.cv/#sign-in'">Sign Out</div>
+        <div id="menuNewChat">New Workspace</div>
+        <div onclick="window.location='settings.html'">Account Settings</div>
+        <div class="danger" onclick="window.location='index.html'">Sign Out</div>
       </div>
     </div>
   </div>
 
-  <!-- Dashboard — separate full-page view (not shared with New Project / Prompt-TOC) -->
-  <div id="dashboardHome" style="display:none;flex:1;overflow-y:auto;padding:0;background:transparent;">
-    <div style="max-width:1080px;margin:0 auto;padding:26px 26px 48px;">
-      <!-- Account + greeting card -->
-      <div style="display:grid;grid-template-columns:1.4fr 0.9fr;gap:14px;margin-bottom:18px;">
-        <div style="background:var(--card);border:1px solid var(--border);border-radius:18px;padding:22px 24px;box-shadow:var(--shadow-card);display:flex;gap:16px;align-items:center;">
-          <div id="dashAvatar" style="width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#0c8b5a,#075b3d);color:#fff;display:grid;place-items:center;font-weight:800;font-size:22px;flex-shrink:0;box-shadow:0 10px 22px rgba(7,91,61,.28);">U</div>
-          <div style="min-width:0;flex:1;">
-            <div style="font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em;" id="dashGreetingLine">Good day</div>
-            <div style="font-size:22px;font-weight:800;letter-spacing:-0.03em;color:var(--text);margin:4px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="dashUsername">User</div>
-            <div style="font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="dashUserEmail">—</div>
-          </div>
-        </div>
-        <div style="background:linear-gradient(145deg,#0c8b5a 0%,#075b3d 55%,#053d28 100%);color:#fff;border-radius:18px;padding:22px 24px;box-shadow:0 16px 36px rgba(7,91,61,.32);display:flex;flex-direction:column;justify-content:center;">
-          <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.88;margin-bottom:6px;">Total credits</div>
-          <div style="font-size:40px;font-weight:800;letter-spacing:-0.04em;line-height:1;" id="dashCreditBalance">∞</div>
-          <div style="font-size:13px;opacity:.92;margin-top:8px;">Unlimited Credit</div>
-        </div>
-      </div>
-
-      <!-- Stats -->
-      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px;">
-        <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow-card);">
-          <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.07em;">Papers generated</div>
-          <div style="font-size:26px;font-weight:800;margin-top:8px;color:var(--text);" id="dashStatProjects">0</div>
-        </div>
-        <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow-card);">
-          <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.07em;">Documents ready</div>
-          <div style="font-size:26px;font-weight:800;margin-top:8px;color:var(--text);" id="dashStatDocs">0</div>
-        </div>
-        <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow-card);">
-          <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.07em;">Images saved</div>
-          <div style="font-size:26px;font-weight:800;margin-top:8px;color:var(--text);" id="dashStatImages">0</div>
-        </div>
-      </div>
-
-      <!-- Quick actions -->
-      <div style="margin-bottom:18px;">
-        <div style="font-size:13px;font-weight:700;margin-bottom:10px;color:var(--text);">Quick actions</div>
-        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;">
-          <button type="button" id="dashNewProject" style="text-align:left;border:1px solid var(--border);border-radius:14px;padding:14px;background:var(--card);color:var(--text);cursor:pointer;box-shadow:var(--shadow-card);">
-            <div style="font-weight:700;font-size:13px;margin-bottom:3px;">+ New Project</div>
-            <div style="font-size:11.5px;color:var(--muted);">Open the editor</div>
-          </button>
-          <button type="button" id="dashPromptToc" style="text-align:left;border:1px solid var(--border);border-radius:14px;padding:14px;background:var(--card);color:var(--text);cursor:pointer;box-shadow:var(--shadow-card);">
-            <div style="font-weight:700;font-size:13px;margin-bottom:3px;">Prompt / TOC</div>
-            <div style="font-size:11.5px;color:var(--muted);">Structure a paper</div>
-          </button>
-          <button type="button" id="dashRecent" style="text-align:left;border:1px solid var(--border);border-radius:14px;padding:14px;background:var(--card);color:var(--text);cursor:pointer;box-shadow:var(--shadow-card);">
-            <div style="font-weight:700;font-size:13px;margin-bottom:3px;">Recent Papers</div>
-            <div style="font-size:11.5px;color:var(--muted);">Continue a project</div>
-          </button>
-          <button type="button" onclick="window.location='settings.html'" style="text-align:left;border:1px solid var(--border);border-radius:14px;padding:14px;background:var(--card);color:var(--text);cursor:pointer;box-shadow:var(--shadow-card);">
-            <div style="font-weight:700;font-size:13px;margin-bottom:3px;">Settings</div>
-            <div style="font-size:11.5px;color:var(--muted);">Account preferences</div>
-          </button>
-        </div>
-      </div>
-
-      <!-- Documents + Images -->
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
-        <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:var(--shadow-card);min-height:220px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-            <div style="font-size:14px;font-weight:700;">Word &amp; PDF documents</div>
-            <span style="font-size:11px;color:var(--muted);font-weight:600;">RE-DOWNLOAD</span>
-          </div>
-          <div id="dashDocumentsList" style="font-size:13px;color:var(--muted);line-height:1.55;">Loading documents…</div>
-        </div>
-        <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:var(--shadow-card);min-height:220px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-            <div style="font-size:14px;font-weight:700;">Images library</div>
-            <span style="font-size:11px;color:var(--muted);font-weight:600;">REUSE IN PAPERS</span>
-          </div>
-          <div id="dashImagesList" style="font-size:13px;color:var(--muted);line-height:1.55;">Loading images…</div>
-        </div>
-      </div>
-
-      <!-- Recent activity -->
-      <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:var(--shadow-card);">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <div style="font-size:14px;font-weight:700;">Recent activity</div>
-          <span style="font-size:11px;color:var(--muted);font-weight:600;">LATEST</span>
-        </div>
-        <div id="dashRecentActivity" style="font-size:13px;color:var(--muted);line-height:1.6;">No recent activity yet.</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="chat-area" id="chatArea" style="display:none;">
+  <div class="chat-area" id="chatArea">
     <div class="welcome-placeholder" id="welcomeMsg">
       <h2>Monkey Scout Paper Generator</h2>
       Enter your topic or prompt below to research, structure, and generate a fully-formatted paper.
@@ -2310,7 +2125,7 @@ body { background-color: var(--bg); color: var(--text); }
   </div>
 
   <div class="ai-chat-body" id="aiChatBody">
-    <div class="ai-chat-msg ai">Hi — I'm Monkey Scout Copilot. Ask about your paper, prompt/TOC codes, references, the site, or school updates (JAMB, UNN, etc.).</div>
+    <div class="ai-chat-msg ai">Hello! Paste a saved five-character prompt code here to create its table of contents, or ask a question.</div>
   </div>
 
   <div class="ai-chat-input">
@@ -2342,14 +2157,13 @@ let activePaperMerged = false;
 let workflowLastPage = 1;
 
 const APP_VIEWS = {
-  DASHBOARD: "dashboard",
   CHAT: "chat",
   PROMPT: "prompt",
   TOC: "toc"
 };
 
 const appState = {
-  view: APP_VIEWS.DASHBOARD,
+  view: APP_VIEWS.CHAT,
   promptBuilderDraft: null,
   promptBuilderResult: null,
   tocResult: null,
@@ -2388,7 +2202,6 @@ function cleanPaperText(text){
     .replace(/^\s*\.{2,}\s*$/gm,'')
     .replace(/^\s*\-{3,}\s*$/gm,'')
     .replace(/^\s*\*{3,}\s*$/gm,'')
-    .replace(/^\s*End of (?:Appendices|Preliminary(?: Pages)?)\.?\s*$/gim,'')
     .replace(/(\w+)-\s*\n\s*(\w+)/g,'$1$2')
     .replace(/\\\[|\\\]|\\\(|\\\)/g, '')
     .replace(/\\(?:frac|tfrac|dfrac)\{([^}]*)\}\{([^}]*)\}/g, '($1)/($2)')
@@ -2401,57 +2214,49 @@ function cleanPaperText(text){
     .replace(/\^{([^{}]+)}/g,'^$1')
     .replace(/_{([^{}]+)}/g,'_$1')
     .replace(/\\[a-zA-Z]+/g, '')
-    // Promote bold-only heading lines to markdown headings (text only; hashes are consumed by markdownToHTML)
-    .replace(/^\s*\*\*\s*(\d+\.\d+(?:\.\d+)?\s+.+?)\s*\*\*\s*$/gm, '### $1')
-    .replace(/^\s*\*\*\s*([A-Z][0-9A-Za-z\.\-\,\s\(\)\"\'\’\“]{2,120}?)\s*\*\*\s*$/gm, '### $1')
-    // Normalize ALL markdown heading markers (####, #####, etc.) so none ever show raw
-    .replace(/^\s*#{1,6}\s+/gm, '### ')
+    .replace(/^\s*\*\*\s*([0-9A-Za-z\.\-\,\s\(\)\"\'\’\“]+?)\s*\*\*\s*$/gm, '### $1')
+    .replace(/^\s*\*\*\s*(.+?)\s*\*\*\s*$/gm, '### $1')
     .replace(/\b((?:Fig\.?|Figure)\s*\d+(?:\.\d+)*)\s+\1\b/gi, '$1')
     .replace(/\n{3,}/g,'\n\n')
     .trim();
-
-  // Collapse progressive/streamed lines (e.g. "Amir," / "Amir, P." / "Amir, P., and …")
-  {
-    const rawLines = t.split(/\n/);
-    const collapsed = [];
-    for (const line of rawLines) {
-      const cur = line.trim();
-      if (!cur) { collapsed.push(line); continue; }
-      if (collapsed.length) {
-        const prev = collapsed[collapsed.length - 1].trim();
-        if (prev && cur.startsWith(prev) && cur.length > prev.length && cur.length - prev.length < 80) {
-          collapsed[collapsed.length - 1] = line;
-          continue;
-        }
-        if (prev && prev.startsWith(cur) && prev.length > cur.length && prev.length - cur.length < 80) {
-          continue;
-        }
-      }
-      collapsed.push(line);
-    }
-    t = collapsed.join("\n");
-  }
-
   const lines = t.split(/\n/);
   const fixed = [];
   let i = 0;
+  let inListSection = false;
+  let listCounter = 0;
   while (i < lines.length) {
     const line = lines[i];
+    const trimmed = line.trim();
+    // Detect start of a recommendations-like section or any major heading that often has numbered points
+    if (/^(#{1,3}\s+)?(recommendations?|\d+\.?\s+recommendations?|conclusions?\s+and\s+recommendations?)/i.test(trimmed)) {
+      inListSection = true;
+      listCounter = 0;
+      fixed.push(line);
+      i++;
+      continue;
+    }
+    // Reset on new major heading
+    if (/^#{1,3}\s+/.test(trimmed) || /^(chapter\s+|conclusion|references|appendix)/i.test(trimmed)) {
+      inListSection = false;
+      listCounter = 0;
+    }
     const m1 = line.match(/^(\s*)1[.)]\s+(.+)$/);
-    // Renumber runs of "1." items even when blank lines sit between them
+    if (m1 && (inListSection || listCounter > 0)) {
+      listCounter++;
+      const indent = m1[1];
+      fixed.push(`${indent}${listCounter}. ${m1[2]}`);
+      i++;
+      continue;
+    }
+    // Original consecutive block renumbering for other cases
     if (m1) {
       const indent = m1[1];
       const block = [m1[2]];
       let j = i + 1;
       while (j < lines.length) {
-        const blank = !lines[j].trim();
-        if (blank) { j++; continue; }
         const m2 = lines[j].match(/^(\s*)1[.)]\s+(.+)$/);
-        if (m2 && m2[1] === indent) { block.push(m2[2]); j++; continue; }
-        // Also accept already-numbered consecutive items that should stay sequential
-        const mN = lines[j].match(new RegExp("^" + indent.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&") + "(\\d+)[.)]\\s+(.+)$"));
-        if (mN && Number(mN[1]) === block.length + 1) { block.push(mN[2]); j++; continue; }
-        break;
+        if (m2 && m2[1] === indent) { block.push(m2[2]); j++; }
+        else break;
       }
       if (block.length >= 2) {
         block.forEach((body, n) => fixed.push(`${indent}${n + 1}. ${body}`));
@@ -2720,21 +2525,8 @@ function markdownToHTML(markdown) {
     }
     if (tableRows.length) flushTable();
 
-    // Accept # through ######; map to h1–h3 so raw hashes never appear
-    let m = line.match(/^(#{1,6})\s+(.+)$/);
-    if (m) {
-      flushParagraph(); flushList();
-      const level = Math.min(3, m[1].length);
-      out.push(`<h${level}>${inline(m[2])}</h${level}>`);
-      continue;
-    }
-    // Safety: strip any leftover leading hashes that slipped through
-    m = line.match(/^#{1,6}\s*(.+)$/);
-    if (m && m[1].trim()) {
-      flushParagraph(); flushList();
-      out.push(`<h3>${inline(m[1].trim())}</h3>`);
-      continue;
-    }
+    let m = line.match(/^(#{1,3})\s+(.+)$/);
+    if (m) { flushParagraph(); flushList(); out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`); continue; }
     m = line.match(/^\*\*\s*(\d+\.\d+(?:\.\d+)?\s+.+?)\s*\*\*$/);
     if (m) { flushParagraph(); flushList(); out.push(`<h3>${inline(m[1])}</h3>`); continue; }
     m = line.match(/^(\d+\.\d+(?:\.\d+)?)[.)]?\s+(.+)$/);
@@ -3069,10 +2861,6 @@ function parseTocLine(line){
   // Drop markdown heading markers before any other parsing so "## Chapter 1"
   // and "Chapter 1  ........  1" collapse to the same entry.
   label = stripTocMarkdownNoise(label);
-  // Ignore cover-page fill-in blanks so they never pollute the TOC
-  if (/_{4,}/.test(label) || /Institution\s*\/\s*University.*Faculty/i.test(label)) {
-    return { label: "", page: "" };
-  }
   // Preliminary-page TOCs commonly prefix entries with Roman numerals (i. Abstract).
   // Move that numeral into the page-number column instead of displaying it as part of the title.
   const leadingRoman = label.match(/^\s*([ivxlcdm]+)[.)]\s+(.+)$/i);
@@ -3548,188 +3336,18 @@ function createA4Pages(htmlContent,totalWords,options={}){
       const heading = idx === 0 ? `<h2 style="font-weight:800;text-align:left;margin:0 0 20px">TABLE OF CONTENTS</h2>` : "";
       content = `<div class="toc-lines">${heading}${content}</div>`;
     }
-    pagesHTML+=`<div class="a4-page ${pageKind}"><div class="page-number">${label}</div><div class="a4-content">${content}</div></div>`;
+    pagesHTML+=`<div class="a4-page ${pageKind}"><div class="page-number">${label}</div><div class="a4-content">${content}</div><div class="a4-footer"><span>Monkey Scout Academic Engine</span><span></span></div></div>`;
   });
   return pagesHTML+"</div>";
 }
 
 document.addEventListener("contextmenu", (e) => { e.preventDefault(); });
 
-/** Device-local guest session (not shared across devices). */
-function getOrCreateDeviceId() {
-  let id = localStorage.getItem("ms_device_id");
-  if (!id) {
-    id = "d_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
-    localStorage.setItem("ms_device_id", id);
-  }
-  return id;
-}
-function isGuestMode() {
-  return localStorage.getItem("ms_mode") === "guest" || !!(currentUser && currentUser.is_guest);
-}
-function requireAccount(reason) {
-  const msg = reason || "Create an account or log in to continue.";
-  const go = confirm(msg + "\n\nOK = Sign in / Create account\nCancel = Stay as guest");
-  if (go) window.location.href = "index.html#sign-in";
-  return false;
-}
-function guardGuestDownload(e) {
-  if (!isGuestMode()) return true;
-  if (e) { e.preventDefault(); e.stopPropagation(); }
-  requireAccount("Downloading documents requires an account. Create an account or log in to download Word/PDF files.");
-  return false;
-}
-function guardGuestSettings(e) {
-  if (!isGuestMode()) return true;
-  if (e) { e.preventDefault(); e.stopPropagation(); }
-  requireAccount("Settings are available after you create an account or log in.");
-  return false;
-}
-async function ensureGuestSession() {
-  const deviceId = getOrCreateDeviceId();
-  localStorage.setItem("ms_mode", "guest");
-  try {
-    const res = await fetch(`${API_URL}/guest/session`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ device_id: deviceId })
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || "Guest session failed");
-    localStorage.setItem("user_id", String(data.user_id));
-    localStorage.setItem("ms_guest_user_id", String(data.user_id));
-    if (data.expires_at) localStorage.setItem("ms_guest_expires_at", data.expires_at);
-    currentUser = data.user || { id: data.user_id, username: "Guest", is_guest: true };
-    return String(data.user_id);
-  } catch (err) {
-    console.warn("Guest session error", err);
-    // Offline fallback: local-only guest id (workflow server calls may fail until online)
-    const localGuest = localStorage.getItem("ms_guest_user_id") || ("0");
-    localStorage.setItem("ms_mode", "guest");
-    return localGuest;
-  }
-}
-async function claimGuestWork(realUserId) {
-  const guestUid = localStorage.getItem("ms_guest_user_id");
-  const deviceId = getOrCreateDeviceId();
-  if (!guestUid || !realUserId) return;
-  try {
-    await fetch(`${API_URL}/guest/claim`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ user_id: Number(realUserId), guest_user_id: Number(guestUid), device_id: deviceId })
-    });
-  } catch (_) {}
-  localStorage.removeItem("ms_guest_user_id");
-  localStorage.removeItem("ms_guest_expires_at");
-  localStorage.setItem("ms_mode", "user");
-}
-function applyGuestChrome() {
-  const guest = isGuestMode();
-  // Soft-label profile for guests
-  if (guest) {
-    const nameEl = document.getElementById("profileName");
-    const emailEl = document.getElementById("profileEmail");
-    if (nameEl && (!currentUser || currentUser.is_guest)) nameEl.innerText = "Guest";
-    if (emailEl && (!currentUser || currentUser.is_guest)) emailEl.innerText = "Guest session · 4h on this device";
-  }
-  // Intercept settings links
-  document.querySelectorAll("[onclick*='settings.html'], a[href*='settings.html']").forEach(el => {
-    el.addEventListener("click", (e) => {
-      if (isGuestMode()) guardGuestSettings(e);
-    }, true);
-  });
-  // Intercept download buttons (merged bar + dashboard docs)
-  document.addEventListener("click", (e) => {
-    if (!isGuestMode()) return;
-    const t = e.target.closest(".merged-download-btn, [data-download], a[download], #dashDocumentsList button, .download-word, .download-pdf");
-    if (t) guardGuestDownload(e);
-  }, true);
-}
-
-const MONKEY_SCOUT_TOUR_STEPS=[
-  {title:"Welcome to Monkey Scout",text:"This is your workspace for creating, organising and editing academic research papers. Use this short walkthrough to learn where everything is.",target:"#dashboardHome"},
-  {title:"Your Dashboard",text:"The Dashboard is your starting point. You can see your activity, saved work and quick actions from here.",target:"#dashboardBtn"},
-  {title:"Start a New Project",text:"Tap New Project when you are ready to begin writing or generating a research paper. This opens your main writing workspace.",target:"#newChatBtn"},
-  {title:"Prompt and Table of Contents",text:"Open Prompt / TOC to create your research prompt and its table of contents. Your generated prompt and five-character prompt code appear here.",target:"#promptTocBtn"},
-  {title:"Generate your Table of Contents",text:"After creating your prompt, copy its five-character prompt code. Switch to Table of Contents, paste that prompt code into the box and generate your table of contents. The TOC code is shown with the result.",target:"#promptTocBtn"},
-  {title:"Switch between Prompt and TOC",text:"Use Switch to Table of Contents when you have your prompt code. Use Switch Back to Prompts whenever you need to return and create or review your prompt.",target:"#promptTocBtn"},
-  {title:"Settings and Help",text:"Use Settings to manage your account and preferences. You can open this quick tour again from the sidebar whenever you need a reminder.",target:"#settingsNavBtn"}
-];
-let monkeyScoutTourIndex=0;
-function closeMonkeyScoutTour(completed=false){
-  const modal=document.getElementById("msTourBackdrop");if(modal)modal.classList.remove("show");
-  document.querySelectorAll(".ms-tour-highlight").forEach(el=>el.classList.remove("ms-tour-highlight"));
-  if(completed){try{localStorage.setItem("ms_first_visit_tour_complete","1");}catch(_){}}
-}
-function renderMonkeyScoutTourStep(){
-  const step=MONKEY_SCOUT_TOUR_STEPS[monkeyScoutTourIndex];if(!step)return;
-  // Move the workspace behind the guide to the area being explained.
-  if(monkeyScoutTourIndex<=1) setView(APP_VIEWS.DASHBOARD);
-  else if(monkeyScoutTourIndex===2) setView(APP_VIEWS.CHAT);
-  else if(monkeyScoutTourIndex===3 || monkeyScoutTourIndex===5) setView(APP_VIEWS.PROMPT);
-  else if(monkeyScoutTourIndex===4) setView(APP_VIEWS.TOC);
-  document.querySelectorAll(".ms-tour-highlight").forEach(el=>el.classList.remove("ms-tour-highlight"));
-  const target=document.querySelector(step.target);if(target){target.classList.add("ms-tour-highlight");if(step.target==="#dashboardHome"||step.target==="#dashboardBtn"||step.target==="#newChatBtn"||step.target==="#promptTocBtn")target.scrollIntoView?.({block:"nearest",behavior:"smooth"});}
-  document.getElementById("msTourStep").textContent=`STEP ${monkeyScoutTourIndex+1} OF ${MONKEY_SCOUT_TOUR_STEPS.length}`;
-  document.getElementById("msTourTitle").textContent=step.title;
-  document.getElementById("msTourText").textContent=step.text;
-  document.getElementById("msTourProgress").style.width=`${((monkeyScoutTourIndex+1)/MONKEY_SCOUT_TOUR_STEPS.length)*100}%`;
-  document.getElementById("msTourNext").textContent=monkeyScoutTourIndex===MONKEY_SCOUT_TOUR_STEPS.length-1?"Finish":"Next";
-}
-function startMonkeyScoutTour(){monkeyScoutTourIndex=0;renderMonkeyScoutTourStep();document.getElementById("msTourBackdrop")?.classList.add("show");}
-function initMonkeyScoutTour(){
-  document.getElementById("msTourNext")?.addEventListener("click",()=>{if(monkeyScoutTourIndex<MONKEY_SCOUT_TOUR_STEPS.length-1){monkeyScoutTourIndex++;renderMonkeyScoutTourStep();}else closeMonkeyScoutTour(true);});
-  document.getElementById("msTourSkip")?.addEventListener("click",()=>closeMonkeyScoutTour(true));
-  document.getElementById("msTourClose")?.addEventListener("click",()=>closeMonkeyScoutTour(true));
-  const restart=document.getElementById("restartMsTourBtn");
-  if(restart){restart.addEventListener("click",startMonkeyScoutTour);restart.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();startMonkeyScoutTour();}});}
-  let seen=false;try{seen=localStorage.getItem("ms_first_visit_tour_complete")==="1";}catch(_){}
-  if(!seen){setTimeout(startMonkeyScoutTour,700);}
-}
-
 document.addEventListener("DOMContentLoaded", async () => {
   ensureWorkflowDelegation();
   loadAppSettings();
 
-  // Paint a previously verified profile immediately, before any network request.
-  try {
-    const earlyId = localStorage.getItem("user_id") || "";
-    if (/^\d+$/.test(earlyId)) {
-      const earlyProfile = JSON.parse(localStorage.getItem("ms_profile_cache_" + earlyId) || "null");
-      if (earlyProfile && earlyProfile.name) {
-        const earlyName = document.getElementById("profileName");
-        const earlyAvatar = document.getElementById("profileAvatar");
-        const earlyEmail = document.getElementById("profileEmail");
-        if (earlyName) earlyName.textContent = earlyProfile.name;
-        if (earlyAvatar) earlyAvatar.textContent = earlyProfile.name.charAt(0).toUpperCase();
-        if (earlyEmail) earlyEmail.textContent = earlyProfile.email || "";
-        const earlyDashName = document.getElementById("dashUsername");
-        const earlyDashAvatar = document.getElementById("dashAvatar");
-        const earlyDashEmail = document.getElementById("dashUserEmail");
-        if (earlyDashName) earlyDashName.textContent = earlyProfile.name;
-        if (earlyDashAvatar) earlyDashAvatar.textContent = earlyProfile.name.charAt(0).toUpperCase();
-        if (earlyDashEmail) earlyDashEmail.textContent = earlyProfile.email || "—";
-      }
-    }
-  } catch (_) {}
-
-  let userId = localStorage.getItem("user_id") || "";
-  const mode = localStorage.getItem("ms_mode") || "";
-  const wantsGuest = new URLSearchParams(location.search).get("guest") === "1" || mode === "guest";
-
-  // Never keep an admin-owner session as the normal app user
-  // (admin OTP used to write localStorage.user_id — clear that for dashboard)
-  if (mode === "admin_only") {
-    localStorage.removeItem("user_id");
-    userId = "";
-  }
-
-  if (wantsGuest || !userId || !/^\d+$/.test(userId)) {
-    userId = await ensureGuestSession();
-  } else {
-    localStorage.setItem("ms_mode", "user");
-  }
+  const userId = localStorage.getItem("user_id") || "";
 
   const aiFab = document.getElementById("aiFab");
   const aiChatWindow = document.getElementById("aiChatWindow");
@@ -3844,24 +3462,18 @@ document.addEventListener("DOMContentLoaded", async () => {
         document.getElementById("profileAvatar").innerText = cached.name.charAt(0).toUpperCase();
         document.getElementById("profileName").innerText = cached.name;
         document.getElementById("profileEmail").innerText = cached.email || "";
-      } else if (isGuestMode()) {
-        document.getElementById("profileAvatar").innerText = "G";
-        document.getElementById("profileName").innerText = "Guest";
-        document.getElementById("profileEmail").innerText = "Guest session · 4h on this device";
       } else {
         document.getElementById("profileName").innerText = "Loading profile…";
         document.getElementById("profileEmail").innerText = " ";
       }
     } catch (_) {}
-    loadProfile(userId).then(() => applyGuestChrome()).catch(() => applyGuestChrome());
+    loadProfile(userId); // Non-blocking: dashboard controls and chats initialize immediately.
   } else {
     document.getElementById("profileAvatar").innerText = "G";
-    document.getElementById("profileName").innerText = "Guest";
-    document.getElementById("profileEmail").innerText = "Guest session · 4h on this device";
-    applyGuestChrome();
+    document.getElementById("profileName").innerText = "Guest User";
+    document.getElementById("profileEmail").innerText = "Sign in to save papers";
   }
   loadChats();
-  applyGuestChrome();
 
   document.getElementById("sendBtn").onclick = generatePaper;
   document.getElementById("micBtn").onclick = toggleRecording;
@@ -3886,16 +3498,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     setView(APP_VIEWS.PROMPT);
     closeDots();
   };
-  const dashBtn = document.getElementById("dashboardBtn");
-  if (dashBtn) dashBtn.onclick = () => setView(APP_VIEWS.DASHBOARD);
-
-  // Dashboard quick actions
-  document.getElementById("dashNewProject")?.addEventListener("click", () => startNewChat());
-  document.getElementById("dashPromptToc")?.addEventListener("click", () => setView(APP_VIEWS.PROMPT));
-  document.getElementById("dashRecent")?.addEventListener("click", () => {
-    const hist = document.getElementById("historyToggle");
-    if (hist) hist.click();
-  });
 
   document.addEventListener("click", (e) => {
     if (!e.target.closest(".top-actions")) closeDots();
@@ -3903,9 +3505,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   repositionChatWindowAboveInput();
   autoResizeTextarea();
-  // Land on Dashboard after login, then show the first-visit walkthrough.
-  setView(APP_VIEWS.DASHBOARD);
-  initMonkeyScoutTour();
+  setView(APP_VIEWS.CHAT);
 });
 
 function getWorkflowUserId(){const id=localStorage.getItem("user_id")||"";return /^\d+$/.test(String(id))?String(id):"";}
@@ -3921,204 +3521,36 @@ function setView(view) {
   }
   if (aiChatWindow) aiChatWindow.classList.remove("show");
 
+  // Hide the bottom composer on Prompt Builder / TOC screens
   const inputContainer = document.querySelector(".input-container");
   const inputHint = document.querySelector(".input-hint");
-  const chatArea = document.getElementById("chatArea");
-  const dashHome = document.getElementById("dashboardHome");
-  const topHeading = document.querySelector(".topbar .heading");
-
-  const onDashboard = view === APP_VIEWS.DASHBOARD;
-  const hideComposer = onDashboard || view === APP_VIEWS.PROMPT || view === APP_VIEWS.TOC;
-  const chatActions = document.getElementById("chatActions");
-
+  const hideComposer = (view === APP_VIEWS.PROMPT || view === APP_VIEWS.TOC);
   if (inputContainer) inputContainer.style.display = hideComposer ? "none" : "";
   if (inputHint) inputHint.style.display = hideComposer ? "none" : "";
-  if (dashHome) dashHome.style.display = onDashboard ? "block" : "none";
-  if (chatArea) chatArea.style.display = onDashboard ? "none" : "";
-  if (chatActions && onDashboard) chatActions.style.display = "none";
-  if (topHeading) {
-    topHeading.textContent = onDashboard ? "Dashboard" :
-      (view === APP_VIEWS.PROMPT || view === APP_VIEWS.TOC) ? "Prompt / TOC" : "Academic Editor";
-  }
 
-  if (view === APP_VIEWS.DASHBOARD) {
-    refreshDashboardHome();
-  } else if (view === APP_VIEWS.PROMPT) {
+  const chatArea = document.getElementById("chatArea");
+  if (!chatArea) return;
+
+  if (view === APP_VIEWS.PROMPT) {
     renderPromptBuilderView();
   } else if (view === APP_VIEWS.TOC) {
     renderTOCView();
-  } else if (view === APP_VIEWS.CHAT) {
-    // Keep existing content when returning to chat unless empty
-    if (chatArea && !chatArea.querySelector(".chat-msg") && !chatArea.querySelector(".document-container")) {
-      renderDefaultChatView();
-    }
+  } else {
+    renderDefaultChatView();
   }
 }
 
 function updateSidebarHighlight() {
   const promptBtn = document.getElementById("promptTocBtn");
   const newChatBtn = document.getElementById("newChatBtn");
-  const dashBtn = document.getElementById("dashboardBtn");
-  const promptActive = appState.view === APP_VIEWS.PROMPT || appState.view === APP_VIEWS.TOC;
+  const active = appState.view === APP_VIEWS.PROMPT || appState.view === APP_VIEWS.TOC;
 
-  if (newChatBtn) newChatBtn.classList.toggle("active", appState.view === APP_VIEWS.CHAT);
-  if (dashBtn) dashBtn.classList.toggle("active", appState.view === APP_VIEWS.DASHBOARD);
-  if (promptBtn) promptBtn.classList.toggle("active", promptActive);
-}
-
-function getTimeBasedGreeting() {
-  // Use the viewer's local clock
-  const hour = new Date().getHours();
-  if (hour >= 5 && hour < 12) {
-    return { title: "Good morning", line: "Good morning — how was your night?" };
+  if (newChatBtn) {
+    newChatBtn.classList.toggle("active", appState.view === APP_VIEWS.CHAT);
   }
-  if (hour >= 12 && hour < 17) {
-    return { title: "Good afternoon", line: "Good afternoon — what do we have for today?" };
+  if (promptBtn) {
+    promptBtn.classList.toggle("active", active);
   }
-  if (hour >= 17 && hour < 21) {
-    return { title: "Good evening", line: "Good evening — hope you are having a great day." };
-  }
-  return { title: "Good night", line: "Good night — hope you had a good day." };
-}
-
-function escapeDashHtml(s) {
-  return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-}
-
-function refreshDashboardHome() {
-  const greet = getTimeBasedGreeting();
-  const nameEl = document.getElementById("dashUsername");
-  const emailEl = document.getElementById("dashUserEmail");
-  const greetEl = document.getElementById("dashGreetingLine");
-  const avatarEl = document.getElementById("dashAvatar");
-  const profileName = document.getElementById("profileName");
-  const profileEmail = document.getElementById("profileEmail");
-
-  const username = (currentUser && currentUser.username)
-    || (profileName && profileName.textContent && profileName.textContent !== "Guest User" ? profileName.textContent.trim() : null)
-    || "User";
-  const email = (currentUser && currentUser.email)
-    || (profileEmail && profileEmail.textContent ? profileEmail.textContent.trim() : "")
-    || "—";
-
-  if (nameEl) nameEl.textContent = username;
-  if (emailEl) emailEl.textContent = email;
-  if (greetEl) greetEl.textContent = greet.line;
-  if (avatarEl) avatarEl.textContent = String(username).charAt(0).toUpperCase() || "U";
-
-  const bal = document.getElementById("dashCreditBalance");
-  if (bal) bal.textContent = "∞";
-
-  // Load library (papers + images) from backend; fall back to local history
-  const uid = localStorage.getItem("user_id") || "";
-  const docsEl = document.getElementById("dashDocumentsList");
-  const imgsEl = document.getElementById("dashImagesList");
-  const actEl = document.getElementById("dashRecentActivity");
-  const projEl = document.getElementById("dashStatProjects");
-  const docsStat = document.getElementById("dashStatDocs");
-  const imgStat = document.getElementById("dashStatImages");
-
-  if (!uid || !/^\d+$/.test(uid)) {
-    if (docsEl) docsEl.textContent = "Sign in to see your downloadable documents.";
-    if (imgsEl) imgsEl.textContent = "Sign in to build an image library you can reuse in papers.";
-    if (actEl) actEl.textContent = "Sign in to track recent activity.";
-    if (projEl) projEl.textContent = "0";
-    if (docsStat) docsStat.textContent = "0";
-    if (imgStat) imgStat.textContent = "0";
-    return;
-  }
-
-  fetch(`${API_URL}/user-library?user_id=${encodeURIComponent(uid)}`)
-    .then(r => r.json().catch(() => ({})))
-    .then(data => {
-      const papers = Array.isArray(data.papers) ? data.papers : [];
-      const images = Array.isArray(data.images) ? data.images : [];
-      if (projEl) projEl.textContent = String(data.paper_count != null ? data.paper_count : papers.length);
-      if (docsStat) docsStat.textContent = String(papers.filter(p => p.has_document).length);
-      if (imgStat) imgStat.textContent = String(data.image_count != null ? data.image_count : images.length);
-
-      if (docsEl) {
-        if (!papers.length) {
-          docsEl.innerHTML = "<span style='color:var(--muted)'>No papers yet. Create a project, merge it, then re-download Word/PDF from here anytime.</span>";
-        } else {
-          docsEl.innerHTML = papers.slice(0, 12).map(p => {
-            const title = escapeDashHtml(p.title || "Untitled paper");
-            const when = p.updated_at ? p.updated_at.slice(0, 10) : "";
-            const ready = p.has_document;
-            return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);">
-              <div style="min-width:0;flex:1;">
-                <div style="font-weight:650;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${title}</div>
-                <div style="font-size:11px;color:var(--muted);margin-top:2px;">${when}${ready ? " · Document ready" : " · In progress"} · ${p.section_count || 0} sections</div>
-              </div>
-              <div style="display:flex;gap:6px;flex-shrink:0;">
-                ${ready ? `<button type="button" data-open-project="${p.project_id}" style="border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;background:var(--card);color:var(--text);cursor:pointer;">Open / export</button>` : `<button type="button" data-open-project="${p.project_id}" style="border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;background:var(--card);color:var(--text);cursor:pointer;">Continue</button>`}
-              </div>
-            </div>`;
-          }).join("");
-          docsEl.querySelectorAll("[data-open-project]").forEach(btn => {
-            btn.addEventListener("click", () => {
-              // Jump to Recent Papers so the user can open the saved project and export again
-              const hist = document.getElementById("historyToggle");
-              if (hist) hist.click();
-              const row = document.querySelector(`.submenu-item.recent-row[data-project-id="${btn.dataset.openProject}"], .submenu-item[data-project-id="${btn.dataset.openProject}"]`);
-              if (row) row.click();
-              else alert("Open Recent Papers and select this project to export Word or PDF again.");
-            });
-          });
-        }
-      }
-
-      if (imgsEl) {
-        // Merge server images with any locally cached uploads
-        let localImgs = [];
-        try { localImgs = JSON.parse(localStorage.getItem("ms_image_library_" + uid) || "[]"); } catch (_) {}
-        const seen = new Set();
-        const merged = [];
-        [...images, ...localImgs].forEach(img => {
-          const u = img.url || img.display_url;
-          if (!u || seen.has(u)) return;
-          seen.add(u);
-          merged.push(img);
-        });
-        if (!merged.length) {
-          imgsEl.innerHTML = "<span style='color:var(--muted)'>No images yet. When you add figures to a paper, they are saved here so you can reuse or download them later.</span>";
-        } else {
-          imgsEl.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;">` +
-            merged.slice(0, 24).map(img => {
-              const src = escapeDashHtml(img.display_url || img.url);
-              const name = escapeDashHtml(img.filename || "Image");
-              return `<div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#0b1220;">
-                <a href="${src}" target="_blank" rel="noopener" title="${name}" style="display:block;">
-                  <img src="${src}" alt="${name}" style="width:100%;height:72px;object-fit:cover;display:block;" loading="lazy"/>
-                </a>
-                <a href="${src}" download style="display:block;text-align:center;font-size:10px;font-weight:700;padding:5px 4px;color:var(--text);text-decoration:none;border-top:1px solid var(--border);">Download</a>
-              </div>`;
-            }).join("") + `</div>
-            <p style="margin:10px 0 0;font-size:11px;color:var(--muted);">Tip: when adding an image in a chapter, choose <strong>Previous images</strong> to reuse these without re-uploading.</p>`;
-        }
-      }
-
-      if (actEl) {
-        if (!papers.length) {
-          actEl.textContent = "No recent activity yet. Start a new project to begin.";
-        } else {
-          actEl.innerHTML = papers.slice(0, 8).map(p => {
-            const title = escapeDashHtml(p.title || "Untitled paper");
-            const when = p.updated_at ? p.updated_at.replace("T", " ").slice(0, 16) : "";
-            const status = p.merged ? "Merged document" : `Section ${p.section_count || 0}`;
-            return `<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:10px;">
-              <span style="color:var(--text);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${title}</span>
-              <span style="color:var(--muted);font-size:12px;flex-shrink:0;">${status}${when ? " · " + when : ""}</span>
-            </div>`;
-          }).join("");
-        }
-      }
-    })
-    .catch(() => {
-      if (docsEl) docsEl.textContent = "Could not load documents right now.";
-      if (imgsEl) imgsEl.textContent = "Could not load images right now.";
-      if (actEl) actEl.textContent = "Could not load activity.";
-    });
 }
 
 function renderDefaultChatView() {
@@ -4245,37 +3677,21 @@ async function loadProfile(userId) {
     const timeoutId = setTimeout(() => controller.abort(), 6000);
     const res = await fetch(`${API_URL}/me?user_id=${userId}`, { signal: controller.signal });
     clearTimeout(timeoutId);
-    if (res.status === 410) {
-      // Guest expired — start a fresh local guest session
-      localStorage.removeItem("user_id");
-      localStorage.removeItem("ms_guest_user_id");
-      await ensureGuestSession();
-      document.getElementById("profileAvatar").innerText = "G";
-      document.getElementById("profileName").innerText = "Guest";
-      document.getElementById("profileEmail").innerText = "Previous guest session expired";
-      applyGuestChrome();
-      return false;
-    }
     if (res.ok) {
       const data = await res.json();
       if (data.user) {
         currentUser = data.user;
         currentUser.id = currentUser.id || currentUser.user_id;
-        if (currentUser.is_guest) localStorage.setItem("ms_mode", "guest");
-        else localStorage.setItem("ms_mode", "user");
-        const name = currentUser.is_guest ? "Guest" : (currentUser.username || (currentUser.email || "User").split("@")[0]);
-        document.getElementById("profileAvatar").innerText = (name[0] || "G").toUpperCase();
+        const name = currentUser.username || currentUser.email.split("@")[0];
+        document.getElementById("profileAvatar").innerText = name[0].toUpperCase();
         document.getElementById("profileName").innerText = name;
-        document.getElementById("profileEmail").innerText = currentUser.is_guest
-          ? "Guest session · 4h on this device"
-          : (currentUser.email || "");
+        document.getElementById("profileEmail").innerText = currentUser.email;
         try {
           localStorage.setItem("ms_profile_cache_" + userId, JSON.stringify({
             name: name,
-            email: currentUser.is_guest ? "" : (currentUser.email || "")
+            email: currentUser.email || ""
           }));
         } catch (_) {}
-        try { refreshDashboardHome(); } catch (_) {}
         return true;
       }
     }
@@ -4378,7 +3794,7 @@ function renderPromptBuilderView() {
             <div class="prompt-toc-kicker">Prompt Builder</div>
             <h2>Generated Prompt</h2>
           </div>
-          <button style="color: white;" class="prompt-toc-switch primary" id="switchToTocFromResultBtn" type="button">Switch to Table of Contents</button>
+          <button class="prompt-toc-switch primary" id="switchToTocFromResultBtn" type="button">Switch to Table of Contents</button>
         </div>
         <div class="ai-message-board">
           <div class="ai-message">
@@ -4422,20 +3838,13 @@ function renderPromptBuilderView() {
           <div class="prompt-toc-kicker">Prompt Builder</div>
           <h2>Build your term-paper prompt</h2>
         </div>
-        <button style="color: white;" class="prompt-toc-switch primary" id="switchToTocBtn" type="button">Switch to Table of Contents</button>
+        <button class="prompt-toc-switch primary" id="switchToTocBtn" type="button">Switch to Table of Contents</button>
       </div>
       <div class="prompt-builder-panel">
         <form id="promptBuilderPageForm" class="prompt-builder-form">
           <div class="form-field full">
             <label for="pbTopic">Term-paper topic *</label>
             <input id="pbTopic" name="pbTopic" required maxlength="300" value="${escapeHTML(draft.topic || "")}" placeholder="Enter the complete research topic">
-          </div>
-          <div class="form-field full academic-level-field">
-            <label>Academic level *</label>
-            <div class="academic-level-buttons" id="pbAcademicLevels" role="group" aria-label="Select academic level">
-              ${[100,200,300,400,500,600,700].map(level => `<button type="button" class="academic-level-btn ${String(draft.academic_level || "100 Level") === `${level} Level` ? "active" : ""}" data-level="${level} Level" aria-pressed="${String(draft.academic_level || "100 Level") === `${level} Level` ? "true" : "false"}">${level} Level</button>`).join("")}
-            </div>
-            <small class="image-mode-help">Choose the student's current academic level. It controls the depth of explanations, technical detail, examples and sources throughout the paper.</small>
           </div>
 
           <div class="form-field">
@@ -4451,9 +3860,9 @@ function renderPromptBuilderView() {
           <div class="form-field full image-mode-field">
             <label class="image-mode-label" for="pbImages">Illustrations in this paper</label>
             <div class="checkbox-row image-mode-row">
-              <label><input type="checkbox" id="pbImages" name="pbImages" ${draft.include_images ? "checked" : ""}></label>
+              <label><input type="checkbox" id="pbImages" name="pbImages" ${draft.include_images ? "checked" : ""}> Ask Groq to mark useful image positions</label>
             </div>
-            <small class="image-mode-help">Images and visual placeholders are never added unless you switch this on. If it stays off, every chapter is text-only, even when the topic could benefit from a diagram. When enabled, the AI may suggest only useful, clearly described placeholders; you add the actual images yourself. Lecturer instructions against visuals always take priority.</small>
+            <small class="image-mode-help">When enabled, Groq adds labelled “ADD IMAGE HERE” positions. You upload the actual pictures. You can also add images manually in any chapter even when this is OFF.</small>
           </div>
 
           <div class="form-field">
@@ -4570,22 +3979,11 @@ function renderPromptBuilderView() {
     renderPromptBuilderView();
   });
   document.getElementById("promptBuilderPageForm").addEventListener("submit", handlePromptBuilderSubmit);
-  document.querySelectorAll("#pbAcademicLevels .academic-level-btn").forEach(button => {
-    button.addEventListener("click", () => {
-      document.querySelectorAll("#pbAcademicLevels .academic-level-btn").forEach(item => {
-        const selected = item === button;
-        item.classList.toggle("active", selected);
-        item.setAttribute("aria-pressed", selected ? "true" : "false");
-      });
-      if (appState.promptBuilderDraft) appState.promptBuilderDraft.academic_level = button.dataset.level;
-    });
-  });
 }
 
 function defaultPromptBuilderDraft() {
   return {
     topic: "",
-    academic_level: "100 Level",
     pages: 20,
     chapters: 5,
     conclusion_mode: "separate",
@@ -4615,7 +4013,6 @@ function defaultPromptBuilderDraft() {
 function getFormDraftFromInputs() {
   return {
     topic: document.getElementById("pbTopic") ? document.getElementById("pbTopic").value.trim() : "",
-    academic_level: document.querySelector("#pbAcademicLevels .academic-level-btn.active")?.dataset.level || "100 Level",
     pages: document.getElementById("pbPages") ? document.getElementById("pbPages").value : 20,
     chapters: document.getElementById("pbChapters") ? document.getElementById("pbChapters").value : 5,
     include_images: document.getElementById("pbImages") ? document.getElementById("pbImages").checked : false,
@@ -4667,14 +4064,13 @@ async function handlePromptBuilderSubmit(event) {
 
   const status = document.getElementById("pbStatus");
   const submitBtn = document.getElementById("pbSaveBtn");
-  status.textContent = "Analysing your topic, organising the discussion points, and preparing the master plan before generating your prompt code...";
+  status.textContent = "Saving prompt and generating code...";
   status.className = "status-box";
   submitBtn.disabled = true;
 
   try {
     const config = {
       topic: draft.topic,
-      academic_level: draft.academic_level || "100 Level",
       pages: draft.pages,
       chapters: draft.chapters,
       include_images: !!draft.include_images,
@@ -4708,7 +4104,7 @@ async function handlePromptBuilderSubmit(event) {
 
     const data = await res.json();
     if (!res.ok) {
-      throw new Error(data.error || "Topic planning and prompt generation failed.");
+      throw new Error(data.error || "Prompt generation failed.");
     }
 
     const extracted = extractPromptResult(data);
@@ -4717,7 +4113,7 @@ async function handlePromptBuilderSubmit(event) {
       throw new Error("The backend did not return a complete prompt and prompt code.");
     }
 
-    appState.promptBuilderResult = { ...extracted, academicPlan: data.academic_plan || "" };
+    appState.promptBuilderResult = extracted;
     activePromptCode = extracted.promptCode;
     latestResultText = extracted.promptText;
     toggleCopyButton(extracted.promptText);
@@ -4781,7 +4177,7 @@ function renderTOCView() {
           <div class="prompt-toc-kicker">Table of Contents</div>
           <h2>Generate a Table of Contents</h2>
         </div>
-        <button style="color: white;" class="prompt-toc-switch primary" id="switchBackToPromptBtn" type="button">Switch Back to Prompts</button>
+        <button class="prompt-toc-switch primary" id="switchBackToPromptBtn" type="button">Switch Back to Prompts</button>
       </div>
 
       <div class="prompt-toc-panel">
@@ -4876,14 +4272,17 @@ async function handleTOCSubmit(event) {
   renderTOCView();
 
   try {
-    let tocPayload = { user_id: userId, prompt_code: promptCode };
-    let res = await fetch(`${API_URL}/build-toc`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(tocPayload)
+    const res = await fetch(`${API_URL}/build-toc`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user_id: userId, prompt_code: promptCode })
     });
-    let data = await res.json();
 
-    if (!res.ok) throw new Error(data.error || "Unable to generate the table of contents.");
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.error || "Unable to generate the table of contents.");
+    }
 
     const extracted = extractTOCResult(data, promptCode);
 
@@ -5078,14 +4477,10 @@ function loadChats() {
     }
     submenu.innerHTML = rows.map((c, i) => {
       const label = escapeHTML((c.title || "Paper").substring(0, 40));
-      const open = (c.workflow && c.prompt_code && c.toc_code)
-        ? `openWorkflowFromRecent('${c.prompt_code}','${c.toc_code}')` : `openChatSession(${i})`;
-      const pid = escapeHTML(String(c.project_id || c.id || ""));
-      return `<div class="submenu-item recent-row" data-project-id="${pid}" data-prompt-code="${escapeHTML(String(c.prompt_code || ""))}" data-toc-code="${escapeHTML(String(c.toc_code || ""))}" title="${label}" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-        <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;cursor:pointer" onclick="${open}">${label}</span>
-        <button type="button" class="recent-delete-dots" aria-label="Recent item menu" onclick="event.stopPropagation();toggleRecentDeleteMenu(this)">⋮</button>
-        <div class="recent-delete-menu" style="display:none;position:absolute;z-index:1000"><button onclick="event.stopPropagation();deleteRecentItem(${i})">Delete chat</button></div>
-      </div>`;
+      if (c.workflow && c.prompt_code && c.toc_code) {
+        return `<div class="submenu-item" title="${label}" onclick="openWorkflowFromRecent('${c.prompt_code}','${c.toc_code}')">${label}</div>`;
+      }
+      return `<div class="submenu-item" title="${label}" onclick="openChatSession(${i})">${label}</div>`;
     }).join("");
     // stash ordered list for non-workflow open by index
     window.__recentChatRows = rows;
@@ -5100,36 +4495,7 @@ function loadChats() {
   }
 }
 
-
-
-function toggleRecentDeleteMenu(btn) {
-  document.querySelectorAll(".recent-delete-menu").forEach(m => m.style.display = "none");
-  const menu = btn.parentElement.querySelector(".recent-delete-menu");
-  if (menu) menu.style.display = menu.style.display === "none" ? "block" : "none";
-}
-async function deleteRecentItem(index) {
-  const rows = window.__recentChatRows || [];
-  const item = rows[index]; if (!item) return;
-  const uid = localStorage.getItem("user_id") || "";
-  const pid = item.project_id || item.id;
-  // Remove from visible/local state immediately.
-  rows.splice(index,1); window.__recentChatRows = rows;
-  const submenu = document.getElementById("historySubmenu");
-  if (submenu) { const row = submenu.children[index]; if (row) row.remove(); }
-  const removeFromArray = key => { try { const a=JSON.parse(localStorage.getItem(key)||"[]"); localStorage.setItem(key,JSON.stringify(a.filter(x=>String(x.id)!==String(item.id)&&String(x.project_id)!==String(pid)))); }catch(_){} };
-  ["recent_chats","recent_papers","projects","monkey_scout_projects",getChatKey()].forEach(removeFromArray);
-  ["project_"+pid,"chat_"+pid].forEach(k=>localStorage.removeItem(k));
-  try {
-    const payload={user_id:uid,project_id:pid,session_id:item.id,prompt_code:item.prompt_code,toc_code:item.toc_code};
-    let r=await fetch(`${API_URL}/projects/${encodeURIComponent(pid)}`,{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-    if(!r.ok) r=await fetch(`${API_URL}/delete-project`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-  } catch(e){console.warn("Server deletion pending",e);}
-  loadChats();
-}
-
 async function openWorkflowFromRecent(promptCode, tocCode) {
-  // Always leave Dashboard and open the Academic Editor immediately
-  try { setView(APP_VIEWS.CHAT); } catch (_) {}
   try {
     const codes = { prompt_code: String(promptCode).toUpperCase(), toc_code: String(tocCode).toUpperCase() };
     await startPaperWithCodes(codes, `PROMPT: ${codes.prompt_code} TOC: ${codes.toc_code}`);
@@ -5178,10 +4544,6 @@ function toggleHistory() {
   const arrow = document.getElementById("historyArrow");
   submenu.classList.toggle("show");
   arrow.style.transform = submenu.classList.contains("show") ? "rotate(90deg)" : "rotate(0deg)";
-  // Always refresh from server when opening so Dashboard → Recent works immediately
-  if (submenu.classList.contains("show")) {
-    try { loadChats(); } catch (_) {}
-  }
 }
 
 function logout() {
@@ -5798,73 +5160,21 @@ function repairPipeTablesInHTML(html){
   return tmp.innerHTML;
 }
 
-/** Fix leftover #### headings and all-1. lists inside already-rendered rich HTML. */
-function sanitizeRichHtmlDisplay(html) {
-  const tmp = document.createElement("div");
-  tmp.innerHTML = String(html || "");
-  // Convert paragraphs/divs that still start with markdown hashes into real headings
-  tmp.querySelectorAll("p, div, li, span").forEach(el => {
-    if (el.closest("table, .tp-figure, .toc-lines")) return;
-    const t = (el.textContent || "").trim();
-    const hm = t.match(/^#{1,6}\s+(.+)$/);
-    if (hm && el.children.length === 0) {
-      const h = document.createElement("h3");
-      h.textContent = hm[1];
-      el.replaceWith(h);
-    }
-  });
-  // Renumber runs of "1." paragraphs into 1,2,3…
-  const blocks = [...tmp.children];
-  let i = 0;
-  while (i < blocks.length) {
-    const el = blocks[i];
-    const t = (el.textContent || "").trim();
-    if (!/^1[.)]\s+\S/.test(t)) { i++; continue; }
-    const run = [el];
-    let j = i + 1;
-    while (j < blocks.length) {
-      const t2 = (blocks[j].textContent || "").trim();
-      if (!t2) { j++; continue; }
-      if (/^1[.)]\s+\S/.test(t2)) { run.push(blocks[j]); j++; continue; }
-      break;
-    }
-    if (run.length >= 2) {
-      run.forEach((node, idx) => {
-        const first = node.childNodes[0];
-        if (first && first.nodeType === 3 && /^1[.)]\s/.test(first.textContent)) {
-          first.textContent = first.textContent.replace(/^1[.)]\s/, (idx + 1) + ". ");
-        } else if (node.childNodes.length === 0 || (node.children.length === 0)) {
-          node.textContent = (node.textContent || "").replace(/^(\s*)1[.)]\s/, "$1" + (idx + 1) + ". ");
-        } else {
-          node.innerHTML = node.innerHTML.replace(/^(\s*)1[.)]\s/, "$1" + (idx + 1) + ". ");
-        }
-      });
-    }
-    i = j;
-  }
-  return tmp.innerHTML;
-}
-
-function removeUnwantedDocumentClosings(value){
-  return String(value||"")
-    .replace(/<(p|div|h[1-6])\b[^>]*>\s*End of (?:Appendices|Preliminary(?: Pages)?)\.?\s*<\/\1>/gi,"")
-    .replace(/^\s*End of (?:Appendices|Preliminary(?: Pages)?)\.?\s*$/gim,"");
-}
-
 function workflowContentHTML(value){
   const marker="[[TEMPAPER_RICH_HTML]]";
   const raw=String(value||"");
   if (raw.startsWith(marker)) {
-    let html = removeUnwantedDocumentClosings(raw.slice(marker.length));
+    const html = raw.slice(marker.length);
     // Repair any leftover pipe-markdown tables so PDF/Word get real grids
     if (/\|.+\|/.test(html) && !/<table[\s>]/i.test(html)) {
-      html = repairPipeTablesInHTML(html);
-    } else if (/\|.+\|/.test(html) && /<p[^>]*>\s*\|/.test(html)) {
-      html = repairPipeTablesInHTML(html);
+      return repairPipeTablesInHTML(html);
     }
-    return sanitizeRichHtmlDisplay(html);
+    if (/\|.+\|/.test(html) && /<p[^>]*>\s*\|/.test(html)) {
+      return repairPipeTablesInHTML(html);
+    }
+    return html;
   }
-  return markdownToHTML(removeUnwantedDocumentClosings(cleanPaperText(raw)));
+  return markdownToHTML(cleanPaperText(raw));
 }
 
 function addWorkflowSection(data,isInitial=false){
@@ -5900,34 +5210,18 @@ function addWorkflowSection(data,isInitial=false){
 function showSectionEditor(container){
   if(container.querySelector(".workflow-editor"))return;
   const editor=document.createElement("div");editor.className="workflow-editor";
-  const toolbar=document.createElement("div");toolbar.className="rich-editor-toolbar";toolbar.setAttribute("role","toolbar");toolbar.setAttribute("aria-label","Document formatting");
-  const area=document.createElement("div");area.className="rich-edit-area";area.contentEditable="true";area.spellcheck=true;area.setAttribute("role","textbox");area.setAttribute("aria-multiline","true");area.setAttribute("aria-label","Edit formatted academic section");
-  let rawValue=container.dataset.raw||"";
-  if(container.dataset.kind==="toc") rawValue=expandJammedTocText(rawValue);
-  if(container.dataset.kind==="toc"){
-    area.textContent=rawValue;
-    area.style.whiteSpace="pre-wrap";
-    area.style.textAlign="left";
-  }else{
-    area.innerHTML=workflowContentHTML(rawValue);
+  const area=document.createElement("textarea");
+  let rawValue = container.dataset.raw || "";
+  // TOC editor: strip HTML pollution and expand jammed end-matter into one title per line.
+  if (container.dataset.kind === "toc") {
+    rawValue = expandJammedTocText(rawValue);
   }
-  const addTool=(label,command,title)=>{
-    const b=document.createElement("button");b.type="button";b.textContent=label;b.title=title||label;
-    b.addEventListener("mousedown",e=>e.preventDefault());
-    b.addEventListener("click",()=>{area.focus();document.execCommand(command,false,null);});toolbar.appendChild(b);
-  };
-  if(container.dataset.kind!=="toc"){
-    addTool("B","bold","Bold");addTool("I","italic","Italic");addTool("U","underline","Underline");
-    addTool("• List","insertUnorderedList","Bulleted list");addTool("1. List","insertOrderedList","Numbered list");
-    addTool("Justify","justifyFull","Justify text");
-    const size=document.createElement("select");size.setAttribute("aria-label","Font size");
-    [["Font size",""],["10 pt","2"],["11 pt","3"],["12 pt","4"],["14 pt","5"],["16 pt","6"],["18 pt","7"]].forEach(([label,value])=>{const o=document.createElement("option");o.textContent=label;o.value=value;size.appendChild(o);});
-    size.addEventListener("change",()=>{if(!size.value)return;area.focus();document.execCommand("fontSize",false,size.value);size.value="";});toolbar.appendChild(size);
-  }
+  area.value = rawValue;
+  area.setAttribute("aria-label","Edit academic section");
   const actions=document.createElement("div");actions.className="editor-actions";
   const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Cancel";cancel.onclick=()=>editor.remove();
-  const commit=document.createElement("button");commit.type="button";commit.className="primary";commit.textContent="Commit Edit";commit.onclick=()=>commitWorkflowEdit(container,container.dataset.kind==="toc"?area.innerText:"[[TEMPAPER_RICH_HTML]]"+area.innerHTML,commit);
-  actions.append(cancel,commit);editor.append(toolbar,area,actions);container.appendChild(editor);area.focus();
+  const commit=document.createElement("button");commit.type="button";commit.className="primary";commit.textContent="Commit Edit";commit.onclick=()=>commitWorkflowEdit(container,area.value,commit);
+  actions.append(cancel,commit);editor.append(area,actions);container.appendChild(editor);area.focus();
 }
 
 async function commitWorkflowEdit(container,value,button){
@@ -6185,17 +5479,6 @@ async function mergeCurrentPaper(){
     const d=await workflowJSON("/merge-paper",{user_id:userId,project_id:activePaperProjectId},"Could not merge the paper.");
     if(!d.merged||!d.merged_content)throw new Error("The server did not confirm a complete merged document.");
     activePaperMerged=true;button.textContent="Paper Merged";
-    // Apply the server's final Groq-edited section text to the existing cards before
-    // building the merged page view, so the visible paper matches the saved export.
-    if(Array.isArray(d.edited_sections)){
-      d.edited_sections.forEach(item=>{
-        const card=[...document.querySelectorAll('#chatArea .chat-msg[data-kind]')]
-          .find(el=>Number(el.dataset.orderNo||0)===Number(item.order_no));
-        if(card && typeof item.content==="string"){
-          rerenderWorkflowSection(card,item.content,{title:item.title||card.dataset.title,kind:card.dataset.kind||"chapter"});
-        }
-      });
-    }
     document.querySelectorAll('#chatArea .inline-edit-toggle input').forEach(input=>{input.checked=false;input.disabled=true;});
     document.querySelectorAll('#chatArea [data-action="resend"]').forEach(b=>b.disabled=true);
     addWorkflowStatus(d.message||"Paper merged. Inline Groq refinement is now disabled.");
@@ -6299,12 +5582,15 @@ function renderMergedPaper(value){
   `;
   wrap.appendChild(bar);
   document.getElementById("chatArea").appendChild(wrap);
-  // Always export a clean academic document (no Monkey Scout footer / branding choice).
   document.getElementById("downloadMergedPdfBtn")?.addEventListener("click", async () => {
-    await downloadMergedAsPDF(false);
+    const includeMonkeyScout = await chooseMonkeyScoutFooter();
+    if (includeMonkeyScout === null) return;
+    await downloadMergedAsPDF(includeMonkeyScout);
   });
   document.getElementById("downloadMergedDocxBtn")?.addEventListener("click", async () => {
-    await downloadMergedAsDocx(false);
+    const includeMonkeyScout = await chooseMonkeyScoutFooter();
+    if (includeMonkeyScout === null) return;
+    await downloadMergedAsDocx(includeMonkeyScout);
   });
 }
 
@@ -6879,9 +6165,8 @@ async function downloadMergedAsPDF(includeMonkeyScout = false){
       "}"
     ].join("\n");
 
-    // Outer overlay already provides the single Print / Save as PDF control.
-    // Do not inject a second button inside the iframe document.
     const printHtml = "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + title + "</title><style>" + printCss + "</style></head><body>" +
+      "<div class=\"ms-print-bar\"><span class=\"ms-print-title\">Monkey Scout · Print preview</span><button class=\"go\" type=\"button\" onclick=\"window.print()\">Print / Save as PDF</button></div>" +
       built.innerHTML + "</body></html>";
 
     const blob = new Blob([printHtml], { type: "text/html" });
@@ -7205,137 +6490,55 @@ async function downloadMergedAsDocx(includeMonkeyScout = false){
       });
     }
 
-    // Shared Word styles for both export files
-    const wordStyles = {
-      default: {
-        document: {
-          run: { font: "Times New Roman", size: 24 },
-          paragraph: { spacing: { line: LINE_115, lineRule: "auto", after: 120 } }
-        }
+    // NOTE: must not be named `document` — that shadows the global DOM document
+    // and triggers "Cannot access 'document' before initialization".
+    const wordDoc = new docx.Document({
+      creator: "Monkey Scout",
+      title: getMergedExportTitle().replace(/_/g, " "),
+      description: "Academic document exported from Monkey Scout",
+      styles: {
+        default: {
+          document: {
+            run: { font: "Times New Roman", size: 24 },
+            paragraph: { spacing: { line: LINE_115, lineRule: "auto", after: 120 } }
+          }
+        },
+        paragraphStyles: [
+          {
+            id: "Heading1",
+            name: "Heading 1",
+            basedOn: "Normal",
+            next: "Normal",
+            quickFormat: true,
+            run: { font: "Times New Roman", size: 32, bold: true },
+            paragraph: { spacing: { before: 240, after: 200, line: LINE_115, lineRule: "auto" }, alignment: "center" }
+          },
+          {
+            id: "Heading2",
+            name: "Heading 2",
+            basedOn: "Normal",
+            next: "Normal",
+            quickFormat: true,
+            run: { font: "Times New Roman", size: 28, bold: true },
+            paragraph: { spacing: { before: 240, after: 160, line: LINE_115, lineRule: "auto" } }
+          },
+          {
+            id: "Heading3",
+            name: "Heading 3",
+            basedOn: "Normal",
+            next: "Normal",
+            quickFormat: true,
+            run: { font: "Times New Roman", size: 24, bold: true },
+            paragraph: { spacing: { before: 200, after: 120, line: LINE_115, lineRule: "auto" } }
+          }
+        ]
       },
-      paragraphStyles: [
-        {
-          id: "Heading1",
-          name: "Heading 1",
-          basedOn: "Normal",
-          next: "Normal",
-          quickFormat: true,
-          run: { font: "Times New Roman", size: 32, bold: true },
-          paragraph: { spacing: { before: 240, after: 200, line: LINE_115, lineRule: "auto" }, alignment: "center" }
-        },
-        {
-          id: "Heading2",
-          name: "Heading 2",
-          basedOn: "Normal",
-          next: "Normal",
-          quickFormat: true,
-          run: { font: "Times New Roman", size: 28, bold: true },
-          paragraph: { spacing: { before: 240, after: 160, line: LINE_115, lineRule: "auto" } }
-        },
-        {
-          id: "Heading3",
-          name: "Heading 3",
-          basedOn: "Normal",
-          next: "Normal",
-          quickFormat: true,
-          run: { font: "Times New Roman", size: 24, bold: true },
-          paragraph: { spacing: { before: 200, after: 120, line: LINE_115, lineRule: "auto" } }
-        }
-      ]
-    };
-
-    // Deduplicate body vs prelim: drop body sections that are pure prelim/TOC repeats
-    const dedupeSecs = (list) => {
-      const seen = new Set();
-      const out = [];
-      list.forEach(sec => {
-        const key = (sec.getAttribute("data-section") || "") + "|" + (sec.textContent || "").replace(/\s+/g, " ").trim().slice(0, 120).toLowerCase();
-        if (seen.has(key)) return;
-        seen.add(key);
-        out.push(sec);
-      });
-      return out;
-    };
-    const prelimAll = dedupeSecs([...coverSecs, ...prelimSecs]);
-    const bodyOnly = dedupeSecs(bodySecs).filter(sec => {
-      const probe = String(sec.getAttribute("data-section") || (sec.querySelector("h1,h2,h3") || {}).textContent || "").toLowerCase();
-      // keep chapter/conclusion/recommendations/references/appendices only in body file
-      return /chapter|conclusion|recommendation|reference|bibliograph|appendix|appendices/.test(probe) || (sec.textContent || "").length > 80;
+      sections: docxSections
     });
 
-    const baseTitle = getMergedExportTitle() || "Monkey_Scout_Paper";
-    const packOne = async (sectionsProps, filename) => {
-      // NOTE: must not be named `document` — shadows the global DOM document
-      const wordDoc = new docx.Document({
-        creator: "Monkey Scout",
-        title: filename.replace(/_/g, " ").replace(/\.docx$/i, ""),
-        description: "Academic document exported from Monkey Scout",
-        styles: wordStyles,
-        sections: sectionsProps
-      });
-      const blob = await docx.Packer.toBlob(wordDoc);
-      if (!blob || blob.size < 400) throw new Error("The Word file was not generated correctly: " + filename);
-      saveAs(blob, filename);
-      return blob.size;
-    };
-
-    // FILE 1 — Cover + preliminary + TOC (Roman numerals, no Arabic chapter numbers)
-    const prelimDocxSections = [];
-    if (coverChildren.length) {
-      prelimDocxSections.push({
-        properties: { page: pageSize },
-        footers: { default: makeFooter(false) },
-        children: coverChildren
-      });
-    }
-    if (prelimChildren.length) {
-      prelimDocxSections.push({
-        properties: {
-          page: {
-            ...pageSize,
-            pageNumbers: { start: 1, formatType: (docx.NumberFormat && docx.NumberFormat.LOWER_ROMAN) || "lowerRoman" }
-          }
-        },
-        footers: { default: makeFooter(true) },
-        children: prelimChildren
-      });
-    }
-
-    // FILE 2 — Chapter 1 to end (Arabic numerals starting at 1)
-    const bodyDocxSections = [];
-    if (bodyChildren.length) {
-      bodyDocxSections.push({
-        properties: {
-          page: {
-            ...pageSize,
-            pageNumbers: { start: 1, formatType: (docx.NumberFormat && docx.NumberFormat.DECIMAL) || "decimal" }
-          }
-        },
-        footers: { default: makeFooter(true) },
-        children: bodyChildren
-      });
-    }
-
-    if (!prelimDocxSections.length && !bodyDocxSections.length) {
-      throw new Error("The Word converter could not read the paper content.");
-    }
-
-    btn.textContent = "Saving Word files…";
-    let saved = 0;
-    if (prelimDocxSections.length) {
-      await packOne(prelimDocxSections, baseTitle + "_1_Preliminary_TOC.docx");
-      saved++;
-      // brief pause so browsers don't coalesce dual downloads
-      await new Promise(r => setTimeout(r, 450));
-    }
-    if (bodyDocxSections.length) {
-      await packOne(bodyDocxSections, baseTitle + "_2_Chapters_to_End.docx");
-      saved++;
-    }
-    if (!saved) throw new Error("No Word content to export.");
-    try {
-      addWorkflowStatus("Downloaded " + saved + " Word file(s): preliminary (Roman) and/or chapters (Arabic).");
-    } catch (_) {}
+    const blob = await docx.Packer.toBlob(wordDoc);
+    if (!blob || blob.size < 1000) throw new Error("The Word file was not generated correctly.");
+    saveAs(blob, getMergedExportTitle() + ".docx");
   } catch (err) {
     console.error(err);
     alert("Could not generate Word file: " + (err.message || "Unknown error"));
@@ -7446,32 +6649,14 @@ function showImagePanel(container, targetPlaceholder = null, preselectedFile = n
   const panel = document.createElement("div");
   panel.className = "tp-image-panel show";
 
-  // Build previous-images strip from local + session library
-  let prevHtml = "";
-  try {
-    const uidLib = getWorkflowUserId() || localStorage.getItem("user_id") || "guest";
-    const prev = JSON.parse(localStorage.getItem("ms_image_library_" + uidLib) || "[]");
-    if (prev.length) {
-      prevHtml = `<div style="margin:8px 0 4px;font-size:12px;font-weight:700;color:var(--text)">Previous images</div>
-        <div style="display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;">` +
-        prev.slice(0, 16).map((img, i) => {
-          const src = String(img.display_url || img.url || "").replace(/"/g, "");
-          return `<button type="button" data-prev-img="${i}" title="Reuse this image" style="flex:0 0 auto;width:64px;height:64px;border-radius:8px;border:1px solid var(--border);padding:0;overflow:hidden;cursor:pointer;background:#111;">
-            <img src="${src}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none"/>
-          </button>`;
-        }).join("") + `</div>`;
-    }
-  } catch (_) {}
-
   panel.innerHTML = `
     <h4>${targetPlaceholder ? "Fill this illustration position" : "Add Image to this section"}</h4>
-    <div class="hint">Choose from your device, or pick a previous image from your library. The figure is saved with its academic label and caption.</div>
+    <div class="hint">Choose an image from your gallery, or drag and drop one onto the green placeholder or this panel. The image will be saved at this position with its academic label and caption.</div>
     ${placeholderMain ? `<div class="image-target-label"><strong>${escapeHTML(placeholderMain)}</strong></div>` : ""}
-    ${prevHtml}
     <div class="dropzone" id="tpDropZone" tabindex="0" role="button" aria-label="Drop image here or click to choose">
       <div class="dz-icon">⬆</div>
-      <div class="dz-title">From device — drag & drop or click</div>
-      <div class="dz-sub">JPG, PNG, GIF, WebP · max 8 MB</div>
+      <div class="dz-title">Drag & drop image here</div>
+      <div class="dz-sub">or click to browse · JPG, PNG, GIF, WebP · max 8 MB</div>
       <input type="file" accept="image/*" id="tpImageFile" hidden />
     </div>
     <div class="preview-box" id="tpImagePreview"><span style="color:var(--muted);font-size:13px">No image selected</span></div>
@@ -7481,73 +6666,11 @@ function showImagePanel(container, targetPlaceholder = null, preselectedFile = n
     <div class="actions">
       <button type="button" data-cancel>Cancel</button>
       <button type="button" class="primary" data-upload>Upload & Insert</button>
-      <button type="button" class="primary" data-insert-prev style="display:none">Insert selected image</button>
     </div>
     <div class="status" id="tpImageStatus"></div>
   `;
   container.appendChild(panel);
   activeImagePanel = panel;
-
-  // Reuse previous image without re-upload
-  let selectedPrevUrl = "";
-  panel.querySelectorAll("[data-prev-img]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      try {
-        const uidLib = getWorkflowUserId() || localStorage.getItem("user_id") || "guest";
-        const prev = JSON.parse(localStorage.getItem("ms_image_library_" + uidLib) || "[]");
-        const img = prev[Number(btn.dataset.prevImg)];
-        if (!img) return;
-        selectedPrevUrl = img.display_url || img.url;
-        const preview = panel.querySelector("#tpImagePreview");
-        if (preview) preview.innerHTML = `<img src="${selectedPrevUrl}" alt="preview" style="max-width:100%;max-height:160px;border-radius:8px"/>`;
-        const up = panel.querySelector("[data-upload]");
-        const ins = panel.querySelector("[data-insert-prev]");
-        if (up) up.style.display = "none";
-        if (ins) ins.style.display = "";
-        panel.querySelectorAll("[data-prev-img]").forEach(b => b.style.outline = "");
-        btn.style.outline = "2px solid #0c8b5a";
-      } catch (_) {}
-    });
-  });
-  const insertPrevBtn = panel.querySelector("[data-insert-prev]");
-  if (insertPrevBtn) {
-    insertPrevBtn.onclick = () => {
-      if (!selectedPrevUrl) return;
-      const caption = (panel.querySelector("#tpImageCaption")?.value || "").trim();
-      const { label } = nextFigureLabel(container);
-      const mainLabel = placeholderMain;
-      const figHtml = buildFigureHTML(selectedPrevUrl, label, caption, 70, mainLabel, !!targetPlaceholder);
-      let baseHtml;
-      const currentRaw = container.dataset.raw || "";
-      if (currentRaw.startsWith("[[TEMPAPER_RICH_HTML]]")) {
-        baseHtml = currentRaw.slice("[[TEMPAPER_RICH_HTML]]".length);
-      } else {
-        baseHtml = markdownToHTML(cleanPaperText(currentRaw));
-      }
-      let nextHtml = baseHtml;
-      if (targetPlaceholder) {
-        const temp = document.createElement("div");
-        temp.innerHTML = baseHtml;
-        const target = [...temp.querySelectorAll(".tp-image-placeholder")].find(node => node.dataset.placeholderId === targetPlaceholder.dataset.placeholderId);
-        if (target) {
-          const figureNode = document.createElement("div");
-          figureNode.innerHTML = figHtml;
-          target.replaceWith(figureNode.firstElementChild);
-          nextHtml = temp.innerHTML;
-        } else {
-          nextHtml = baseHtml + figHtml;
-        }
-      } else {
-        nextHtml = baseHtml + figHtml;
-      }
-      const rich = "[[TEMPAPER_RICH_HTML]]" + nextHtml;
-      container.dataset.raw = rich;
-      rerenderWorkflowSection(container, rich, { title: container.dataset.title, kind: container.dataset.kind });
-      panel.remove();
-      activeImagePanel = null;
-      try { refreshListOfFigures(); } catch (_) {}
-    };
-  }
 
   // Inject dropzone styles once
   if (!document.getElementById("tp-dropzone-css")) {
@@ -7723,7 +6846,7 @@ function showImagePanel(container, targetPlaceholder = null, preselectedFile = n
     const btn = panel.querySelector("[data-upload]");
     btn.disabled = true;
     btn.textContent = "Uploading…";
-    status.textContent = "Uploading to image to termpapaer…";
+    status.textContent = "Uploading to ImgBB…";
     status.className = "status";
 
     try {
@@ -7737,20 +6860,6 @@ function showImagePanel(container, targetPlaceholder = null, preselectedFile = n
       let data = {};
       try { data = await res.json(); } catch (_) {}
       if (!res.ok || !data.url) throw new Error(data.error || `Upload failed (${res.status}).`);
-
-      // Cache in local image library for Dashboard reuse + offline list
-      try {
-        const uidLib = getWorkflowUserId() || localStorage.getItem("user_id") || "guest";
-        const key = "ms_image_library_" + uidLib;
-        const prev = JSON.parse(localStorage.getItem(key) || "[]");
-        prev.unshift({
-          url: data.url,
-          display_url: data.display_url || data.url,
-          filename: (selectedFile && selectedFile.name) || "image",
-          created_at: new Date().toISOString()
-        });
-        localStorage.setItem(key, JSON.stringify(prev.slice(0, 80)));
-      } catch (_) {}
 
             const { label } = nextFigureLabel(container);
       const mainLabel = placeholderMain;
@@ -8255,60 +7364,27 @@ async function sendFloatingMessage() {
   addFloatingMsg("user", text);
   document.getElementById("aiChatInput").value = "";
   addFloatingMsg("ai", "Thinking...");
-  const codeMatch = text.match(/\b([A-Z0-9]{5})\b/i);
-  const workflowUserId = getWorkflowUserId();
-  const wantsOnlyToc = /\b(build|generate|show|get)\b.{0,20}\b(toc|table of contents)\b/i.test(text)
-    && !/reference|humaniz|rewrite|question|explain|when|jamb|unn|hostel/i.test(text);
+  const codeMatch=text.match(/\b([A-Z0-9]{5})\b/i);
+  const workflowUserId=getWorkflowUserId();
 
   try {
-    // Only auto-build TOC when the user is clearly asking for the TOC, not for references/help with codes.
-    if (codeMatch && workflowUserId && wantsOnlyToc) {
-      const tocRes = await fetch(`${API_URL}/build-toc`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ user_id: workflowUserId, prompt_code: codeMatch[1].toUpperCase() })
-      });
-      const tocData = await tocRes.json();
-      const pending = document.getElementById("aiChatBody").lastElementChild;
-      if (pending && pending.classList.contains("ai")) pending.remove();
-      if (!tocRes.ok) throw new Error(tocData.error || "Could not build table of contents.");
-      addFloatingMsg("ai", `TABLE OF CONTENTS\n\n${tocData.toc}\n\nTOC code: ${tocData.toc_code}\n\nPaste both codes in the main chat:\nPROMPT: ${codeMatch[1].toUpperCase()} TOC: ${tocData.toc_code}`, true);
+    if(codeMatch && workflowUserId){
+      const tocRes=await fetch(`${API_URL}/build-toc`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({user_id:workflowUserId,prompt_code:codeMatch[1].toUpperCase()})});
+      const tocData=await tocRes.json();
+      const pending=document.getElementById("aiChatBody").lastElementChild;
+      if(pending&&pending.classList.contains("ai"))pending.remove();
+      if(!tocRes.ok)throw new Error(tocData.error||"Could not build table of contents.");
+      addFloatingMsg("ai",`TABLE OF CONTENTS\n\n${tocData.toc}\n\nTOC code: ${tocData.toc_code}\n\nPaste both codes in the main chat:\nPROMPT: ${codeMatch[1].toUpperCase()} TOC: ${tocData.toc_code}`,true);
       await copyTextToClipboard(`PROMPT: ${codeMatch[1].toUpperCase()} TOC: ${tocData.toc_code}`);
       return;
     }
-
-    // Collect live paper context from the workspace (abstract + chapter titles/snippets)
-    let paperContext = "";
-    try {
-      const cards = [...document.querySelectorAll("#chatArea .chat-msg[data-kind]")];
-      const bits = [];
-      cards.forEach(card => {
-        const kind = card.dataset.kind || "";
-        const title = card.dataset.title || "";
-        const raw = (card.dataset.raw || "").replace(/\s+/g, " ").trim();
-        if (!raw) return;
-        if (kind === "toc" || /table of contents/i.test(title)) {
-          bits.push("TOC:\n" + raw.slice(0, 2500));
-        } else if (/abstract/i.test(title) || /abstract/i.test(raw.slice(0, 80))) {
-          bits.push("ABSTRACT:\n" + raw.slice(0, 1200));
-        } else if (kind === "chapter" || /^chapter\b/i.test(title)) {
-          bits.push((title || "Chapter") + ":\n" + raw.slice(0, 900));
-        }
-      });
-      paperContext = bits.slice(0, 8).join("\n\n").slice(0, 9000);
-    } catch (_) {}
-
     const res = await fetch(`${API_URL}/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         prompt: text,
         user_id: localStorage.getItem("user_id") || "guest",
-        save: false,
-        prompt_code: (typeof activePromptCode !== "undefined" && activePromptCode) ? activePromptCode : null,
-        toc_code: (typeof activeTocCode !== "undefined" && activeTocCode) ? activeTocCode : null,
-        paper_context: paperContext || null,
-        assistant_mode: true
+        save: false
       })
     });
     const data = await res.json();
@@ -8331,35 +7407,11 @@ function addFloatingMsg(role, text, renderMarkdown=false) {
   const aiChatBody = document.getElementById("aiChatBody");
   const el = document.createElement("div");
   el.className = `ai-chat-msg ${role}`;
-  el.dataset.rawText = String(text || "");
   if (renderMarkdown) {
     const cleaned = cleanPaperText(text);
     el.innerHTML = markdownToHTML(cleaned);
   } else {
     el.innerText = text;
-  }
-  if (role === "ai" && text && text !== "Thinking...") {
-    const actions = document.createElement("div");
-    actions.className = "ai-msg-actions";
-    actions.innerHTML = `
-      <button type="button" class="ai-act-copy" title="Copy">Copy</button>
-      <button type="button" class="ai-act-up" title="Helpful">👍</button>
-      <button type="button" class="ai-act-down" title="Not helpful">👎</button>
-    `;
-    actions.querySelector(".ai-act-copy").onclick = async () => {
-      const ok = await copyTextToClipboard(el.dataset.rawText || el.innerText || "");
-      actions.querySelector(".ai-act-copy").textContent = ok ? "Copied" : "Failed";
-      setTimeout(() => { actions.querySelector(".ai-act-copy").textContent = "Copy"; }, 1200);
-    };
-    actions.querySelector(".ai-act-up").onclick = (e) => {
-      actions.querySelectorAll("button").forEach(b => b.classList.remove("picked"));
-      e.currentTarget.classList.add("picked");
-    };
-    actions.querySelector(".ai-act-down").onclick = (e) => {
-      actions.querySelectorAll("button").forEach(b => b.classList.remove("picked"));
-      e.currentTarget.classList.add("picked");
-    };
-    el.appendChild(actions);
   }
   aiChatBody.appendChild(el);
   aiChatBody.scrollTop = aiChatBody.scrollHeight;
