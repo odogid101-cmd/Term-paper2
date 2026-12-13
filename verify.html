@@ -145,15 +145,14 @@ button:disabled { opacity: 0.55; cursor: wait; }
     <span>Monkey Scout</span>
   </div>
   <h2>Verify your email</h2>
-  <p class="sub">Use the secure button in your email to verify your account. You can also request a fresh verification email below.</p>
+  <p class="sub">Enter the verification code we sent to your inbox to activate your account.</p>
 
   <input type="email" id="email" placeholder="Email address" autocomplete="email">
-  <input type="text" id="code" placeholder="Verification code" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" readonly>
+  <input type="text" id="code" placeholder="Verification code" autocomplete="one-time-code" inputmode="text" autocapitalize="characters" spellcheck="false">
+
   <div class="row">
-    <button id="verifyBtn" style="width:100%">Verify account</button>
-  </div>
-  <div class="row" style="margin-top:10px">
-    <button id="resendBtn" class="btn-secondary" style="width:100%">Send a new verification email</button>
+    <button id="verifyBtn" class="btn-primary">Verify</button>
+    <button id="resendBtn" class="btn-secondary">Resend</button>
   </div>
 
   <p id="msg"></p>
@@ -163,56 +162,89 @@ button:disabled { opacity: 0.55; cursor: wait; }
 (function () {
   const API_BASE = "https://term-paper-n4kl.onrender.com";
   const emailEl = document.getElementById("email");
-  const resendBtn = document.getElementById("resendBtn");
-  const verifyBtn = document.getElementById("verifyBtn");
   const codeEl = document.getElementById("code");
+  const verifyBtn = document.getElementById("verifyBtn");
+  const resendBtn = document.getElementById("resendBtn");
   const msgEl = document.getElementById("msg");
+
   const params = new URLSearchParams(window.location.search);
-  const token = params.get("token") || "";
-  const emailParam = params.get("email") || "";
-  if (emailParam) emailEl.value = emailParam;
-  if (token) codeEl.value = token;
-  verifyBtn.addEventListener("click", consumeLink);
-  resendBtn.addEventListener("click", resendEmail);
+  const emailParam = params.get("email");
+  const saved = JSON.parse(localStorage.getItem("monkeyScoutVerifyState") || "{}");
+  emailEl.value = emailParam || saved.email || "";
+  codeEl.value = saved.code || "";
+  function persistState() {
+    localStorage.setItem("monkeyScoutVerifyState", JSON.stringify({ email: emailEl.value, code: codeEl.value }));
+  }
+  [emailEl, codeEl].forEach(el => el.addEventListener("input", persistState));
 
-  function setMsg(text, type) { msgEl.className = type || ""; msgEl.innerText = text || ""; }
+  verifyBtn.addEventListener("click", verify);
+  resendBtn.addEventListener("click", resendCode);
+  [emailEl, codeEl].forEach(el => el.addEventListener("keydown", (e) => { if (e.key === "Enter") verify(); }));
 
-  async function consumeLink() {
-    if (!token) { setMsg("Open the verification button from your email first.", "error"); return; }
+  function setMsg(text, type) {
+    msgEl.className = type || "";
+    msgEl.innerText = text || "";
+  }
+
+  async function verify() {
+    setMsg("");
     verifyBtn.disabled = true;
-    setMsg("Verifying your email…");
+    const payload = {
+      email: emailEl.value.trim().toLowerCase(),
+      code: codeEl.value.trim()
+    };
+    if (!payload.email || !payload.code) {
+      setMsg("Please fill in both fields", "error");
+      verifyBtn.disabled = false;
+      return;
+    }
     try {
-      const res = await fetch(API_BASE + "/email-action/consume", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token })
+      const res = await fetch(API_BASE + "/verify-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
       });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.action === "verify") {
-        setMsg("Your account is verified. Taking you to your dashboard…", "success");
-        setTimeout(() => { window.location.href = "dashboard.html"; }, 800);
+      const data = await res.json().catch(() => ({ error: "Invalid response" }));
+      if (res.ok) {
+        localStorage.removeItem("monkeyScoutVerifyState");
+        setMsg(data.message || "Verified successfully", "success");
+        setTimeout(() => { window.location.href = "dashboard.html"; }, 900);
       } else {
-        setMsg(data.error || "This link is invalid or expired. Request a new email.", "error");
-        verifyBtn.disabled = false;
+        setMsg(data.error || "Verification failed", "error");
       }
-    } catch (e) {
-      setMsg("Network error. Please try again.", "error");
+    } catch (err) {
+      setMsg("Network error — try again", "error");
+    } finally {
       verifyBtn.disabled = false;
     }
   }
 
-  async function resendEmail() {
+  async function resendCode() {
+    setMsg("");
+    resendBtn.disabled = true;
     const email = emailEl.value.trim().toLowerCase();
-    if (!email) { setMsg("Enter your email address first.", "error"); return; }
-    resendBtn.disabled = true; setMsg("Sending verification email…");
+    if (!email) {
+      setMsg("Enter your email to resend the code", "error");
+      resendBtn.disabled = false;
+      return;
+    }
     try {
       const res = await fetch(API_BASE + "/resend-verification", {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email })
       });
-      const data = await res.json().catch(() => ({}));
-      setMsg(data.message || data.error || "Request completed.", res.ok ? "success" : "error");
-    } catch (e) { setMsg("Network error — try again", "error"); }
-    finally { resendBtn.disabled = false; }
+      const data = await res.json().catch(() => ({ error: "Invalid response" }));
+      if (res.ok) {
+        setMsg(data.message || "Verification code resent", "success");
+      } else {
+        setMsg(data.error || "Could not resend code", "error");
+      }
+    } catch (err) {
+      setMsg("Network error — try again", "error");
+    } finally {
+      resendBtn.disabled = false;
+    }
   }
 })();
 </script>
