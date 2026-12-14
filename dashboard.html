@@ -2061,8 +2061,24 @@ body { background-color: var(--bg); color: var(--text); }
 
  .recent-delete-dots{padding:2px 7px;color:inherit;cursor:pointer;font-size:18px;border-radius:6px}.recent-delete-dots:hover{background:rgba(255,255,255,.1)}.recent-delete-menu button{background:var(--card);color:var(--danger);padding:9px 12px;border-radius:8px;cursor:pointer;border:1px solid var(--border)}
 
+
+/* Branded generation feedback for the main editor chat */
+.ms-generation-loader{width:min(860px,100%);margin:0 auto;padding:22px 20px;display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-card);animation:msLoaderIn .22s ease both}
+.ms-generation-mark{width:42px;height:42px;min-width:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:19px;letter-spacing:-.04em;background:linear-gradient(145deg,#15945d,#075c3b);box-shadow:0 8px 20px rgba(7,92,59,.22);animation:msMarkPulse 1.5s ease-in-out infinite}
+.ms-generation-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
+.ms-generation-title{font-size:13px;font-weight:750;color:var(--text)}
+.ms-generation-subtitle{font-size:12px;color:var(--muted);line-height:1.45}
+.ms-generation-dots{display:flex;align-items:center;gap:5px;margin-top:2px}
+.ms-generation-dots span{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:msDotBounce .9s ease-in-out infinite}
+.ms-generation-dots span:nth-child(2){animation-delay:.14s}
+.ms-generation-dots span:nth-child(3){animation-delay:.28s}
+@keyframes msDotBounce{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-5px);opacity:1}}
+@keyframes msMarkPulse{0%,100%{transform:scale(1);box-shadow:0 8px 20px rgba(7,92,59,.20)}50%{transform:scale(1.06);box-shadow:0 10px 25px rgba(7,92,59,.32)}}
+@keyframes msLoaderIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.ms-generation-mark,.ms-generation-dots span{animation:none!important}}
+
 /* First-visit Monkey Scout walkthrough */
-.ms-tour-backdrop{position:fixed;inset:0;background:rgba(3,18,12,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:2147483000;isolation:isolate;display:none;align-items:center;justify-content:center;padding:18px;pointer-events:auto}
+.ms-tour-backdrop{position:fixed;inset:0;background:rgba(3,18,12,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:2147483647;display:none;align-items:center;justify-content:center;padding:18px}
 .ms-tour-backdrop.show{display:flex}
 .ms-tour-card{position:relative;z-index:1;width:min(480px,100%);background:#fff;color:#17352a;border:1px solid #dce9e1;border-radius:18px;padding:22px;box-shadow:0 24px 80px rgba(0,0,0,.35);font-family:Inter, sans-serif}
 .ms-tour-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
@@ -2076,14 +2092,14 @@ body { background-color: var(--bg); color: var(--text); }
 .ms-tour-actions button{border-radius:9px;padding:10px 15px;font-size:13px;font-weight:700;cursor:pointer}
 .ms-tour-skip{background:transparent;color:#64786c;border:1px solid #dce8e0}
 .ms-tour-next{background:#087447;color:#fff;border:1px solid #087447;min-width:104px}
-.ms-tour-highlight{position:relative!important;z-index:2147483001!important;outline:3px solid #16a36a!important;outline-offset:4px!important;border-radius:8px!important}
+.ms-tour-highlight{outline:3px solid #16a36a!important;outline-offset:4px!important;border-radius:8px!important}
 .workflow-editor .rich-editor-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px;margin-bottom:9px;border:1px solid var(--border);border-radius:9px;background:var(--card)}
 .workflow-editor .rich-editor-toolbar button,.workflow-editor .rich-editor-toolbar select{min-height:34px;padding:6px 9px;border:1px solid var(--border);border-radius:7px;background:var(--panel);color:var(--text);font-size:12px;cursor:pointer}
 .workflow-editor .rich-editor-toolbar button{font-weight:700;min-width:34px}
 .workflow-editor .rich-editor-toolbar button:hover{background:var(--accent-soft)}
 .workflow-editor .rich-edit-area{min-height:320px;max-height:70vh;overflow:auto;padding:24px 28px;background:#fff;color:#1e293b;border:1px solid #d7e0dc;border-radius:9px;outline:none;font-family:Merriweather,Georgia,serif;font-size:15px;line-height:1.82;text-align:justify}
 .workflow-editor .rich-edit-area h1,.workflow-editor .rich-edit-area h2,.workflow-editor .rich-edit-area h3{font-family:Inter,sans-serif;color:#0f172a;margin:20px 0 10px}
-.workflow-editor .rich-edit-area p{margin:0 0 14px}
+.workflow-editor .rich-edit-area p{margin:0 0 14px;text-align:justify}
 .workflow-editor .rich-edit-area ol,.workflow-editor .rich-edit-area ul{padding-left:28px;margin:12px 0}
 .workflow-editor .rich-edit-area li{margin-bottom:7px}
 @media(max-width:600px){.ms-tour-card{padding:18px}.workflow-editor .rich-edit-area{padding:18px 14px;min-height:260px;font-size:14px}.workflow-editor .rich-editor-toolbar{gap:5px}}
@@ -2113,23 +2129,6 @@ body { background-color: var(--bg); color: var(--text); }
   border-color: rgba(99,102,241,0.55);
   background: rgba(99,102,241,0.18);
 }
-.ai-msg-actions svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}.ai-msg-actions button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:30px}
-
-/* Small in-app notices; deliberately independent of the page viewport/layout. */
-#msToastHost{position:fixed;z-index:2147482500;top:16px;right:16px;width:min(360px,calc(100vw - 32px));display:flex;flex-direction:column;gap:9px;pointer-events:none}
-.ms-toast{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;background:var(--card,#fff);color:var(--text,#17352a);border:1px solid var(--border,#dce9e1);border-left:4px solid #0b8b5a;border-radius:12px;box-shadow:0 12px 34px rgba(0,0,0,.18);font:13px/1.45 Inter,system-ui,sans-serif;animation:msToastIn .22s ease-out;pointer-events:auto}
-.ms-toast.error{border-left-color:#dc5252}.ms-toast.warning{border-left-color:#d59a28}.ms-toast strong{display:block;margin-bottom:2px}.ms-toast small{display:block;color:var(--muted,#718078);font-size:12px}.ms-toast-close{margin-left:auto;border:0;background:transparent;color:inherit;font-size:18px;cursor:pointer;line-height:1}
-@keyframes msToastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
-.ms-image-fallback{height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:linear-gradient(145deg,#eef4f0,#e1ebe5);color:#63776b;font:11px Inter,system-ui,sans-serif;text-align:center}
-.ms-image-fallback svg{width:22px;height:22px;opacity:.7}
-.ms-brand-loader{display:flex;align-items:center;gap:11px;padding:12px 14px}
-.ms-brand-loader-mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#10a36c,#07583f);color:#fff;display:grid;place-items:center;font-weight:900;box-shadow:0 5px 14px rgba(7,88,63,.2);animation:msMarkPulse 1.1s ease-in-out infinite}
-.ms-brand-loader-dots{display:flex;gap:5px;align-items:center}.ms-brand-loader-dots i{width:7px;height:7px;border-radius:50%;background:#0b8b5a;animation:msDotBounce .65s infinite alternate}.ms-brand-loader-dots i:nth-child(2){animation-delay:.15s}.ms-brand-loader-dots i:nth-child(3){animation-delay:.3s}
-@keyframes msDotBounce{to{transform:translateY(-6px);opacity:.45}}@keyframes msMarkPulse{50%{transform:scale(1.06);filter:brightness(1.12)}}
-.ai-chat-msg.user{align-self:flex-end;max-width:88%;background:var(--accent-soft);border:1px solid var(--border);border-radius:14px 14px 4px 14px;padding:9px 12px}
-.ai-chat-msg.ai-pending{display:flex;align-items:center;gap:10px}
-.ai-chat-send-loading{opacity:.65;pointer-events:none}
-
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script defer src="https://unpkg.com/docx@9/dist/index.iife.js"></script>
@@ -2141,7 +2140,6 @@ body { background-color: var(--bg); color: var(--text); }
 <body>
 
 <div class="overlay" id="overlay"></div>
-<div id="msToastHost" aria-live="polite" aria-atomic="false"></div>
 
 <div class="ms-tour-backdrop" id="msTourBackdrop" role="dialog" aria-modal="true" aria-labelledby="msTourTitle">
   <div class="ms-tour-card">
@@ -2415,24 +2413,6 @@ const APP_VIEWS = {
   PROMPT: "prompt",
   TOC: "toc"
 };
-
-function showMsToast(message, type="info", title="") {
-  const host=document.getElementById("msToastHost");
-  if(!host){console.warn(message);return;}
-  const card=document.createElement("div");card.className=`ms-toast ${type}`;
-  const icon=type==="error"?"!":type==="warning"?"◷":"✓";
-  const safeTitle=title|| (type==="error"?"Something went wrong":type==="warning"?"Please wait":"Monkey Scout");
-  card.innerHTML=`<span aria-hidden="true" style="font-weight:900;font-size:17px;line-height:1.1">${icon}</span><span style="flex:1;min-width:0"><strong></strong><small></small></span><button class="ms-toast-close" type="button" aria-label="Dismiss">×</button>`;
-  card.querySelector("strong").textContent=safeTitle;card.querySelector("small").textContent=String(message||"");
-  card.querySelector("button").onclick=()=>card.remove();host.appendChild(card);
-  window.setTimeout(()=>{if(card.isConnected)card.remove();},5600);
-}
-function friendlyErrorMessage(message){
-  const m=String(message||"");
-  if(/rate.?limit|usage limit|too many requests|temporarily at its ai/i.test(m)) return "There are many people using the server right now. Kindly wait for a few moments and try again.";
-  if(/network|failed to fetch|load failed|internet/i.test(m)) return "We couldn't connect to the server. Please check your internet connection and try again.";
-  return m;
-}
 
 const appState = {
   view: APP_VIEWS.DASHBOARD,
@@ -4142,20 +4122,13 @@ function refreshDashboardHome() {
             </div>`;
           }).join("");
           docsEl.querySelectorAll("[data-open-project]").forEach(btn => {
-            btn.addEventListener("click", async () => {
-              const pid=String(btn.dataset.openProject||"");
-              const row=document.querySelector(`.submenu-item.recent-row[data-project-id="${pid}"], .submenu-item[data-project-id="${pid}"]`);
-              const promptCode=row?.dataset.promptCode||"";
-              const tocCode=row?.dataset.tocCode||"";
-              if(promptCode && tocCode){
-                showMsToast("Opening your saved paper…","info","Opening document");
-                await openWorkflowFromRecent(promptCode,tocCode);
-              }else if(row){
-                const title=row.querySelector("span[onclick]");
-                if(title) title.click(); else showMsToast("This saved item could not be opened directly. Please refresh Recent Papers and try again.","warning");
-              }else{
-                showMsToast("This document is not available in Recent Papers yet. Refresh the dashboard and try again.","warning");
-              }
+            btn.addEventListener("click", () => {
+              // Jump to Recent Papers so the user can open the saved project and export again
+              const hist = document.getElementById("historyToggle");
+              if (hist) hist.click();
+              const row = document.querySelector(`.submenu-item.recent-row[data-project-id="${btn.dataset.openProject}"], .submenu-item[data-project-id="${btn.dataset.openProject}"]`);
+              if (row) row.click();
+              else alert("Open Recent Papers and select this project to export Word or PDF again.");
             });
           });
         }
@@ -4188,11 +4161,6 @@ function refreshDashboardHome() {
               </div>`;
             }).join("") + `</div>
             <p style="margin:10px 0 0;font-size:11px;color:var(--muted);">Tip: when adding an image in a chapter, choose <strong>Previous images</strong> to reuse these without re-uploading.</p>`;
-          imgsEl.querySelectorAll("img").forEach(img=>img.addEventListener("error",()=>{
-            const link=img.closest("a");const fallback=document.createElement("div");fallback.className="ms-image-fallback";
-            fallback.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg><span>Image unavailable</span>';
-            if(link){link.removeAttribute("href");link.replaceChildren(fallback);}else img.replaceWith(fallback);
-          },{once:true}));
         }
       }
 
@@ -5296,14 +5264,25 @@ async function generatePaper() {
   const codes = extractWorkflowCodes(prompt);
   if (codes) {
     isGenerating = true;
-    document.getElementById("sendBtn").disabled = true;
+    const sendButton = document.getElementById("sendBtn");
+    sendButton.disabled = true;
+
+    // Pasted prompt/TOC codes behave like a normal chat submission.
+    addMessage("user", prompt);
+    input.value = "";
+    autoResizeTextarea();
+    addLoadingMessage("Opening your paper...");
+
     try {
       await startPaperWithCodes(codes, prompt);
+      removeLoadingMessage();
     } catch (err) {
+      removeLoadingMessage();
       addMessage("error", escapeHTML(err.message || "Could not retrieve codes."));
     } finally {
       isGenerating = false;
-      document.getElementById("sendBtn").disabled = false;
+      sendButton.disabled = false;
+      input.focus();
     }
     return;
   }
@@ -5315,7 +5294,7 @@ async function generatePaper() {
   input.value = "";
   autoResizeTextarea();
 
-  addLoadingMessage();
+  addLoadingMessage("Monkey Scout is working on your document...");
 
   try {
     const res = await fetch(`${API_URL}/generate`, {
@@ -5342,14 +5321,11 @@ async function generatePaper() {
       saveChatSession();
     } else {
       removeLoadingMessage();
-      const friendly=friendlyErrorMessage(data.error || "Failed to generate paper. Please try again.");
-      if(/many people using the server/i.test(friendly))showMsToast(friendly,"warning","Monkey Scout is busy");
-      addMessage("error", escapeHTML(friendly));
+      addMessage("error", "Error: " + escapeHTML(data.error || "Failed to generate paper. Please try again."));
     }
   } catch (e) {
     console.error(e);
     removeLoadingMessage();
-    showMsToast("We couldn't connect to the server. Please check your internet connection and try again.","error","Connection problem");
     addMessage("error", "Network error. Please check your connection or server status.");
   } finally {
     isGenerating = false;
@@ -5357,24 +5333,29 @@ async function generatePaper() {
   }
 }
 
-function addLoadingMessage() {
+function addLoadingMessage(message = "Preparing your academic document...") {
   const chatArea = document.getElementById("chatArea");
+  if (!chatArea) return;
   const welcomeMsg = document.getElementById("welcomeMsg");
   if (welcomeMsg) welcomeMsg.remove();
+  removeLoadingMessage();
 
   const container = document.createElement("div");
   container.className = "chat-msg";
   container.id = "loadingMessage";
   container.innerHTML = `
-    <div class="loading-container">
-      <div class="ms-brand-loader"><div class="ms-brand-loader-mark">M</div><div><div class="loading-text">Monkey Scout is working…</div><div class="ms-brand-loader-dots" aria-label="Loading"><i></i><i></i><i></i></div></div></div>
+    <div class="ms-generation-loader" role="status" aria-live="polite">
+      <div class="ms-generation-mark" aria-hidden="true">M</div>
+      <div class="ms-generation-copy">
+        <div class="ms-generation-title">Monkey Scout is working</div>
+        <div class="ms-generation-subtitle">${escapeHTML(message)}</div>
+        <div class="ms-generation-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+      </div>
     </div>
   `;
-
   chatArea.appendChild(container);
   chatArea.scrollTop = chatArea.scrollHeight;
 }
-
 function removeLoadingMessage() {
   const loading = document.getElementById("loadingMessage");
   if (loading) loading.remove();
@@ -5417,7 +5398,7 @@ async function workflowJSON(url, payload, fallback){
   const response=await fetch(`${API_URL}${url}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
   let data={};
   try{data=await response.json();}catch(_){throw new Error("The server returned an unreadable response.");}
-  if(!response.ok)throw new Error(friendlyErrorMessage(data.error||data.details||fallback||"The request failed."));
+  if(!response.ok)throw new Error(data.error||fallback||"The request failed.");
   return data;
 }
 
@@ -5446,7 +5427,12 @@ async function startPaperWithCodes(codes,userPrompt){
   activePromptCode=codes.prompt_code;
   activePaperTitle=String(data.title||"").trim();
   activePaperMerged=Boolean(data.merged);
-  if(userPrompt)addMessage("user",userPrompt);
+  if(userPrompt){
+    const lastUserMessage=[...document.querySelectorAll("#chatArea .chat-msg.user")].slice(-1)[0];
+    if(!lastUserMessage || lastUserMessage.textContent.trim()!==String(userPrompt).trim()){
+      addMessage("user",userPrompt);
+    }
+  }
 
   const savedSections=Array.isArray(data.sections)?data.sections:[];
   const prelimRow=savedSections.find(x=>Number(x.order_no)===0);
@@ -6015,7 +6001,7 @@ function showSectionEditor(container){
   if(container.dataset.kind!=="toc"){
     addTool("B","bold","Bold");addTool("I","italic","Italic");addTool("U","underline","Underline");
     addTool("• List","insertUnorderedList","Bulleted list");addTool("1. List","insertOrderedList","Numbered list");
-    addTool("Left","justifyLeft","Align left");addTool("Center","justifyCenter","Align center");addTool("Right","justifyRight","Align right");addTool("Justify","justifyFull","Justify text");
+    addTool("Justify","justifyFull","Justify text");
     const size=document.createElement("select");size.setAttribute("aria-label","Font size");
     [["Font size",""],["10 pt","2"],["11 pt","3"],["12 pt","4"],["14 pt","5"],["16 pt","6"],["18 pt","7"]].forEach(([label,value])=>{const o=document.createElement("option");o.textContent=label;o.value=value;size.appendChild(o);});
     size.addEventListener("change",()=>{if(!size.value)return;area.focus();document.execCommand("fontSize",false,size.value);size.value="";});toolbar.appendChild(size);
@@ -8464,8 +8450,9 @@ async function handleWorkflowAction(button,container){
   }
   const userId=getWorkflowUserId(),projectId=container.dataset.projectId,orderNo=Number(container.dataset.orderNo||0);
   if(!userId||!projectId){alert("This paper is not linked to a signed-in account.");return;}
-  workflowBusy=true;const buttons=[...container.querySelectorAll("button")];const originalButtonText=button.textContent;buttons.forEach(b=>b.disabled=true);
-  if(action==="next"){button.classList.add("ms-loading-action");button.innerHTML='<span class="ms-brand-loader-dots"><i></i><i></i><i></i></span> Working…';showMsToast("Your next section is being prepared. This may take a little while.","info","Generating next section");}
+  workflowBusy=true;const buttons=[...container.querySelectorAll("button")];buttons.forEach(b=>b.disabled=true);
+  const showNextLoader = action === "next";
+  if(showNextLoader) addLoadingMessage("Monkey Scout is preparing the next section...");
   try{
     if(action==="next" && container.dataset.kind==="preliminary" && !tocGenerated){
       const td=await workflowJSON("/build-toc",{user_id:userId,prompt_code:activePromptCode},"Could not retrieve the saved table of contents.");
@@ -8517,22 +8504,20 @@ async function handleWorkflowAction(button,container){
         try{const tocContainer=document.querySelector('#chatArea .chat-msg[data-kind="toc"]');if(tocContainer)await updateCurrentTOC(tocContainer.querySelector('[data-action="update-toc"]'),tocContainer);}catch(syncError){addWorkflowStatus("Section saved, but TOC page numbers could not be refreshed: "+syncError.message);}
       }
     }
-  }catch(err){showMsToast(friendlyErrorMessage(err.message||"Workflow action failed."),/rate.?limit|usage limit|busy/i.test(err.message||"")?"warning":"error");}
+  }catch(err){alert(err.message||"Workflow action failed.");}
   finally{
+    if(showNextLoader) removeLoadingMessage();
     workflowBusy=false;
-    if(button && button.isConnected && action==="next"){button.classList.remove("ms-loading-action");button.textContent=originalButtonText;}
     refreshWorkflowActionAvailability();
   }
 }
 
 async function sendFloatingMessage() {
-  const input=document.getElementById("aiChatInput"),sendBtn=document.getElementById("aiChatSendBtn");
-  const text = input.value.trim();
-  if (!text || sendBtn.disabled) return;
-  input.value = "";
+  const text = document.getElementById("aiChatInput").value.trim();
+  if (!text) return;
   addFloatingMsg("user", text);
-  sendBtn.disabled=true;sendBtn.classList.add("ai-chat-send-loading");
-  const pending=addFloatingMsg("ai", "");pending.classList.add("ai-pending");pending.innerHTML='<div class="ms-brand-loader-mark">M</div><div><strong>Monkey Scout is thinking…</strong><div class="ms-brand-loader-dots"><i></i><i></i><i></i></div></div>';
+  document.getElementById("aiChatInput").value = "";
+  addFloatingMsg("ai", "Thinking...");
   const codeMatch = text.match(/\b([A-Z0-9]{5})\b/i);
   const workflowUserId = getWorkflowUserId();
   const wantsOnlyToc = /\b(build|generate|show|get)\b.{0,20}\b(toc|table of contents)\b/i.test(text)
@@ -8596,17 +8581,12 @@ async function sendFloatingMessage() {
     if (res.ok && data.result) {
       addFloatingMsg("ai", data.result, true);
     } else {
-      const friendly=friendlyErrorMessage(data.error || "Assistant error. Try again.");
-      if(/many people using the server/i.test(friendly))showMsToast(friendly,"warning","Monkey Scout is busy");
-      addFloatingMsg("ai", friendly);
+      addFloatingMsg("ai", data.error || "Assistant error. Try again.");
     }
   } catch (e) {
     const last = document.getElementById("aiChatBody").lastElementChild;
     if (last && last.classList.contains("ai")) last.remove();
-    showMsToast("We couldn't connect to the server. Please check your internet connection and try again.","error","Connection problem");
     addFloatingMsg("ai", "Network error. Try again.");
-  } finally {
-    sendBtn.disabled=false;sendBtn.classList.remove("ai-chat-send-loading");
   }
 }
 
@@ -8625,14 +8605,14 @@ function addFloatingMsg(role, text, renderMarkdown=false) {
     const actions = document.createElement("div");
     actions.className = "ai-msg-actions";
     actions.innerHTML = `
-      <button type="button" class="ai-act-copy" title="Copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span>Copy</span></button>
-      <button type="button" class="ai-act-up" title="Helpful" aria-label="Helpful"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11H3V10h4Zm0 0 5-7c1.8 0 2.7 1.3 2.1 3.1L13 10h5.5a2 2 0 0 1 2 2.3l-1.2 7a2 2 0 0 1-2 1.7H7"/></svg></button>
-      <button type="button" class="ai-act-down" title="Not helpful" aria-label="Not helpful"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V3H3v11h4Zm0 0 5 7c1.8 0 2.7-1.3 2.1-3.1L13 14h5.5a2 2 0 0 0 2-2.3l-1.2-7a2 2 0 0 0-2-1.7H7"/></svg></button>
+      <button type="button" class="ai-act-copy" title="Copy">Copy</button>
+      <button type="button" class="ai-act-up" title="Helpful">👍</button>
+      <button type="button" class="ai-act-down" title="Not helpful">👎</button>
     `;
     actions.querySelector(".ai-act-copy").onclick = async () => {
       const ok = await copyTextToClipboard(el.dataset.rawText || el.innerText || "");
-      const label=actions.querySelector(".ai-act-copy span");if(label)label.textContent=ok?"Copied":"Failed";
-      setTimeout(() => { if(label)label.textContent="Copy"; }, 1200);
+      actions.querySelector(".ai-act-copy").textContent = ok ? "Copied" : "Failed";
+      setTimeout(() => { actions.querySelector(".ai-act-copy").textContent = "Copy"; }, 1200);
     };
     actions.querySelector(".ai-act-up").onclick = (e) => {
       actions.querySelectorAll("button").forEach(b => b.classList.remove("picked"));
@@ -8646,7 +8626,6 @@ function addFloatingMsg(role, text, renderMarkdown=false) {
   }
   aiChatBody.appendChild(el);
   aiChatBody.scrollTop = aiChatBody.scrollHeight;
-  return el;
 }
 
 
