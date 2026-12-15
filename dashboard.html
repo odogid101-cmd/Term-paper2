@@ -2209,6 +2209,30 @@ body { background-color: var(--bg); color: var(--text); }
 .ms-global-dots i:nth-child(2){animation-delay:.14s}.ms-global-dots i:nth-child(3){animation-delay:.28s}
 @keyframes msLogoBreath{0%,100%{transform:scale(.92)}50%{transform:scale(1.08)}}
 #msToastStack{position:fixed;right:18px;top:18px;z-index:2147483647;display:flex;flex-direction:column;gap:9px;width:min(360px,calc(100vw - 28px));pointer-events:none}
+
+#msSitePopupOverlay{position:fixed;inset:0;z-index:2147483646;background:rgba(6,24,18,.62);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px}
+#msSitePopupOverlay.show{display:flex}
+.ms-site-popup{position:relative;width:min(440px,100%);max-height:min(92dvh,720px);background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 28px 70px rgba(4,40,28,.35);display:flex;flex-direction:column}
+.ms-site-popup-close{position:absolute;top:12px;right:12px;z-index:3;width:36px;height:36px;border-radius:50%;border:0;background:rgba(15,23,42,.45);color:#fff;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.ms-site-popup-image-wrap{position:relative;flex:0 0 auto;overflow:hidden;background:#0b3d2c}
+.ms-site-popup-image-wrap img{width:100%;max-height:260px;object-fit:cover;display:block}
+.ms-site-popup-image-wrap:after{content:"";position:absolute;left:0;right:0;bottom:0;height:72px;background:linear-gradient(180deg,rgba(255,255,255,0),#fff);pointer-events:none}
+.ms-site-popup-body{flex:1 1 auto;overflow-y:auto;padding:18px 20px 12px;color:#1f2f27;font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.ms-site-popup-title{font-size:18px;font-weight:800;letter-spacing:-.02em;margin:0 0 8px;color:#0f172a}
+.ms-site-popup-footer{flex:0 0 auto;padding:12px 18px 18px;background:#fff;border-top:1px solid #e7eee9}
+.ms-site-popup-btn{display:block;width:100%;text-align:center;text-decoration:none;border:0;border-radius:12px;padding:13px 16px;font-weight:800;font-size:14px;background:linear-gradient(135deg,#12a066,#087447);color:#fff}
+#msNotifBell{position:relative;width:38px;height:38px;border-radius:11px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer}
+#msNotifBell svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+#msNotifBadge{position:absolute;top:4px;right:4px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#ef4444;color:#fff;font-size:10px;font-weight:800;display:none;align-items:center;justify-content:center}
+#msNotifPanel{position:absolute;right:0;top:46px;width:min(340px,calc(100vw - 28px));max-height:420px;overflow:auto;background:var(--sidebar);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-soft);display:none;z-index:1200}
+#msNotifPanel.show{display:block}
+.ms-notif-head{padding:12px 14px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border)}
+.ms-notif-item{padding:12px 14px;border-bottom:1px solid var(--soft-border);cursor:pointer}
+.ms-notif-item:hover{background:rgba(255,255,255,.04)}
+.ms-notif-item .t{font-size:13px;font-weight:700;color:var(--text)}
+.ms-notif-item .b{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ms-notif-empty{padding:18px 14px;font-size:12.5px;color:var(--muted)}
+
 .ms-toast{pointer-events:auto;display:flex;align-items:flex-start;gap:10px;padding:12px 14px;background:#fff;border:1px solid #dce8e1;border-radius:13px;box-shadow:0 12px 34px rgba(12,40,26,.16);color:#24382d;font-size:12px;line-height:1.5;animation:msToastIn .2s ease both}
 .ms-toast:before{content:"";width:8px;height:8px;min-width:8px;margin-top:4px;border-radius:50%;background:#168653}
 .ms-toast.error:before{background:#d34b43}.ms-toast.warning:before{background:#c68a25}.ms-toast.info:before{background:#3484c7}
@@ -2489,7 +2513,8 @@ body { background-color: var(--bg); color: var(--text); }
   const overlay=document.getElementById('msGlobalLoader');
   const caption=document.getElementById('msGlobalLoaderCaption');
   const stack=document.getElementById('msToastStack');
-  let pending=0, hideTimer=null, showTimer=null, initialReady=false;
+  let startupPending=0, pageLoadFired=false, startupHidden=false, loadingDepth=0;
+
   window.msToast=function(message,type='info',duration=4200){
     if(!message)return;
     const card=document.createElement('div');card.className='ms-toast '+(type||'info');
@@ -2516,26 +2541,47 @@ body { background-color: var(--bg); color: var(--text); }
       document.addEventListener('keydown',onKey);actions.append(cancel,ok);panel.append(title,body,actions);shade.appendChild(panel);document.body.appendChild(shade);ok.focus();
     });
   };
-  // Existing alert() calls now use the same branded notification cards.
+  // Keep all alerts in the same branded notification style.
   window.alert=function(message){window.msToast(message,'error',5200);};
-  window.msShowLoading=function(message){if(caption&&message)caption.textContent=message;if(overlay)overlay.classList.remove('ms-hidden');};
-  window.msHideLoading=function(){if(overlay)overlay.classList.add('ms-hidden');};
-  function queueHide(){clearTimeout(hideTimer);if(pending===0&&initialReady)hideTimer=setTimeout(()=>{if(pending===0)window.msHideLoading();},350);}
+
+  // Explicit, reference-counted loading is used ONLY for opening saved papers.
+  window.msShowLoading=function(message){
+    loadingDepth++;
+    if(caption&&message)caption.textContent=message;
+    if(overlay)overlay.classList.remove('ms-hidden');
+  };
+  window.msHideLoading=function(){
+    loadingDepth=Math.max(0,loadingDepth-1);
+    if(loadingDepth===0&&overlay)overlay.classList.add('ms-hidden');
+  };
+
+  // The initial full-screen loader remains visible from first paint until the
+  // browser's initial load event and all requests started during startup finish.
+  function finishStartupIfReady(){
+    if(!pageLoadFired||startupPending!==0||startupHidden)return;
+    startupHidden=true;
+    if(loadingDepth===0&&overlay)overlay.classList.add('ms-hidden');
+  }
   const originalFetch=window.fetch.bind(window);
   window.fetch=function(...args){
-    pending++;
-    clearTimeout(hideTimer);
-    clearTimeout(showTimer);
-    showTimer=setTimeout(()=>{if(overlay&&pending>0){if(caption)caption.textContent='Loading your workspace…';overlay.classList.remove('ms-hidden');}},180);
-    return originalFetch(...args).finally(()=>{pending=Math.max(0,pending-1);if(pending===0){clearTimeout(showTimer);queueHide();}});
+    const isStartupRequest=!pageLoadFired;
+    if(isStartupRequest)startupPending++;
+    let request;
+    try{request=originalFetch(...args);}catch(error){
+      if(isStartupRequest){startupPending=Math.max(0,startupPending-1);finishStartupIfReady();}
+      throw error;
+    }
+    if(!isStartupRequest)return request;
+    return request.finally(()=>{
+      startupPending=Math.max(0,startupPending-1);
+      finishStartupIfReady();
+    });
   };
-  window.addEventListener('load',()=>{initialReady=true;queueHide();});
-  // Show the branded screen immediately when a same-site page navigation begins.
-  document.addEventListener('click',e=>{
-    const link=e.target.closest('a[href]');
-    if(!link||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||link.target==='_blank')return;
-    try{const u=new URL(link.href,location.href);if(u.origin===location.origin&&u.href!==location.href){if(caption)caption.textContent='Opening Monkey Scout…';window.msShowLoading();}}catch(_){ }
-  },true);
+  window.addEventListener('load',()=>{
+    pageLoadFired=true;
+    // Allow load handlers to start their initial dashboard requests first.
+    setTimeout(finishStartupIfReady,0);
+  },{once:true});
 })();
 </script>
 <script>
@@ -4280,6 +4326,7 @@ function refreshDashboardHome() {
               const originalLabel = btn.textContent;
               btn.disabled = true;
               btn.textContent = "Opening...";
+              window.msShowLoading("Opening your saved document…");
 
               try {
                 // Use the same workflow resume function as Recent Papers.
@@ -4312,6 +4359,7 @@ function refreshDashboardHome() {
                 if (typeof showToast === "function") showToast(error.message || "Could not open this paper.", "error");
                 else alert(error.message || "Could not open this paper.");
               } finally {
+                window.msHideLoading();
                 btn.disabled = false;
                 btn.textContent = originalLabel;
               }
@@ -5380,17 +5428,20 @@ async function deleteRecentItem(index) {
 }
 
 async function openWorkflowFromRecent(promptCode, tocCode) {
-  // Always leave Dashboard and open the Academic Editor immediately
-  try { setView(APP_VIEWS.CHAT); } catch (_) {}
+  // Full-screen loading is reserved for opening a saved paper from Recent Papers.
+  window.msShowLoading("Opening your saved document…");
   try {
+    try { setView(APP_VIEWS.CHAT); } catch (_) {}
     const codes = { prompt_code: String(promptCode).toUpperCase(), toc_code: String(tocCode).toUpperCase() };
     await startPaperWithCodes(codes, `PROMPT: ${codes.prompt_code} TOC: ${codes.toc_code}`);
     try { await refreshListOfFigures(); } catch (_) {}
   } catch (err) {
     alert(err.message || "Could not open this paper.");
+  } finally {
+    window.msHideLoading();
+    const submenu = document.getElementById("historySubmenu");
+    if (submenu && submenu.classList.contains("show")) toggleHistory();
   }
-  const submenu = document.getElementById("historySubmenu");
-  if (submenu && submenu.classList.contains("show")) toggleHistory();
 }
 
 function openChatSession(index) {
@@ -5457,13 +5508,9 @@ async function generatePaper() {
     addMessage("user", prompt);
     input.value = "";
     autoResizeTextarea();
-    addLoadingMessage("Opening your paper...");
-
     try {
       await startPaperWithCodes(codes, prompt);
-      removeLoadingMessage();
     } catch (err) {
-      removeLoadingMessage();
       addMessage("error", escapeHTML(err.message || "Could not retrieve codes."));
     } finally {
       isGenerating = false;
@@ -5479,8 +5526,6 @@ async function generatePaper() {
   addMessage("user", prompt);
   input.value = "";
   autoResizeTextarea();
-
-  addLoadingMessage("Monkey Scout is working on your document...");
 
   try {
     const res = await fetch(`${API_URL}/generate`, {
@@ -5498,7 +5543,6 @@ async function generatePaper() {
       const htmlContent = markdownToHTML(cleaned);
       const paginatedHTML = createA4Pages(htmlContent, wordCount, pageCount);
 
-      removeLoadingMessage();
       addMessage("paper", paginatedHTML);
 
       latestResultText = cleaned;
@@ -5506,12 +5550,10 @@ async function generatePaper() {
       activeChatHistory.push({ prompt, result: cleaned, isPaper: true });
       saveChatSession();
     } else {
-      removeLoadingMessage();
       addMessage("error", "Error: " + escapeHTML(data.error || "Failed to generate paper. Please try again."));
     }
   } catch (e) {
     console.error(e);
-    removeLoadingMessage();
     addMessage("error", "Network error. Please check your connection or server status.");
   } finally {
     isGenerating = false;
@@ -7257,7 +7299,22 @@ async function downloadMergedAsPDF(includeMonkeyScout = false){
     // Outer overlay already provides the single Print / Save as PDF control.
     // Do not inject a second button inside the iframe document.
     const printHtml = "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + title + "</title><style>" + printCss + "</style></head><body>" +
-      built.innerHTML + "</body></html>";
+      built.innerHTML + "
+<div id="msSitePopupOverlay" aria-hidden="true">
+  <div class="ms-site-popup" role="dialog" aria-modal="true">
+    <button type="button" class="ms-site-popup-close" id="msSitePopupClose" aria-label="Close">×</button>
+    <div class="ms-site-popup-image-wrap" id="msSitePopupImageWrap" style="display:none;"><img id="msSitePopupImage" alt=""></div>
+    <div class="ms-site-popup-body">
+      <h2 class="ms-site-popup-title" id="msSitePopupTitle"></h2>
+      <div id="msSitePopupText"></div>
+    </div>
+    <div class="ms-site-popup-footer" id="msSitePopupFooter" style="display:none;">
+      <a class="ms-site-popup-btn" id="msSitePopupBtn" href="#" target="_blank" rel="noopener noreferrer">Open</a>
+    </div>
+  </div>
+</div>
+
+</body></html>";
 
     const blob = new Blob([printHtml], { type: "text/html" });
     const blobUrl = URL.createObjectURL(blob);
@@ -8637,8 +8694,6 @@ async function handleWorkflowAction(button,container){
   const userId=getWorkflowUserId(),projectId=container.dataset.projectId,orderNo=Number(container.dataset.orderNo||0);
   if(!userId||!projectId){alert("This paper is not linked to a signed-in account.");return;}
   workflowBusy=true;const buttons=[...container.querySelectorAll("button")];buttons.forEach(b=>b.disabled=true);
-  const showNextLoader = action === "next";
-  if(showNextLoader) addLoadingMessage("Monkey Scout is preparing the next section...");
   try{
     if(action==="next" && container.dataset.kind==="preliminary" && !tocGenerated){
       const td=await workflowJSON("/build-toc",{user_id:userId,prompt_code:activePromptCode},"Could not retrieve the saved table of contents.");
@@ -8692,7 +8747,6 @@ async function handleWorkflowAction(button,container){
     }
   }catch(err){alert(err.message||"Workflow action failed.");}
   finally{
-    if(showNextLoader) removeLoadingMessage();
     workflowBusy=false;
     refreshWorkflowActionAvailability();
   }
@@ -8835,6 +8889,74 @@ if (window.visualViewport) {
   window.visualViewport.addEventListener("resize", syncVisualViewport);
   window.visualViewport.addEventListener("scroll", syncVisualViewport);
 }
+
+
+(function initSiteMessages(){
+  const API = (typeof API_URL !== "undefined" && API_URL) ? API_URL : "https://term-paper-n4kl.onrender.com";
+  const SEEN_KEY = "ms_site_notif_seen_v1";
+  function readSeen(){try{return new Set(JSON.parse(localStorage.getItem(SEEN_KEY)||"[]"));}catch(_){return new Set();}}
+  function writeSeen(set){try{localStorage.setItem(SEEN_KEY, JSON.stringify([...set].slice(-200)));}catch(_){}}
+  function escapeHtml(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+  const overlay=document.getElementById("msSitePopupOverlay");
+  const closeBtn=document.getElementById("msSitePopupClose");
+  const imageWrap=document.getElementById("msSitePopupImageWrap");
+  const imageEl=document.getElementById("msSitePopupImage");
+  const titleEl=document.getElementById("msSitePopupTitle");
+  const textEl=document.getElementById("msSitePopupText");
+  const footer=document.getElementById("msSitePopupFooter");
+  const btn=document.getElementById("msSitePopupBtn");
+  const bell=document.getElementById("msNotifBell");
+  const badge=document.getElementById("msNotifBadge");
+  const panel=document.getElementById("msNotifPanel");
+  const list=document.getElementById("msNotifList");
+  let activePopups=[], notifications=[];
+  function hidePopup(){if(!overlay)return;overlay.classList.remove("show");overlay.setAttribute("aria-hidden","true");}
+  function showPopup(msg){
+    if(!overlay||!msg)return;
+    titleEl.textContent=msg.title||"Announcement";
+    textEl.textContent=msg.body_text||"";
+    if(msg.image_url){imageEl.src=msg.image_url;imageWrap.style.display="";}else{imageEl.removeAttribute("src");imageWrap.style.display="none";}
+    if(msg.button_url){btn.href=msg.button_url;btn.textContent=msg.button_label||"Open";footer.style.display="";}else{btn.removeAttribute("href");footer.style.display="none";}
+    overlay.classList.add("show");overlay.setAttribute("aria-hidden","false");
+  }
+  if(closeBtn) closeBtn.addEventListener("click", hidePopup);
+  if(overlay) overlay.addEventListener("click",(e)=>{if(e.target===overlay)hidePopup();});
+  document.addEventListener("keydown",(e)=>{if(e.key==="Escape")hidePopup();});
+  function renderNotifications(){
+    if(!list)return;
+    const seen=readSeen();
+    if(!notifications.length){list.innerHTML='<div class="ms-notif-empty">No notifications yet.</div>';if(badge)badge.style.display="none";return;}
+    let unread=0;
+    list.innerHTML=notifications.map(n=>{
+      const isNew=!seen.has(String(n.id)); if(isNew) unread++;
+      return `<div class="ms-notif-item" data-id="${n.id}" data-url="${escapeHtml(n.button_url||"")}"><div class="t">${escapeHtml(n.title||"Notification")}${isNew?' · <span style="color:#ef4444;font-size:10px;">NEW</span>':''}</div><div class="b">${escapeHtml(n.body_text||"")}</div></div>`;
+    }).join("");
+    if(badge){if(unread>0){badge.textContent=String(unread>9?"9+":unread);badge.style.display="flex";}else badge.style.display="none";}
+    list.querySelectorAll(".ms-notif-item").forEach(item=>{
+      item.addEventListener("click",()=>{const id=String(item.dataset.id||"");const seen2=readSeen();seen2.add(id);writeSeen(seen2);renderNotifications();const url=item.dataset.url;if(url) window.open(url,"_blank","noopener,noreferrer");});
+    });
+  }
+  if(bell&&panel){
+    bell.addEventListener("click",(e)=>{e.stopPropagation();panel.classList.toggle("show");if(panel.classList.contains("show")){const seen=readSeen();notifications.forEach(n=>seen.add(String(n.id)));writeSeen(seen);renderNotifications();}});
+    document.addEventListener("click",(e)=>{if(!panel.contains(e.target)&&e.target!==bell&&!bell.contains(e.target)) panel.classList.remove("show");});
+  }
+  async function fetchMessages(){
+    try{
+      const res=await fetch(API+"/messages/active");
+      const data=await res.json().catch(()=>({}));
+      if(!res.ok)return;
+      notifications=Array.isArray(data.notifications)?data.notifications:[];
+      activePopups=Array.isArray(data.popups)?data.popups:[];
+      renderNotifications();
+      if(activePopups.length && !sessionStorage.getItem("ms_popup_shown_session")){
+        sessionStorage.setItem("ms_popup_shown_session","1");
+        const idx=(new Date().getDate()+activePopups.length)%activePopups.length;
+        showPopup(activePopups[idx]);
+      }
+    }catch(err){console.warn("site messages fetch failed",err);}
+  }
+  setTimeout(fetchMessages,900);
+})();
 
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 </script>
