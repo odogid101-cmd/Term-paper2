@@ -21,7 +21,7 @@
 <style>
 :root{--bg:#f0f5f2;--card:#fff;--text:#0f172a;--muted:#64748b;--accent:#087447;--accent-soft:rgba(8,116,71,.10);--danger:#dc2626;--border:rgba(15,23,42,.08);--shadow:0 10px 28px rgba(15,23,42,.07);--radius:14px}
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,sans-serif}
-body{background:var(--bg);background-image:radial-gradient(800px 360px at 0% -10%,rgba(8,116,71,.10),transparent 55%);color:var(--text);min-height:100dvh;padding:16px 14px 48px;max-width:720px;margin:0 auto}
+body{background:var(--bg);background-image:radial-gradient(800px 360px at 0% -10%,rgba(8,116,71,.10),transparent 55%);color:var(--text);min-height:100dvh;padding:16px 14px 48px;max-width:920px;margin:0 auto}
 .header{display:flex;align-items:center;gap:12px;margin-bottom:18px;font-size:17px;font-weight:800}
 .back-btn{width:40px;height:40px;border-radius:11px;border:1px solid var(--border);background:var(--card);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow);font-size:18px}
 .badge{margin-left:auto;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:700;padding:5px 10px;border-radius:8px}
@@ -65,6 +65,25 @@ body{background:var(--bg);background-image:radial-gradient(800px 360px at 0% -10
 .modal-box input{width:100%;border:1px solid var(--border);border-radius:10px;padding:11px 12px;font-size:13px;margin-bottom:10px;background:#f8fafc}
 .step-dot{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
 .step-dot span{width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:10px}
+
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tab-btn{border:1px solid var(--border);background:#fff;color:var(--muted);border-radius:999px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer}
+.tab-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.metric{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--border);border-radius:8px;padding:5px 9px;font-weight:600;color:var(--text)}
+.metric strong{color:var(--accent)}
+.btn.danger-soft{background:rgba(220,38,38,.10);color:var(--danger);border:1px solid rgba(220,38,38,.18)}
+.msg-card{border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;background:#fafcfb}
+.msg-card .title{font-weight:700;font-size:14px}
+.msg-card .body{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.5;white-space:pre-wrap;max-height:90px;overflow:hidden}
+.msg-card .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:11px;color:var(--muted)}
+.msg-thumb{width:100%;max-height:140px;object-fit:cover;border-radius:10px;margin-bottom:10px;background:#eef2f0}
+.preview-box{border:1px dashed rgba(8,116,71,.25);border-radius:12px;padding:12px;background:#f7fbf8;margin-top:8px}
+.preview-box img{width:100%;max-height:160px;object-fit:cover;border-radius:10px;display:block}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.grid-2{grid-template-columns:1fr}}
+.field select,.field textarea{width:100%;border:1px solid var(--border);border-radius:10px;padding:11px 13px;font-size:14px;background:#f8fafc;outline:none;color:var(--text)}
+.field textarea{min-height:110px;resize:vertical;line-height:1.5}
+
 </style>
 </head>
 <body>
@@ -109,7 +128,12 @@ body{background:var(--bg);background-image:radial-gradient(800px 360px at 0% -10
     <div class="stat"><div class="label">Sections</div><div class="value" id="statSections">—</div></div>
     <div class="stat"><div class="label">Suspended</div><div class="value" id="statSuspended">—</div></div>
   </div>
-  <div class="card">
+  <div class="tabs">
+    <button type="button" class="tab-btn active" data-tab="users">Users</button>
+    <button type="button" class="tab-btn" data-tab="messages">Messages</button>
+  </div>
+
+  <div id="tabUsers" class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
       <h2 style="margin:0">User management</h2>
       <button class="btn secondary" type="button" id="logoutAdminBtn" style="width:auto;padding:8px 12px;font-size:12px;">Lock admin</button>
@@ -119,7 +143,45 @@ body{background:var(--bg);background-image:radial-gradient(800px 360px at 0% -10
       <button class="btn" type="button" id="searchBtn" style="width:auto">Search</button>
     </div>
     <div id="userList"></div>
-    <p class="note">Passwords are never displayed. You can set a new password for any user. Credits are currently unlimited for all accounts.</p>
+    <p class="note">Passwords are never displayed. You can set a new password, suspend, or permanently delete any non-admin user. Credits are currently unlimited for all accounts.</p>
+  </div>
+
+  <div id="tabMessages" class="card hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+      <h2 style="margin:0">Site messages</h2>
+      <button class="btn secondary" type="button" id="refreshMessagesBtn" style="width:auto;padding:8px 12px;font-size:12px;">Refresh</button>
+    </div>
+    <p class="note" style="margin-top:0;margin-bottom:14px;">Create full-screen dashboard popups and/or phone notifications. Active messages show until the end date.</p>
+    <div class="field"><label for="msgType">Message type</label>
+      <select id="msgType">
+        <option value="popup">Full-screen popup only</option>
+        <option value="notification">Notification only</option>
+        <option value="both">Both (popup + notification)</option>
+      </select>
+    </div>
+    <div class="field"><label for="msgTitle">Title</label><input id="msgTitle" type="text" maxlength="200" placeholder="Announcement title"></div>
+    <div class="field"><label for="msgBody">Message text</label><textarea id="msgBody" placeholder="Write the announcement. For popups this appears between the image and the button."></textarea></div>
+    <div class="field"><label for="msgImageFile">Image (gallery upload)</label>
+      <input id="msgImageFile" type="file" accept="image/*">
+      <input id="msgImageUrl" type="hidden">
+      <div class="preview-box hidden" id="msgImagePreviewWrap"><img id="msgImagePreview" alt="Preview"></div>
+      <p class="note" id="msgImageStatus"></p>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label for="msgBtnLabel">Button label</label><input id="msgBtnLabel" type="text" maxlength="80" value="Open"></div>
+      <div class="field"><label for="msgBtnUrl">Button link (site or WhatsApp)</label><input id="msgBtnUrl" type="url" placeholder="https://… or https://wa.me/…"></div>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label for="msgStarts">Starts at (optional)</label><input id="msgStarts" type="datetime-local"></div>
+      <div class="field"><label for="msgEnds">Ends at (required)</label><input id="msgEnds" type="datetime-local"></div>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:12px;color:var(--text);">
+      <input type="checkbox" id="msgSendPush" checked style="accent-color:var(--accent);"> Also send push notification to devices
+    </label>
+    <button class="btn" type="button" id="createMsgBtn">Publish message</button>
+    <p class="msg" id="msgFormStatus" role="status"></p>
+    <h2 style="margin:22px 0 12px;">Active &amp; recent messages</h2>
+    <div id="messageList"><p class="note">Loading…</p></div>
   </div>
 </div>
 
@@ -153,7 +215,7 @@ function loadSession(){try{const data=JSON.parse(sessionStorage.getItem(SESSION_
 function clearSession(){sessionStorage.removeItem(SESSION_KEY);}
 function showLogin(){document.getElementById("loginEmailStep").classList.remove("hidden");document.getElementById("loginOtpStep").classList.add("hidden");document.getElementById("panel").classList.add("hidden");document.getElementById("adminBadge").textContent="Secure";}
 function showOtpStep(email){document.getElementById("loginEmailStep").classList.add("hidden");document.getElementById("loginOtpStep").classList.remove("hidden");document.getElementById("panel").classList.add("hidden");document.getElementById("otpEmailLabel").textContent=email;document.getElementById("adminOtp").value="";document.getElementById("adminOtp").focus();}
-function showPanel(user){adminId=String(user.id);document.getElementById("loginEmailStep").classList.add("hidden");document.getElementById("loginOtpStep").classList.add("hidden");document.getElementById("panel").classList.remove("hidden");document.getElementById("adminBadge").textContent=user.username||"Admin";Promise.all([loadStats(),loadUsers("")]);}
+function showPanel(user){adminId=String(user.id);document.getElementById("loginEmailStep").classList.add("hidden");document.getElementById("loginOtpStep").classList.add("hidden");document.getElementById("panel").classList.remove("hidden");document.getElementById("adminBadge").textContent=user.username||"Admin";Promise.all([loadStats(),loadUsers(""),loadMessages()]);}
 
 async function requestOtp(){
   const email=document.getElementById("adminEmail").value.trim().toLowerCase();
@@ -209,19 +271,21 @@ async function loadUsers(q){
       <div class="top"><div>
         <div class="name">${escapeHtml(u.username)} <span style="color:var(--muted);font-weight:500;">#${u.id}</span></div>
         <div class="email">${escapeHtml(u.email)}</div>
-      </div><div>
+      </div><div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;">
         ${u.is_admin?'<span class="tag">Admin</span>':''}
         ${u.is_suspended?'<span class="tag warn">Suspended</span>':''}
         ${!u.is_verified?'<span class="tag warn">Unverified</span>':''}
       </div></div>
       <div class="meta">
-        <span>Credits: <strong>${fmtCredits(u.credits)}</strong></span>
+        <span class="metric">Projects: <strong>${Number(u.project_count||0)}</strong></span>
+        <span class="metric">Credits: <strong>${fmtCredits(u.credits)}</strong></span>
         <span>Joined: ${u.created_at?u.created_at.slice(0,10):"—"}</span>
         <span>Last login: ${u.last_login?u.last_login.slice(0,10):"—"}</span>
       </div>
       <div class="actions">
-        <button class="btn secondary" type="button" data-act="edit">Edit name / email / password</button>
-        <button class="btn secondary" type="button" data-act="toggle-suspend">${u.is_suspended?"Reactivate":"Suspend"}</button>
+        <button class="btn secondary" type="button" data-act="edit">Edit profile</button>
+        <button class="btn secondary" type="button" data-act="toggle-suspend">${u.is_suspended?"Reactivate account":"Suspend account"}</button>
+        ${u.is_admin?"":'<button class="btn danger-soft" type="button" data-act="delete">Delete account</button>'}
       </div>
     </div>`).join("");
   list.querySelectorAll("[data-act]").forEach(btn=>{
@@ -230,16 +294,129 @@ async function loadUsers(q){
       const user=users.find(x=>x.id===id);if(!user)return;
       if(btn.dataset.act==="edit"){
         editTargetId=id;
-        document.getElementById("editTargetLabel").textContent=user.username+" (#"+id+")";
+        document.getElementById("editTargetLabel").textContent=user.username+" (#"+id+") · "+(user.project_count||0)+" projects";
         document.getElementById("editUsername").value=user.username||"";
         document.getElementById("editEmail").value=user.email||"";
         document.getElementById("editPassword").value="";
         setMsg(document.getElementById("editMsg"),"");
         openModal("editModal");
       }else if(btn.dataset.act==="toggle-suspend"){suspendUser(id,!user.is_suspended);}
+      else if(btn.dataset.act==="delete"){deleteUser(id,user.username);}
     });
   });
 }
+
+async function deleteUser(targetId,username){
+  if(!confirm("Permanently delete @"+(username||targetId)+"? This cannot be undone."))return;
+  const confirmName=prompt("Type the username to confirm deletion:");
+  if(confirmName!==username){alert("Username did not match. Deletion cancelled.");return;}
+  const res=await fetch(API_URL+"/admin/delete-user",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({admin_id:adminId,target_user_id:targetId})});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok){alert(data.error||"Failed to delete user");return;}
+  await Promise.all([loadStats(),loadUsers(document.getElementById("searchInput").value.trim())]);
+}
+
+function switchTab(name){
+  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
+  document.getElementById("tabUsers").classList.toggle("hidden",name!=="users");
+  document.getElementById("tabMessages").classList.toggle("hidden",name!=="messages");
+}
+document.querySelectorAll(".tab-btn").forEach(btn=>btn.addEventListener("click",()=>switchTab(btn.dataset.tab)));
+
+async function loadMessages(){
+  const list=document.getElementById("messageList");
+  if(!list)return;
+  list.innerHTML="<p class='note'>Loading…</p>";
+  try{
+    const res=await fetch(API_URL+"/admin/messages?admin_id="+encodeURIComponent(adminId));
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok)throw new Error(data.error||"Failed to load messages");
+    const messages=data.messages||[];
+    if(!messages.length){list.innerHTML="<p class='note'>No messages yet. Publish one above.</p>";return;}
+    const now=Date.now();
+    list.innerHTML=messages.map(m=>{
+      const endMs=m.ends_at?Date.parse(m.ends_at):0;
+      const startMs=m.starts_at?Date.parse(m.starts_at):0;
+      const live=m.is_active && startMs<=now && endMs>=now;
+      const typeLabel=m.message_type==="both"?"Popup + notification":(m.message_type==="notification"?"Notification":"Full-screen popup");
+      return `<div class="msg-card" data-id="${m.id}">
+        ${m.image_url?`<img class="msg-thumb" src="${escapeHtml(m.image_url)}" alt="">`:""}
+        <div class="title">${escapeHtml(m.title||"(Untitled)")}</div>
+        <div class="body">${escapeHtml(m.body_text||"")}</div>
+        <div class="meta">
+          <span class="tag">${escapeHtml(typeLabel)}</span>
+          ${live?'<span class="tag">Live</span>':(m.is_active?'<span class="tag warn">Scheduled / ended</span>':'<span class="tag warn">Inactive</span>')}
+          <span>Ends: ${m.ends_at?m.ends_at.replace("T"," ").slice(0,16):"—"}</span>
+        </div>
+        <div class="actions">
+          <button class="btn secondary" type="button" data-act="toggle-active">${m.is_active?"Deactivate":"Activate"}</button>
+          <button class="btn danger-soft" type="button" data-act="delete-msg">Delete</button>
+        </div>
+      </div>`;
+    }).join("");
+    list.querySelectorAll("[data-act]").forEach(btn=>{
+      btn.addEventListener("click",async()=>{
+        const id=Number(btn.closest(".msg-card").dataset.id);
+        const msg=messages.find(x=>x.id===id);if(!msg)return;
+        if(btn.dataset.act==="delete-msg"){
+          if(!confirm("Delete this message?"))return;
+          const res=await fetch(API_URL+"/admin/messages/"+id,{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({admin_id:adminId})});
+          const data=await res.json().catch(()=>({}));
+          if(!res.ok){alert(data.error||"Delete failed");return;}
+          loadMessages();
+        }else if(btn.dataset.act==="toggle-active"){
+          const res=await fetch(API_URL+"/admin/messages/"+id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({admin_id:adminId,is_active:!msg.is_active})});
+          const data=await res.json().catch(()=>({}));
+          if(!res.ok){alert(data.error||"Update failed");return;}
+          loadMessages();
+        }
+      });
+    });
+  }catch(err){
+    list.innerHTML="<p class='note' style='color:var(--danger)'>"+escapeHtml(err.message||"Failed")+"</p>";
+  }
+}
+
+document.getElementById("msgImageFile")&&document.getElementById("msgImageFile").addEventListener("change",async(e)=>{
+  const file=e.target.files&&e.target.files[0];
+  const status=document.getElementById("msgImageStatus");
+  const wrap=document.getElementById("msgImagePreviewWrap");
+  const img=document.getElementById("msgImagePreview");
+  document.getElementById("msgImageUrl").value="";
+  if(!file){status.textContent="";wrap.classList.add("hidden");return;}
+  status.textContent="Uploading image…";
+  try{
+    const form=new FormData();form.append("image",file);form.append("user_id",adminId);
+    const res=await fetch(API_URL+"/upload-image",{method:"POST",body:form});
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok||!data.url)throw new Error(data.error||"Upload failed");
+    document.getElementById("msgImageUrl").value=data.url;
+    img.src=data.display_url||data.url;wrap.classList.remove("hidden");status.textContent="Image uploaded.";
+  }catch(err){status.textContent=err.message||"Upload failed";wrap.classList.add("hidden");}
+});
+
+document.getElementById("createMsgBtn")&&(document.getElementById("createMsgBtn").onclick=async()=>{
+  const status=document.getElementById("msgFormStatus");
+  const btn=document.getElementById("createMsgBtn");
+  setMsg(status,"");
+  const ends=document.getElementById("msgEnds").value;
+  if(!ends){setMsg(status,"Choose an end date/time.");return;}
+  const body={admin_id:adminId,message_type:document.getElementById("msgType").value,title:document.getElementById("msgTitle").value.trim(),body_text:document.getElementById("msgBody").value.trim(),image_url:document.getElementById("msgImageUrl").value.trim()||undefined,button_label:document.getElementById("msgBtnLabel").value.trim()||"Open",button_url:document.getElementById("msgBtnUrl").value.trim()||undefined,ends_at:ends,send_push:document.getElementById("msgSendPush").checked};
+  const starts=document.getElementById("msgStarts").value;if(starts)body.starts_at=starts;
+  if(!body.body_text&&!body.image_url){setMsg(status,"Add message text or an image.");return;}
+  btn.disabled=true;btn.textContent="Publishing…";
+  try{
+    const res=await fetch(API_URL+"/admin/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok)throw new Error(data.error||"Could not publish");
+    setMsg(status,"Message published.",true);
+    document.getElementById("msgTitle").value="";document.getElementById("msgBody").value="";document.getElementById("msgImageUrl").value="";document.getElementById("msgImageFile").value="";document.getElementById("msgImagePreviewWrap").classList.add("hidden");document.getElementById("msgBtnUrl").value="";
+    loadMessages();
+  }catch(err){setMsg(status,err.message||"Failed");}
+  finally{btn.disabled=false;btn.textContent="Publish message";}
+});
+document.getElementById("refreshMessagesBtn")&&(document.getElementById("refreshMessagesBtn").onclick=()=>loadMessages());
+
 
 async function suspendUser(targetId,suspend){
   if(!confirm(suspend?"Suspend this account?":"Reactivate this account?"))return;
