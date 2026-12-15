@@ -2211,18 +2211,19 @@ body { background-color: var(--bg); color: var(--text); }
 #msToastStack{position:fixed;right:18px;top:18px;z-index:2147483647;display:flex;flex-direction:column;gap:9px;width:min(360px,calc(100vw - 28px));pointer-events:none}
 
 /* Admin site messages */
-#msSitePopupOverlay{position:fixed;inset:0;z-index:2147483646;background:rgba(6,24,18,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px}
+#msSitePopupOverlay{position:fixed;inset:0;z-index:2147483646;background:rgba(8,24,17,.20);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:none;align-items:flex-start;justify-content:flex-end;padding:18px;box-sizing:border-box}
 #msSitePopupOverlay.show{display:flex}
-.ms-site-popup{position:relative;width:min(440px,100%);max-height:min(92dvh,720px);background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 28px 70px rgba(4,40,28,.35);display:flex;flex-direction:column}
-.ms-site-popup-close{position:absolute;top:12px;right:12px;z-index:3;width:36px;height:36px;border-radius:50%;border:0;background:rgba(15,23,42,.45);color:#fff;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}
-.ms-site-popup-close:hover{background:rgba(15,23,42,.62)}
-.ms-site-popup-image-wrap{position:relative;flex:0 0 auto;overflow:hidden;background:#0b3d2c}
-.ms-site-popup-image-wrap img{width:100%;max-height:260px;object-fit:cover;display:block}
-.ms-site-popup-image-wrap:after{content:"";position:absolute;left:0;right:0;bottom:0;height:72px;background:linear-gradient(180deg,rgba(255,255,255,0),#fff);pointer-events:none}
-.ms-site-popup-body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 20px 12px;color:#1f2f27;font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
-.ms-site-popup-title{font-size:18px;font-weight:800;letter-spacing:-.02em;margin:0 0 8px;color:#0f172a}
-.ms-site-popup-footer{flex:0 0 auto;padding:12px 18px 18px;background:#fff;border-top:1px solid #e7eee9}
-.ms-site-popup-btn{display:block;width:100%;text-align:center;text-decoration:none;border:0;border-radius:12px;padding:13px 16px;font-weight:800;font-size:14px;background:linear-gradient(135deg,#12a066,#087447);color:#fff}
+.ms-site-popup{position:relative;width:min(410px,calc(100vw - 28px));max-height:min(78dvh,650px);margin:0;background:#fff;border:1px solid rgba(13,110,70,.13);border-radius:18px;overflow:hidden;box-shadow:0 18px 54px rgba(4,40,28,.22);display:flex;flex-direction:column;animation:msPopupIn .22s ease-out both}
+@keyframes msPopupIn{from{opacity:0;transform:translateY(-9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.ms-site-popup-close{position:absolute;top:9px;right:9px;z-index:4;width:27px;height:27px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(10,24,18,.42);backdrop-filter:blur(5px);color:#fff;font-size:17px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.ms-site-popup-close:hover{background:rgba(10,24,18,.68)}
+.ms-site-popup-image-wrap{position:relative;flex:0 0 auto;overflow:hidden;background:#eaf4ee}
+.ms-site-popup-image-wrap img{width:100%;max-height:225px;object-fit:cover;display:block}
+.ms-site-popup-image-wrap:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:88px;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.72) 52%,#fff 100%);pointer-events:none}
+.ms-site-popup-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:9px 19px 15px;color:#263b30;font-size:13.5px;line-height:1.62;white-space:pre-wrap;word-break:break-word}
+.ms-site-popup-title{font-size:17px;font-weight:800;letter-spacing:-.02em;margin:0 0 7px;color:#10271c}
+.ms-site-popup-footer{flex:0 0 auto;padding:11px 17px 15px;background:#fff;border-top:1px solid #e7eee9}
+.ms-site-popup-btn{display:block;width:100%;text-align:center;text-decoration:none;border:0;border-radius:11px;padding:12px 16px;font-weight:800;font-size:13px;background:linear-gradient(135deg,#12a066,#087447);color:#fff}
 #msNotifBell{position:relative;width:38px;height:38px;border-radius:11px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 #msNotifBell svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
 #msNotifBadge{position:absolute;top:4px;right:4px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#ef4444;color:#fff;font-size:10px;font-weight:800;display:none;align-items:center;justify-content:center;line-height:16px}
@@ -8904,7 +8905,7 @@ if (window.visualViewport) {
 
 /* Admin broadcast messages — isolated so failures never block the dashboard */
 try {
-(function initSiteMessages(){
+function initSiteMessages(){
   var API = (typeof API_URL !== "undefined" && API_URL) ? API_URL : "https://term-paper-n4kl.onrender.com";
   var SEEN_KEY = "ms_site_notif_seen_v1";
 
@@ -9025,22 +9026,10 @@ try {
     });
   }
 
-  if (bell && panel) {
+  if (bell) {
     bell.addEventListener("click", function(e){
       e.preventDefault();
-      e.stopPropagation();
-      panel.classList.toggle("show");
-      if (panel.classList.contains("show")) {
-        var seen = readSeen();
-        notifications.forEach(function(n){ seen.add(String(n.id)); });
-        writeSeen(seen);
-        renderNotifications();
-      }
-    });
-    document.addEventListener("click", function(e){
-      if (!panel.contains(e.target) && e.target !== bell && !(bell.contains && bell.contains(e.target))) {
-        panel.classList.remove("show");
-      }
+      window.location.href = "notification.html";
     });
   }
 
@@ -9057,8 +9046,9 @@ try {
         notifications = Array.isArray(data.notifications) ? data.notifications : [];
         activePopups = Array.isArray(data.popups) ? data.popups : [];
         renderNotifications();
-        if (activePopups.length && !sessionStorage.getItem("ms_popup_shown_session")) {
-          try { sessionStorage.setItem("ms_popup_shown_session", "1"); } catch (_) {}
+        // Deliberately show an active announcement on every dashboard load.
+        // Closing it only dismisses this page view; reload/return will show it again.
+        if (activePopups.length) {
           var idx = (new Date().getDate() + activePopups.length) % activePopups.length;
           showPopup(activePopups[idx]);
         }
@@ -9067,7 +9057,13 @@ try {
   }
 
   setTimeout(fetchMessages, 1200);
-})();
+}
+// The popup markup is placed after this script in the HTML, so wait until parsing is complete.
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initSiteMessages, { once: true });
+} else {
+  initSiteMessages();
+}
 } catch (siteMsgErr) {
   console.warn("site messages init skipped", siteMsgErr);
 }

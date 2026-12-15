@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1100">
+<meta name="theme-color" content="#087447">
+<title>Notifications | Monkey Scout</title>
+<script>
+/* Match the dashboard's extension-hiding behavior. Hosting must rewrite extensionless paths for direct reloads. */
+(function(){try{var p=location.pathname||"";if(/\.html$/i.test(p)&&p.toLowerCase()!=="/index.html"){history.replaceState(null,"",p.replace(/\.html$/i,"")+location.search+location.hash);}}catch(e){}})();
+</script>
+<style>
+:root{color-scheme:light;--green:#087447;--green2:#12a066;--ink:#17251d;--muted:#718078;--line:#e5eee8;--soft:#f4f8f5}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#f7faf8;color:var(--ink);font-family:Inter,Arial,sans-serif}
+body{padding:26px 18px 50px}.shell{width:min(760px,100%);margin:0 auto}.top{display:flex;align-items:center;gap:14px;margin-bottom:25px}.back{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--green);text-decoration:none;font-size:20px;font-weight:700}.brand{display:flex;align-items:center;gap:10px;min-width:0}.brand img{width:38px;height:38px;object-fit:contain;border-radius:10px}.brand-name{font-size:14px;font-weight:850;letter-spacing:.01em}.brand-sub{font-size:11px;color:var(--muted);margin-top:2px}.heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:0 0 17px}.heading h1{font-size:25px;letter-spacing:-.04em;margin:0;color:#10271c}.heading p{font-size:12px;color:var(--muted);margin:6px 0 0}.count{background:#e6f4eb;color:var(--green);font-size:11px;font-weight:800;padding:7px 10px;border-radius:999px;white-space:nowrap}
+#messageList{display:flex;flex-direction:column;gap:15px}.message{background:#fff;border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 8px 26px rgba(20,60,38,.045)}.message.unread{border-color:#b8dfc8;box-shadow:0 8px 26px rgba(20,110,66,.08)}.image-wrap{position:relative;background:#eaf4ee;max-height:260px;overflow:hidden}.image-wrap img{display:block;width:100%;max-height:260px;object-fit:cover}.image-wrap:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:86px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.78) 55%,#fff)}.content{padding:18px 20px 19px}.meta{display:flex;align-items:center;gap:8px;margin-bottom:8px}.type{font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:850;color:var(--green);background:#eaf6ef;border-radius:999px;padding:5px 8px}.new{font-size:10px;color:#d44b40;font-weight:850}.message h2{font-size:17px;line-height:1.35;margin:0 0 8px;color:#14271c}.body-text{font-size:13px;line-height:1.7;color:#425248;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;padding-right:5px}.action{display:inline-flex;align-items:center;justify-content:center;margin-top:15px;padding:10px 16px;border-radius:10px;background:linear-gradient(135deg,var(--green2),var(--green));color:#fff;text-decoration:none;font-size:12px;font-weight:800}.empty,.status{padding:35px 20px;text-align:center;background:#fff;border:1px dashed #cbdcd1;border-radius:16px;color:var(--muted);font-size:13px}.empty strong{display:block;color:#263a2e;font-size:15px;margin-bottom:7px}.error button{margin-top:12px;border:0;border-radius:9px;padding:9px 14px;background:var(--green);color:#fff;font-weight:700}
+@media(max-width:600px){body{padding:17px 12px 35px}.heading h1{font-size:22px}.content{padding:15px}.message h2{font-size:16px}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="top">
+    <a class="back" href="dashboard.html" aria-label="Back to dashboard">‹</a>
+    <div class="brand"><img src="https://i.ibb.co/gGHgNv2/msl.png" alt="Monkey Scout logo"><div><div class="brand-name">MONKEY SCOUT</div><div class="brand-sub">Updates and announcements</div></div></div>
+  </header>
+  <section class="heading"><div><h1>Notifications</h1><p>Messages and announcements from Monkey Scout.</p></div><span class="count" id="messageCount">Loading…</span></section>
+  <section id="messageList"><div class="status">Loading messages…</div></section>
+</main>
+<script>
+(function(){
+  'use strict';
+  var API='https://term-paper-n4kl.onrender.com';
+  var SEEN_KEY='ms_site_notif_seen_v1';
+  var list=document.getElementById('messageList');
+  var count=document.getElementById('messageCount');
+  function readSeen(){try{return new Set(JSON.parse(localStorage.getItem(SEEN_KEY)||'[]').map(String));}catch(e){return new Set();}}
+  function writeSeen(s){try{localStorage.setItem(SEEN_KEY,JSON.stringify(Array.from(s).slice(-200)));}catch(e){}}
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function safeUrl(v){var u=String(v||'').trim();return /^(https?:\/\/|mailto:|whatsapp:|tel:)/i.test(u)?u:'';}
+  function render(messages){
+    var seen=readSeen();
+    count.textContent=messages.length+' '+(messages.length===1?'message':'messages');
+    if(!messages.length){list.innerHTML='<div class="empty"><strong>You’re all caught up.</strong>There are no active messages right now.</div>';return;}
+    list.innerHTML=messages.map(function(m){
+      var id=String(m.id==null?'':m.id), unread=!seen.has(id), image=safeUrl(m.image_url), url=safeUrl(m.button_url);
+      var kind=String(m.message_type||'message').toLowerCase();
+      return '<article class="message '+(unread?'unread':'')+'" data-id="'+esc(id)+'">'+
+        (image?'<div class="image-wrap"><img src="'+esc(image)+'" alt="" loading="lazy"></div>':'')+
+        '<div class="content"><div class="meta"><span class="type">'+esc(kind)+'</span>'+(unread?'<span class="new">NEW</span>':'')+'</div>'+
+        '<h2>'+esc(m.title||'Monkey Scout update')+'</h2><div class="body-text">'+esc(m.body_text||'')+'</div>'+
+        (url?'<a class="action" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(m.button_label||'Open')+'</a>':'')+
+        '</div></article>';
+    }).join('');
+    list.querySelectorAll('.message').forEach(function(card){card.addEventListener('click',function(e){if(e.target.closest('a'))return;var id=card.getAttribute('data-id');var s=readSeen();s.add(id);writeSeen(s);card.classList.remove('unread');var n=card.querySelector('.new');if(n)n.remove();});});
+  }
+  function load(){
+    fetch(API+'/messages/active',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('Request failed');return r.json();}).then(function(data){
+      var messages=Array.isArray(data.messages)?data.messages:[];
+      messages.sort(function(a,b){return String(b.created_at||'').localeCompare(String(a.created_at||''));});
+      render(messages);
+    }).catch(function(){list.innerHTML='<div class="status error">Messages could not be loaded. Check your connection and try again.<br><button type="button" id="retry">Try again</button></div>';var b=document.getElementById('retry');if(b)b.addEventListener('click',load);count.textContent='';});
+  }
+  load();
+})();
+</script>
+</body>
+</html>
