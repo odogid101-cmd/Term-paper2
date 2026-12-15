@@ -2129,6 +2129,94 @@ body { background-color: var(--bg); color: var(--text); }
   border-color: rgba(99,102,241,0.55);
   background: rgba(99,102,241,0.18);
 }
+
+/* Copilot: compact, readable academic chat formatting */
+.ai-chat-msg{
+  box-sizing:border-box;
+  max-width:90%;
+  font-size:12px;
+  line-height:1.58;
+  overflow-wrap:anywhere;
+}
+.ai-chat-msg.ai{
+  text-align:justify;
+  text-justify:inter-word;
+  padding:11px 13px;
+}
+.ai-chat-msg.ai p{margin:0 0 8px;text-align:justify}
+.ai-chat-msg.ai p:last-child{margin-bottom:0}
+.ai-chat-msg.ai ol,
+.ai-chat-msg.ai ul{
+  box-sizing:border-box;
+  width:100%;
+  margin:7px 0 9px!important;
+  padding-left:22px!important;
+  list-style-position:outside!important;
+}
+.ai-chat-msg.ai li{
+  padding-left:2px;
+  margin:0 0 6px;
+  text-align:justify;
+  overflow-wrap:anywhere;
+}
+.ai-chat-msg.ai li::marker{font-size:.92em;color:#176b49;font-weight:650}
+.ai-chat-msg.ai h1,.ai-chat-msg.ai h2,.ai-chat-msg.ai h3,
+.ai-chat-msg.ai h4{font-size:12.5px;line-height:1.4;margin:9px 0 5px}
+.ai-chat-msg.ai strong{font-weight:700}
+.ai-chat-msg.ai .ai-msg-actions{justify-content:flex-start}
+.ai-msg-actions button{
+  min-width:34px;
+  min-height:30px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  font-size:11px;
+}
+.ai-msg-actions button svg{width:14px;height:14px;display:block;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ai-msg-actions button.picked{background:rgba(8,116,71,.12);border-color:#168653;color:#087447}
+
+
+/* High-contrast text for the green merged-document contents menu */
+.merged-reader-toc-menu{color:#fff!important}
+.merged-reader-toc-menu .merged-reader-toc-item,
+.merged-reader-toc-menu .merged-reader-toc-item.sub{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  opacity:1!important;
+}
+.merged-reader-toc-menu .merged-reader-toc-item:hover,
+.merged-reader-toc-menu .merged-reader-toc-item:focus-visible{
+  color:#fff!important;
+  background:rgba(255,255,255,.14)!important;
+}
+.merged-reader-toc-menu .merged-reader-toc-empty{color:rgba(255,255,255,.78)!important}
+
+
+/* Monkey Scout global page loader and unified notification cards */
+.logo-dot{width:25px!important;height:25px!important;min-width:25px!important;border-radius:8px!important;background:#fff url("https://i.ibb.co/gGHgNv2/msl.png") center/contain no-repeat!important;box-shadow:none!important}
+.logo-dot::after{display:none!important}
+.ms-generation-mark{overflow:hidden;background:#fff!important;padding:4px}
+.ms-generation-mark img{width:100%;height:100%;object-fit:contain;border-radius:10px;display:block}
+#msGlobalLoader{position:fixed;inset:0;z-index:2147483645;background:rgba(247,251,248,.96);backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;opacity:1;visibility:visible;transition:opacity .22s ease,visibility .22s ease}
+#msGlobalLoader.ms-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.ms-global-loader-card{display:flex;flex-direction:column;align-items:center;gap:13px;padding:26px 30px;min-width:210px;background:#fff;border:1px solid #dcebe2;border-radius:20px;box-shadow:0 18px 55px rgba(4,53,34,.13)}
+.ms-global-logo{width:76px;height:76px;object-fit:contain;border-radius:18px;animation:msLogoBreath 1.35s ease-in-out infinite}
+.ms-global-brand{font-size:15px;font-weight:800;letter-spacing:.01em;color:#075b3d}
+.ms-global-caption{font-size:11px;color:#728078}
+.ms-global-dots{display:flex;gap:6px;align-items:center}
+.ms-global-dots i{width:7px;height:7px;border-radius:50%;background:#0b8a5b;animation:msDotBounce .9s ease-in-out infinite}
+.ms-global-dots i:nth-child(2){animation-delay:.14s}.ms-global-dots i:nth-child(3){animation-delay:.28s}
+@keyframes msLogoBreath{0%,100%{transform:scale(.92)}50%{transform:scale(1.08)}}
+#msToastStack{position:fixed;right:18px;top:18px;z-index:2147483647;display:flex;flex-direction:column;gap:9px;width:min(360px,calc(100vw - 28px));pointer-events:none}
+.ms-toast{pointer-events:auto;display:flex;align-items:flex-start;gap:10px;padding:12px 14px;background:#fff;border:1px solid #dce8e1;border-radius:13px;box-shadow:0 12px 34px rgba(12,40,26,.16);color:#24382d;font-size:12px;line-height:1.5;animation:msToastIn .2s ease both}
+.ms-toast:before{content:"";width:8px;height:8px;min-width:8px;margin-top:4px;border-radius:50%;background:#168653}
+.ms-toast.error:before{background:#d34b43}.ms-toast.warning:before{background:#c68a25}.ms-toast.info:before{background:#3484c7}
+.ms-toast button{margin-left:auto;border:0;background:transparent;color:#7b8981;font-size:16px;line-height:1;padding:0 0 0 5px}
+@keyframes msToastIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){#msToastStack{right:10px;top:10px;width:calc(100vw - 20px)}.ms-global-loader-card{min-width:190px}}
+@media(prefers-reduced-motion:reduce){.ms-global-logo,.ms-global-dots i{animation:none!important}}
+
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script defer src="https://unpkg.com/docx@9/dist/index.iife.js"></script>
@@ -2138,6 +2226,15 @@ body { background-color: var(--bg); color: var(--text); }
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
 <body>
+<div id="msGlobalLoader" role="status" aria-live="polite">
+  <div class="ms-global-loader-card">
+    <img class="ms-global-logo" src="https://i.ibb.co/gGHgNv2/msl.png" alt="Monkey Scout"/>
+    <div class="ms-global-brand">Monkey Scout</div>
+    <div class="ms-global-caption" id="msGlobalLoaderCaption">Preparing your workspace…</div>
+    <div class="ms-global-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+  </div>
+</div>
+<div id="msToastStack" aria-live="polite" aria-atomic="false"></div>
 
 <div class="overlay" id="overlay"></div>
 
@@ -2387,6 +2484,60 @@ body { background-color: var(--bg); color: var(--text); }
   </div>
 </div>
 
+<script>
+(function(){
+  const overlay=document.getElementById('msGlobalLoader');
+  const caption=document.getElementById('msGlobalLoaderCaption');
+  const stack=document.getElementById('msToastStack');
+  let pending=0, hideTimer=null, showTimer=null, initialReady=false;
+  window.msToast=function(message,type='info',duration=4200){
+    if(!message)return;
+    const card=document.createElement('div');card.className='ms-toast '+(type||'info');
+    const text=document.createElement('div');text.textContent=String(message);card.appendChild(text);
+    const close=document.createElement('button');close.type='button';close.setAttribute('aria-label','Dismiss');close.textContent='×';close.onclick=()=>card.remove();card.appendChild(close);
+    stack.appendChild(card);
+    while(stack.children.length>4)stack.firstElementChild.remove();
+    if(duration>0)setTimeout(()=>card.remove(),duration);
+  };
+  window.msConfirm=function(message,confirmLabel='Continue',cancelLabel='Cancel'){
+    return new Promise(resolve=>{
+      const shade=document.createElement('div');
+      shade.style.cssText='position:fixed;inset:0;z-index:2147483647;background:rgba(3,22,14,.58);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:18px;';
+      const panel=document.createElement('div');
+      panel.style.cssText='width:min(390px,100%);background:#fff;border:1px solid #dce8e1;border-radius:17px;padding:20px;box-shadow:0 24px 70px rgba(0,0,0,.25);font:13px/1.6 Inter,system-ui,sans-serif;color:#263b30;';
+      const title=document.createElement('div');title.textContent='Monkey Scout';title.style.cssText='font-size:15px;font-weight:800;color:#075b3d;margin-bottom:8px;';
+      const body=document.createElement('div');body.textContent=String(message||'Are you sure?');body.style.cssText='white-space:pre-line;color:#53645b;margin-bottom:18px;';
+      const actions=document.createElement('div');actions.style.cssText='display:flex;justify-content:flex-end;gap:8px;';
+      const cancel=document.createElement('button');cancel.type='button';cancel.textContent=cancelLabel;cancel.style.cssText='border:1px solid #d8e4dc;background:#f7faf8;color:#40564a;border-radius:9px;padding:9px 13px;font-weight:700;';
+      const ok=document.createElement('button');ok.type='button';ok.textContent=confirmLabel;ok.style.cssText='border:1px solid #08734b;background:#08734b;color:#fff;border-radius:9px;padding:9px 13px;font-weight:700;';
+      let settled=false;const finish=value=>{if(settled)return;settled=true;shade.remove();document.removeEventListener('keydown',onKey);resolve(value);};
+      const onKey=e=>{if(e.key==='Escape')finish(false);};
+      cancel.onclick=()=>finish(false);ok.onclick=()=>finish(true);shade.addEventListener('click',e=>{if(e.target===shade)finish(false);});
+      document.addEventListener('keydown',onKey);actions.append(cancel,ok);panel.append(title,body,actions);shade.appendChild(panel);document.body.appendChild(shade);ok.focus();
+    });
+  };
+  // Existing alert() calls now use the same branded notification cards.
+  window.alert=function(message){window.msToast(message,'error',5200);};
+  window.msShowLoading=function(message){if(caption&&message)caption.textContent=message;if(overlay)overlay.classList.remove('ms-hidden');};
+  window.msHideLoading=function(){if(overlay)overlay.classList.add('ms-hidden');};
+  function queueHide(){clearTimeout(hideTimer);if(pending===0&&initialReady)hideTimer=setTimeout(()=>{if(pending===0)window.msHideLoading();},350);}
+  const originalFetch=window.fetch.bind(window);
+  window.fetch=function(...args){
+    pending++;
+    clearTimeout(hideTimer);
+    clearTimeout(showTimer);
+    showTimer=setTimeout(()=>{if(overlay&&pending>0){if(caption)caption.textContent='Loading your workspace…';overlay.classList.remove('ms-hidden');}},180);
+    return originalFetch(...args).finally(()=>{pending=Math.max(0,pending-1);if(pending===0){clearTimeout(showTimer);queueHide();}});
+  };
+  window.addEventListener('load',()=>{initialReady=true;queueHide();});
+  // Show the branded screen immediately when a same-site page navigation begins.
+  document.addEventListener('click',e=>{
+    const link=e.target.closest('a[href]');
+    if(!link||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||link.target==='_blank')return;
+    try{const u=new URL(link.href,location.href);if(u.origin===location.origin&&u.href!==location.href){if(caption)caption.textContent='Opening Monkey Scout…';window.msShowLoading();}}catch(_){ }
+  },true);
+})();
+</script>
 <script>
 const API_URL = "https://term-paper-n4kl.onrender.com";
 let currentUser = null;
@@ -3635,8 +3786,9 @@ function isGuestMode() {
 }
 function requireAccount(reason) {
   const msg = reason || "Create an account or log in to continue.";
-  const go = confirm(msg + "\n\nOK = Sign in / Create account\nCancel = Stay as guest");
-  if (go) window.location.href = "index.html#sign-in";
+  window.msConfirm(msg, "Sign in / Create account", "Stay as guest").then(go => {
+    if (go) window.location.href = "index.html#sign-in";
+  });
   return false;
 }
 function guardGuestDownload(e) {
@@ -4122,13 +4274,47 @@ function refreshDashboardHome() {
             </div>`;
           }).join("");
           docsEl.querySelectorAll("[data-open-project]").forEach(btn => {
-            btn.addEventListener("click", () => {
-              // Jump to Recent Papers so the user can open the saved project and export again
-              const hist = document.getElementById("historyToggle");
-              if (hist) hist.click();
-              const row = document.querySelector(`.submenu-item.recent-row[data-project-id="${btn.dataset.openProject}"], .submenu-item[data-project-id="${btn.dataset.openProject}"]`);
-              if (row) row.click();
-              else alert("Open Recent Papers and select this project to export Word or PDF again.");
+            btn.addEventListener("click", async () => {
+              const projectId = String(btn.dataset.openProject || "");
+              const uidNow = localStorage.getItem("user_id") || "";
+              const originalLabel = btn.textContent;
+              btn.disabled = true;
+              btn.textContent = "Opening...";
+
+              try {
+                // Use the same workflow resume function as Recent Papers.
+                let project = null;
+                if (uidNow && /^\\d+$/.test(uidNow)) {
+                  const response = await fetch(`${API_URL}/workflow-projects?user_id=${encodeURIComponent(uidNow)}`);
+                  const payload = await response.json();
+                  project = (payload.projects || []).find(item => String(item.project_id) === projectId);
+                }
+
+                if (project && project.prompt_code && project.toc_code) {
+                  await openWorkflowFromRecent(project.prompt_code, project.toc_code);
+                  return;
+                }
+
+                // Fallback: open the actual Recent Papers row's title link,
+                // not the non-clickable row container.
+                const historyToggle = document.getElementById("historyToggle");
+                const submenu = document.getElementById("historySubmenu");
+                if (submenu && !submenu.classList.contains("show") && historyToggle) historyToggle.click();
+
+                const row = document.querySelector(`.submenu-item.recent-row[data-project-id="${projectId}"]`);
+                const titleLink = row && row.querySelector("span[onclick]");
+                if (titleLink) {
+                  titleLink.click();
+                } else {
+                  throw new Error("This saved paper could not be found in Recent Papers. Please refresh and try again.");
+                }
+              } catch (error) {
+                if (typeof showToast === "function") showToast(error.message || "Could not open this paper.", "error");
+                else alert(error.message || "Could not open this paper.");
+              } finally {
+                btn.disabled = false;
+                btn.textContent = originalLabel;
+              }
             });
           });
         }
@@ -5345,7 +5531,7 @@ function addLoadingMessage(message = "Preparing your academic document...") {
   container.id = "loadingMessage";
   container.innerHTML = `
     <div class="ms-generation-loader" role="status" aria-live="polite">
-      <div class="ms-generation-mark" aria-hidden="true">M</div>
+      <div class="ms-generation-mark" aria-hidden="true"><img src="https://i.ibb.co/gGHgNv2/msl.png" alt=""/></div>
       <div class="ms-generation-copy">
         <div class="ms-generation-title">Monkey Scout is working</div>
         <div class="ms-generation-subtitle">${escapeHTML(message)}</div>
@@ -5374,11 +5560,11 @@ function addMessage(role, content) {
   } else if (role === "paper") {
     container.innerHTML = content;
   } else if (role === "error") {
-    container.innerHTML = `
-      <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: #f87171; padding: 16px 20px; border-radius: 10px; font-size: 14px;">
-        <strong>Error:</strong> ${content}
-      </div>
-    `;
+    const safeText=document.createElement("div");
+    safeText.textContent=String(content||"Something went wrong.");
+    container.classList.add("chat-error-message");
+    container.appendChild(safeText);
+    if(typeof window.msToast==="function") window.msToast(safeText.textContent,"error");
   }
 
   chatArea.appendChild(container);
@@ -8124,7 +8310,7 @@ function bindFigureInteractions(root) {
     if (delH) {
       delH.addEventListener("click", async (e) => {
         e.stopPropagation();
-        if (!confirm("Delete this figure?")) return;
+        if (!await window.msConfirm("Delete this figure? This change will be saved to your document.", "Delete figure", "Keep figure")) return;
         const card = e.target.closest(".chat-msg") || (root && root.closest ? root.closest(".chat-msg") : null) || root;
         fig.remove();
         if (card && card.classList && card.classList.contains("chat-msg")) {
@@ -8471,7 +8657,7 @@ async function handleWorkflowAction(button,container){
       }
       // Confirm a lightweight wording refinement; the backend applies only exact text patches.
       if(mode === "full"){
-        const ok = confirm("Refine wording in this section? Groq will suggest small text improvements only. Existing headings, chapter structure and images will be preserved.");
+        const ok = await window.msConfirm("Refine wording in this section? Groq will suggest small text improvements only. Existing headings, chapter structure and images will be preserved.", "Refine wording", "Cancel");
         if(!ok) return;
       }
       const d=await workflowJSON("/pull-next",{
@@ -8605,14 +8791,21 @@ function addFloatingMsg(role, text, renderMarkdown=false) {
     const actions = document.createElement("div");
     actions.className = "ai-msg-actions";
     actions.innerHTML = `
-      <button type="button" class="ai-act-copy" title="Copy">Copy</button>
-      <button type="button" class="ai-act-up" title="Helpful">👍</button>
-      <button type="button" class="ai-act-down" title="Not helpful">👎</button>
+      <button type="button" class="ai-act-copy" title="Copy">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg>
+        <span>Copy</span>
+      </button>
+      <button type="button" class="ai-act-up" title="Helpful" aria-label="Helpful">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Z"></path><path d="M7 10 12 3a2 2 0 0 1 2 2l-1 5h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7"></path></svg>
+      </button>
+      <button type="button" class="ai-act-down" title="Not helpful" aria-label="Not helpful">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3Z"></path><path d="m7 14 5 7a2 2 0 0 0 2-2l-1-5h6a2 2 0 0 0 2-2l-2-7a2 2 0 0 0-2-2H7"></path></svg>
+      </button>
     `;
     actions.querySelector(".ai-act-copy").onclick = async () => {
       const ok = await copyTextToClipboard(el.dataset.rawText || el.innerText || "");
-      actions.querySelector(".ai-act-copy").textContent = ok ? "Copied" : "Failed";
-      setTimeout(() => { actions.querySelector(".ai-act-copy").textContent = "Copy"; }, 1200);
+      actions.querySelector(".ai-act-copy span").textContent = ok ? "Copied" : "Failed";
+      setTimeout(() => { actions.querySelector(".ai-act-copy span").textContent = "Copy"; }, 1200);
     };
     actions.querySelector(".ai-act-up").onclick = (e) => {
       actions.querySelectorAll("button").forEach(b => b.classList.remove("picked"));
