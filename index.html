@@ -188,12 +188,30 @@
     }
     @media(max-width:390px){.nav-actions .btn-green{padding:10px 12px;font-size:12px}.steps{grid-template-columns:1fr}.hero-actions .btn{width:100%}.floating-note{padding:10px 12px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
-  </style>
+  
+/* Terms acceptance and readable authentication status */
+.terms-accept-row{display:flex;align-items:flex-start;gap:9px;padding:11px 12px;border:1px solid #dce9e1;border-radius:11px;background:#f7fbf8;color:#40564a;font-size:11px;line-height:1.55}
+.terms-accept-row input{width:16px;height:16px;min-width:16px;margin:1px 0 0;accent-color:#087b50}
+.terms-accept-row a{color:#08734b;font-weight:800;text-decoration:underline;text-underline-offset:2px}
+#termsAcceptWrap[hidden]{display:none!important}
+#msg{display:none;min-height:0;margin:2px 0 0;padding:10px 12px;border-radius:10px;font-size:12px;line-height:1.5;border:1px solid transparent}
+#msg.show{display:block}
+#msg.success{background:#effaf4;border-color:#bce7cd;color:#17663f!important}
+#msg.error{background:#fff4f2;border-color:#f3c8c1;color:#a12c20!important}
+.ms-terms-backdrop{position:fixed;inset:0;z-index:99999;background:rgba(4,24,16,.62);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:18px}
+.ms-terms-backdrop.show{display:flex}
+.ms-terms-dialog{width:min(680px,100%);max-height:min(82vh,760px);overflow:auto;background:#fff;border:1px solid #dce8e0;border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.28);padding:22px;color:#20352a}
+.ms-terms-dialog h2{font-size:22px;margin:0 0 6px}.ms-terms-dialog h3{font-size:13px;margin:18px 0 5px;color:#075b3d}
+.ms-terms-dialog p,.ms-terms-dialog li{font-size:12px;line-height:1.7;color:#53645b}
+.ms-terms-dialog .terms-close{position:sticky;top:0;float:right;border:0;border-radius:9px;background:#eef5f0;padding:8px 11px;color:#234b37;font-weight:700}
+.ms-terms-meta{font-size:10px;color:#87958d;margin-bottom:12px}
+
+</style>
 </head>
 <body>
 <header class="site-header">
   <a class="brand" href="#" aria-label="Monkey Scout home" id="brandHome">
-    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 4.5h10a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+    <span class="brand-mark" aria-hidden="true"><img src="https://i.ibb.co/gGHgNv2/msl.png" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:inherit"></span>
     <span>MONKEY SCOUT</span>
   </a>
   <nav class="nav-links" id="navLinks" aria-label="Main navigation">
@@ -280,7 +298,7 @@
 <section class="auth-view" id="authView" aria-label="Account access">
   <div class="auth-card">
     <button class="auth-back" type="button" id="backToHome">← Back to home</button>
-    <div class="auth-logo"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 4.5h10a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span> MONKEY SCOUT</div>
+    <div class="auth-logo"><span class="brand-mark"><img src="https://i.ibb.co/gGHgNv2/msl.png" alt="Monkey Scout" style="width:100%;height:100%;object-fit:contain;border-radius:inherit"></span> MONKEY SCOUT</div>
     <h2 id="authTitle">Welcome back.</h2>
     <p class="auth-subtitle" id="authSubtitle">Sign in to continue to your academic workspace.</p>
     <form class="auth-form" id="authForm">
@@ -289,6 +307,10 @@
       <div class="field" id="identifierField"><label for="identifier">Email or username</label><input id="identifier" name="identifier" placeholder="Enter your email or username" autocomplete="username"></div>
       <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password"></div>
       <div class="forgot-row" id="forgotRow"><a href="forget-password.html">Forgot password?</a></div>
+      <label class="terms-accept-row" id="termsAcceptWrap" hidden>
+        <input id="termsAccepted" type="checkbox" required>
+        <span>I have read and agree to the <a href="#terms" id="openTerms">Terms of Service</a> and understand how Monkey Scout handles my account and submitted content.</span>
+      </label>
       <button class="btn btn-green auth-submit" id="submitBtn" type="submit">Sign In</button>
       <p id="msg" role="status" aria-live="polite"></p>
     </form>
@@ -297,6 +319,25 @@
     <p class="auth-footnote">By continuing, you agree to use the workspace responsibly and review generated work before submission.</p>
   </div>
 </section>
+
+<div class="ms-terms-backdrop" id="termsBackdrop" role="dialog" aria-modal="true" aria-labelledby="termsTitle">
+  <div class="ms-terms-dialog">
+    <button class="terms-close" type="button" id="closeTerms">Close</button>
+    <h2 id="termsTitle">Monkey Scout Terms of Service</h2>
+    <div class="ms-terms-meta">Version 1.0 · Effective 15 December 2026</div>
+    <p>These Terms explain the conditions for using Monkey Scout. By creating an account, you agree to follow them. If you do not agree, do not create an account or use account-only services.</p>
+    <h3>1. The service</h3><p>Monkey Scout provides tools for planning academic projects, researching topics, generating and editing drafts, organizing references, and exporting documents. Features may change or be temporarily unavailable as the service is maintained.</p>
+    <h3>2. Accounts and security</h3><p>You must provide accurate registration information, keep your sign-in details secure, and tell us if you believe your account has been accessed without permission. You are responsible for activity carried out through your account.</p>
+    <h3>3. Academic responsibility and AI-generated content</h3><p>AI-generated material can contain mistakes, unsupported statements, incomplete references, or outdated information. You must review, verify, edit, and properly acknowledge material in line with your institution's rules. Do not submit generated work as your own where that would breach academic-integrity requirements.</p>
+    <h3>4. Your content and permitted use</h3><p>You retain responsibility for the prompts, documents, images, and other material you submit. You must have the rights and permissions needed to upload or use that material. Do not use the service to violate another person's rights, impersonate others, distribute unlawful content, or interfere with the service.</p>
+    <h3>5. Storage, exports, and availability</h3><p>We aim to keep saved projects available, but cannot guarantee uninterrupted access or permanent storage. Keep your own copies of important work and exported documents. Some features may depend on third-party providers and their availability or limits.</p>
+    <h3>6. Usage limits and credits</h3><p>Some features may be subject to usage limits, fair-use controls, or temporary capacity restrictions. We may apply reasonable limits to protect service reliability and access for other users.</p>
+    <h3>7. Suspension and termination</h3><p>We may restrict or suspend access where these Terms are breached, the service is misused, security is at risk, or action is required by law. You may stop using Monkey Scout at any time.</p>
+    <h3>8. Changes to the service or these Terms</h3><p>We may update features or these Terms. If a material change affects account use, we will take reasonable steps to make the updated terms available. Continued use after the effective date means you accept the updated Terms where permitted by law.</p>
+    <h3>9. Disclaimer and limitation</h3><p>The service is provided on an as-available basis. To the extent permitted by applicable law, Monkey Scout does not guarantee that generated content is accurate, complete, suitable for a particular purpose, or accepted by an educational institution. Nothing in these Terms removes rights that cannot legally be excluded.</p>
+    <h3>10. Contact</h3><p>For questions about these Terms, use the Contact Support option provided on the Monkey Scout website.</p>
+  </div>
+</div>
 
 <script>
 (function(){
@@ -319,6 +360,9 @@
   const submitBtn = document.getElementById("submitBtn");
   const forgotRow = document.getElementById("forgotRow");
   const authForm = document.getElementById("authForm");
+  const termsAcceptWrap = document.getElementById("termsAcceptWrap");
+  const termsAccepted = document.getElementById("termsAccepted");
+  const termsBackdrop = document.getElementById("termsBackdrop");
   let isLogin = true;
 
   function showAuth(mode){
@@ -348,6 +392,9 @@
     emailField.classList.toggle("hidden",isLogin);
     identifierField.classList.toggle("hidden",!isLogin);
     forgotRow.classList.toggle("hidden",!isLogin);
+    termsAcceptWrap.hidden = isLogin;
+    termsAccepted.required = !isLogin;
+    if(isLogin) termsAccepted.checked = false;
     usernameEl.required = !isLogin;
     emailEl.required = !isLogin;
     identifierEl.required = isLogin;
@@ -421,9 +468,14 @@
     window.location.href = "dashboard.html?guest=1";
   }
   function setMessage(message,success){
-    msgEl.textContent=message;
-    msgEl.style.color=success?"#08734b":"#b42318";
+    msgEl.textContent=message || "";
+    msgEl.className = message ? (success ? "show success" : "show error") : "";
+    msgEl.setAttribute("role",success?"status":"alert");
   }
+  document.getElementById("openTerms").addEventListener("click",e=>{e.preventDefault();termsBackdrop.classList.add("show");});
+  document.getElementById("closeTerms").addEventListener("click",()=>termsBackdrop.classList.remove("show"));
+  termsBackdrop.addEventListener("click",e=>{if(e.target===termsBackdrop)termsBackdrop.classList.remove("show");});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")termsBackdrop.classList.remove("show");});
   authForm.addEventListener("submit",async function(event){
     event.preventDefault();
     setMessage("",false);
@@ -437,8 +489,9 @@
         if(!payload.identifier || !payload.password) throw new Error("Enter your email or username and password.");
         endpoint="/login";
       }else{
-        payload={username:usernameEl.value.trim(),email:emailEl.value.trim(),password:passwordEl.value};
+        payload={username:usernameEl.value.trim(),email:emailEl.value.trim(),password:passwordEl.value,terms_accepted:termsAccepted.checked,terms_version:"1.0"};
         if(!payload.username || !payload.email || !payload.password) throw new Error("Please complete all fields.");
+        if(!payload.terms_accepted) throw new Error("Please read and accept the Terms of Service before creating your account.");
         endpoint="/register";
       }
       const response=await fetch(API_BASE+endpoint,{
