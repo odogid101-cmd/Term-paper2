@@ -7322,9 +7322,7 @@ async function downloadMergedAsPDF(includeMonkeyScout = false){
     // Outer overlay already provides the single Print / Save as PDF control.
     // Do not inject a second button inside the iframe document.
     const printHtml = "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + title + "</title><style>" + printCss + "</style></head><body>" +
-      built.innerHTML + "
-
-</body></html>";
+      built.innerHTML + "\n\n</body></html>";
 
     const blob = new Blob([printHtml], { type: "text/html" });
     const blobUrl = URL.createObjectURL(blob);
