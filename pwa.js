@@ -1,33 +1,59 @@
-/* Monkey Scout PWA setup and install prompt. */
+/* Monkey Scout PWA: install is initiated only from Settings > Get App. */
 (() => {
+  let deferredInstallPrompt = null;
+  const statusText = () => document.getElementById("getAppStatus");
+  const isStandalone = () =>
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+
+  function updateInstallStatus(message) {
+    const el = statusText();
+    if (el) el.textContent = message;
+  }
+
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("/sw.js", { scope: "/" })
-        .catch(error => console.warn("Monkey Scout service worker:", error));
-    });
+        .catch(error => console.warn("Monkey Scout service worker registration failed:", error));
+    }, { once: true });
   }
-  let installEvent = null;
+
+  if (isStandalone()) updateInstallStatus("Monkey Scout is already installed on this device");
+
   window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
-    installEvent = event;
-    if (document.getElementById("ms-pwa-install")) return;
-    const button = document.createElement("button");
-    button.id = "ms-pwa-install";
-    button.type = "button";
-    button.textContent = "Install Monkey Scout";
-    button.setAttribute("aria-label", "Install Monkey Scout app");
-    button.style.cssText = "position:fixed;right:16px;bottom:18px;z-index:2147483000;border:0;border-radius:999px;padding:12px 17px;background:#075C3B;color:#fff;font:700 13px system-ui;box-shadow:0 8px 24px #0003;cursor:pointer";
-    button.addEventListener("click", async () => {
-      if (!installEvent) return;
-      installEvent.prompt();
-      await installEvent.userChoice.catch(() => null);
-      installEvent = null;
-      button.remove();
-    });
-    document.body.appendChild(button);
+    deferredInstallPrompt = event;
+    if (!isStandalone()) updateInstallStatus("Ready to install Monkey Scout on this device");
   });
+
   window.addEventListener("appinstalled", () => {
-    document.getElementById("ms-pwa-install")?.remove();
-    installEvent = null;
+    deferredInstallPrompt = null;
+    updateInstallStatus("Monkey Scout is installed on this device");
   });
+
+  window.msInstallApp = async function () {
+    if (isStandalone()) {
+      updateInstallStatus("Monkey Scout is already installed on this device");
+      return;
+    }
+    if (deferredInstallPrompt) {
+      const promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      promptEvent.prompt();
+      const choice = await promptEvent.userChoice.catch(() => null);
+      if (choice && choice.outcome === "accepted") {
+        updateInstallStatus("Installing Monkey Scout…");
+      } else {
+        updateInstallStatus("Installation was cancelled. You can try again here.");
+      }
+      return;
+    }
+
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const help = isIOS
+      ? "To install Monkey Scout on iPhone/iPad, tap Share in Safari, then choose Add to Home Screen."
+      : "If Chrome does not show the install prompt yet, open the browser menu (⋮) and choose Install app or Add to Home screen. If that option is missing, reload the website and try again.";
+    updateInstallStatus("Use your browser menu to install Monkey Scout");
+    window.alert(help);
+  };
 })();
