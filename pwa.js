@@ -6,13 +6,11 @@
         .catch(error => console.warn("Monkey Scout service worker:", error));
     });
   }
-
   let installEvent = null;
   window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
     installEvent = event;
     if (document.getElementById("ms-pwa-install")) return;
-
     const button = document.createElement("button");
     button.id = "ms-pwa-install";
     button.type = "button";
@@ -28,7 +26,6 @@
     });
     document.body.appendChild(button);
   });
-
   window.addEventListener("appinstalled", () => {
     document.getElementById("ms-pwa-install")?.remove();
     installEvent = null;
