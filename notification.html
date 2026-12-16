@@ -7,7 +7,7 @@
 <title>Notifications | Monkey Scout</title>
 <script src="/pwa.js" defer></script>
 <script>
-/* Match the dashboard's extension-hiding behavior. Hosting must rewrite extensionless paths for direct reloads. */
+/* extension-hiding behavior. Hosting must rewrite extensionless paths for direct reloads. */
 (function(){try{var p=location.pathname||"";if(/\.html$/i.test(p)&&p.toLowerCase()!=="/index.html"){history.replaceState(null,"",p.replace(/\.html$/i,"")+location.search+location.hash);}}catch(e){}})();
 </script>
 <style>
