@@ -20,11 +20,6 @@
 <title>Monkey Scout | Term Paper Generation & Academic Workspace</title>
 <!-- Desktop layout on all devices: fixed layout width, browser scales to fit -->
 <meta name="viewport" content="width=1100" />
-<meta name="theme-color" content="#075C3B" />
-<link rel="manifest" href="/manifest.json" />
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
-<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <meta property="og:image" content="https://i.postimg.cc/3xqH7Z6F/20261110-205017.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -7329,8 +7324,7 @@ async function downloadMergedAsPDF(includeMonkeyScout = false){
     // Outer overlay already provides the single Print / Save as PDF control.
     // Do not inject a second button inside the iframe document.
     const printHtml = "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + title + "</title><style>" + printCss + "</style></head><body>" +
-      built.innerHTML + "\n\n<script src="/pwa.js" defer></script>
-</body></html>";
+      built.innerHTML + "\n\n</body></html>";
 
     const blob = new Blob([printHtml], { type: "text/html" });
     const blobUrl = URL.createObjectURL(blob);
