@@ -17,6 +17,11 @@
 <meta charset="utf-8" />
 <title>Settings | Monkey Scout</title>
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="theme-color" content="#075C3B" />
+<link rel="manifest" href="/manifest.json" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -326,6 +331,16 @@ input:checked + .slider:before { transform: translateX(20px); }
   <div>
     <div class="title">App preferences</div>
     <div class="subtitle" id="appSettingSummary">Theme: System · Text: 16px</div>
+  </div>
+  <span class="chevron">›</span>
+</div>
+
+
+<div class="section-label">Monkey Scout App</div>
+<div class="setting-item" id="getAppSetting" role="button" tabindex="0" onclick="window.msInstallApp && window.msInstallApp()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.msInstallApp&&window.msInstallApp();}">
+  <div>
+    <div class="title">Get App</div>
+    <div class="subtitle" id="getAppStatus">Install Monkey Scout on this device</div>
   </div>
   <span class="chevron">›</span>
 </div>
@@ -909,5 +924,6 @@ async function onPushToggleChange(e) {
 document.getElementById("pushToggle")?.addEventListener("change", onPushToggleChange);
 refreshPushUI();
 </script>
+<script src="/pwa.js" defer></script>
 </body>
 </html>
