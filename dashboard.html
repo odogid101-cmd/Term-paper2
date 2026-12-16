@@ -8909,8 +8909,7 @@ try {
 function initSiteMessages(){
   var API = (typeof API_URL !== "undefined" && API_URL) ? API_URL : "https://term-paper-n4kl.onrender.com";
   var SEEN_KEY = "ms_site_notif_seen_v1";
-  var POPUP_LAST_SHOWN_KEY = "ms_site_popup_last_shown_v1";
-  var POPUP_REPEAT_MS = 20 * 60 * 60 * 1000;
+  var POPUP_CYCLE_KEY = "ms_site_popup_cycle_last_id_v1";
 
   function readSeen(){
     try { return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || "[]")); }
@@ -9037,7 +9036,7 @@ function initSiteMessages(){
   }
 
   function fetchMessages(){
-    fetch(API + "/messages/active")
+    fetch(API + "/messages/active", { cache: "no-store" })
       .then(function(res){
         return res.json().then(function(data){
           return { ok: res.ok, data: data };
@@ -9049,26 +9048,17 @@ function initSiteMessages(){
         notifications = Array.isArray(data.notifications) ? data.notifications : [];
         activePopups = Array.isArray(data.popups) ? data.popups : [];
         renderNotifications();
-        // Each popup repeats after 20 hours, but never beyond its active end date.
-        // The timestamp is stored per message on this device/browser.
+        // Rotate through active popup messages on every dashboard load.
+        // Example: A, then B, then A again. Expired/deactivated messages are
+        // already excluded by the API, so the cycle automatically skips them.
         if (activePopups.length) {
-          var now = Date.now();
-          var lastShown = {};
-          try { lastShown = JSON.parse(localStorage.getItem(POPUP_LAST_SHOWN_KEY) || "{}"); } catch (_) { lastShown = {}; }
-          if (!lastShown || typeof lastShown !== "object" || Array.isArray(lastShown)) lastShown = {};
-          var eligible = activePopups.find(function(msg){
-            var id = String(msg.id);
-            var previous = Number(lastShown[id] || 0);
-            return !previous || (now - previous) >= POPUP_REPEAT_MS;
-          });
-          if (eligible) {
-            lastShown[String(eligible.id)] = now;
-            // Drop entries for messages that are no longer active.
-            var activeIds = new Set(activePopups.map(function(msg){ return String(msg.id); }));
-            Object.keys(lastShown).forEach(function(id){ if (!activeIds.has(id)) delete lastShown[id]; });
-            try { localStorage.setItem(POPUP_LAST_SHOWN_KEY, JSON.stringify(lastShown)); } catch (_) {}
-            showPopup(eligible);
-          }
+          var previousId = "";
+          try { previousId = String(localStorage.getItem(POPUP_CYCLE_KEY) || ""); } catch (_) {}
+          var previousIndex = activePopups.findIndex(function(msg){ return String(msg.id) === previousId; });
+          var nextIndex = previousIndex < 0 ? 0 : (previousIndex + 1) % activePopups.length;
+          var nextPopup = activePopups[nextIndex];
+          try { localStorage.setItem(POPUP_CYCLE_KEY, String(nextPopup.id)); } catch (_) {}
+          showPopup(nextPopup);
         }
       })
       .catch(function(){ /* silent — never block UI */ });
