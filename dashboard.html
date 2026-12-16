@@ -2210,20 +2210,21 @@ body { background-color: var(--bg); color: var(--text); }
 @keyframes msLogoBreath{0%,100%{transform:scale(.92)}50%{transform:scale(1.08)}}
 #msToastStack{position:fixed;right:18px;top:18px;z-index:2147483647;display:flex;flex-direction:column;gap:9px;width:min(360px,calc(100vw - 28px));pointer-events:none}
 
-/* Admin site messages */
-#msSitePopupOverlay{position:fixed;inset:0;z-index:2147483646;background:rgba(8,24,17,.20);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:none;align-items:flex-start;justify-content:flex-end;padding:18px;box-sizing:border-box}
+/* Admin site messages — large centred announcement modal */
+#msSitePopupOverlay{position:fixed;inset:0;z-index:2147483646;background:rgba(5,20,13,.62);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:10px;box-sizing:border-box}
 #msSitePopupOverlay.show{display:flex}
-.ms-site-popup{position:relative;width:min(410px,calc(100vw - 28px));max-height:min(78dvh,650px);margin:0;background:#fff;border:1px solid rgba(13,110,70,.13);border-radius:18px;overflow:hidden;box-shadow:0 18px 54px rgba(4,40,28,.22);display:flex;flex-direction:column;animation:msPopupIn .22s ease-out both}
-@keyframes msPopupIn{from{opacity:0;transform:translateY(-9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
-.ms-site-popup-close{position:absolute;top:9px;right:9px;z-index:4;width:27px;height:27px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(10,24,18,.42);backdrop-filter:blur(5px);color:#fff;font-size:17px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
-.ms-site-popup-close:hover{background:rgba(10,24,18,.68)}
-.ms-site-popup-image-wrap{position:relative;flex:0 0 auto;overflow:hidden;background:#eaf4ee}
-.ms-site-popup-image-wrap img{width:100%;max-height:225px;object-fit:cover;display:block}
-.ms-site-popup-image-wrap:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:88px;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.72) 52%,#fff 100%);pointer-events:none}
-.ms-site-popup-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:9px 19px 15px;color:#263b30;font-size:13.5px;line-height:1.62;white-space:pre-wrap;word-break:break-word}
-.ms-site-popup-title{font-size:17px;font-weight:800;letter-spacing:-.02em;margin:0 0 7px;color:#10271c}
-.ms-site-popup-footer{flex:0 0 auto;padding:11px 17px 15px;background:#fff;border-top:1px solid #e7eee9}
-.ms-site-popup-btn{display:block;width:100%;text-align:center;text-decoration:none;border:0;border-radius:11px;padding:12px 16px;font-weight:800;font-size:13px;background:linear-gradient(135deg,#12a066,#087447);color:#fff}
+.ms-site-popup{position:relative;width:min(900px,calc(100vw - 20px));height:min(94dvh,1000px);max-height:94dvh;margin:auto;background:#fff;border:1px solid rgba(13,110,70,.16);border-radius:22px;overflow:hidden;box-shadow:0 28px 90px rgba(0,20,10,.38);display:flex;flex-direction:column;animation:msPopupIn .24s ease-out both}
+@keyframes msPopupIn{from{opacity:0;transform:translateY(12px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
+.ms-site-popup-close{position:absolute;top:13px;right:13px;z-index:4;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(10,24,18,.55);backdrop-filter:blur(6px);color:#fff;font-size:24px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.ms-site-popup-close:hover{background:rgba(10,24,18,.78)}
+.ms-site-popup-image-wrap{position:relative;flex:0 0 auto;overflow:hidden;background:#eaf4ee;max-height:42%;min-height:0}
+.ms-site-popup-image-wrap img{width:100%;height:100%;max-height:390px;min-height:180px;object-fit:cover;display:block}
+.ms-site-popup-image-wrap:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:115px;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.78) 55%,#fff 100%);pointer-events:none}
+.ms-site-popup-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px clamp(20px,5vw,54px) 25px;color:#263b30;font-size:clamp(14px,1.8vw,17px);line-height:1.72;white-space:pre-wrap;word-break:break-word}
+.ms-site-popup-title{font-size:clamp(21px,3vw,30px);font-weight:850;letter-spacing:-.03em;margin:0 0 14px;color:#10271c;line-height:1.2}
+.ms-site-popup-footer{flex:0 0 auto;padding:15px clamp(18px,4vw,42px) 20px;background:#fff;border-top:1px solid #e7eee9}
+.ms-site-popup-btn{display:block;width:100%;text-align:center;text-decoration:none;border:0;border-radius:13px;padding:15px 18px;font-weight:800;font-size:15px;background:linear-gradient(135deg,#12a066,#087447);color:#fff}
+@media(max-width:600px){#msSitePopupOverlay{padding:7px}.ms-site-popup{width:calc(100vw - 14px);height:96dvh;max-height:96dvh;border-radius:18px}.ms-site-popup-image-wrap{max-height:34%}.ms-site-popup-image-wrap img{min-height:145px;max-height:270px}.ms-site-popup-body{padding:17px 18px 20px}.ms-site-popup-close{top:10px;right:10px;width:36px;height:36px}}
 #msNotifBell{position:relative;width:38px;height:38px;border-radius:11px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 #msNotifBell svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
 #msNotifBadge{position:absolute;top:4px;right:4px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#ef4444;color:#fff;font-size:10px;font-weight:800;display:none;align-items:center;justify-content:center;line-height:16px}
@@ -8908,6 +8909,8 @@ try {
 function initSiteMessages(){
   var API = (typeof API_URL !== "undefined" && API_URL) ? API_URL : "https://term-paper-n4kl.onrender.com";
   var SEEN_KEY = "ms_site_notif_seen_v1";
+  var POPUP_LAST_SHOWN_KEY = "ms_site_popup_last_shown_v1";
+  var POPUP_REPEAT_MS = 20 * 60 * 60 * 1000;
 
   function readSeen(){
     try { return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || "[]")); }
@@ -9046,11 +9049,26 @@ function initSiteMessages(){
         notifications = Array.isArray(data.notifications) ? data.notifications : [];
         activePopups = Array.isArray(data.popups) ? data.popups : [];
         renderNotifications();
-        // Deliberately show an active announcement on every dashboard load.
-        // Closing it only dismisses this page view; reload/return will show it again.
+        // Each popup repeats after 20 hours, but never beyond its active end date.
+        // The timestamp is stored per message on this device/browser.
         if (activePopups.length) {
-          var idx = (new Date().getDate() + activePopups.length) % activePopups.length;
-          showPopup(activePopups[idx]);
+          var now = Date.now();
+          var lastShown = {};
+          try { lastShown = JSON.parse(localStorage.getItem(POPUP_LAST_SHOWN_KEY) || "{}"); } catch (_) { lastShown = {}; }
+          if (!lastShown || typeof lastShown !== "object" || Array.isArray(lastShown)) lastShown = {};
+          var eligible = activePopups.find(function(msg){
+            var id = String(msg.id);
+            var previous = Number(lastShown[id] || 0);
+            return !previous || (now - previous) >= POPUP_REPEAT_MS;
+          });
+          if (eligible) {
+            lastShown[String(eligible.id)] = now;
+            // Drop entries for messages that are no longer active.
+            var activeIds = new Set(activePopups.map(function(msg){ return String(msg.id); }));
+            Object.keys(lastShown).forEach(function(id){ if (!activeIds.has(id)) delete lastShown[id]; });
+            try { localStorage.setItem(POPUP_LAST_SHOWN_KEY, JSON.stringify(lastShown)); } catch (_) {}
+            showPopup(eligible);
+          }
         }
       })
       .catch(function(){ /* silent — never block UI */ });
