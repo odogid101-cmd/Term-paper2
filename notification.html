@@ -43,7 +43,8 @@ body{padding:26px 18px 50px}.shell{width:min(760px,100%);margin:0 auto}.top{disp
     if(!messages.length){list.innerHTML='<div class="empty"><strong>You’re all caught up.</strong>There are no active messages right now.</div>';return;}
     list.innerHTML=messages.map(function(m){
       var id=String(m.id==null?'':m.id), unread=!seen.has(id), image=safeUrl(m.image_url), url=safeUrl(m.button_url);
-      var kind=String(m.message_type||'message').toLowerCase();
+      var rawKind=String(m.message_type||'message').toLowerCase();
+      var kind=rawKind==='both'?'Popup and notification':(rawKind==='popup'?'Popup announcement':(rawKind==='notification'?'Phone notification':'Message'));
       return '<article class="message '+(unread?'unread':'')+'" data-id="'+esc(id)+'">'+
         (image?'<div class="image-wrap"><img src="'+esc(image)+'" alt="" loading="lazy"></div>':'')+
         '<div class="content"><div class="meta"><span class="type">'+esc(kind)+'</span>'+(unread?'<span class="new">NEW</span>':'')+'</div>'+

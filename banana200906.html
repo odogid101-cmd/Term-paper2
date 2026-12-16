@@ -151,12 +151,12 @@ body{background:var(--bg);background-image:radial-gradient(800px 360px at 0% -10
       <h2 style="margin:0">Site messages</h2>
       <button class="btn secondary" type="button" id="refreshMessagesBtn" style="width:auto;padding:8px 12px;font-size:12px;">Refresh</button>
     </div>
-    <p class="note" style="margin-top:0;margin-bottom:14px;">Create full-screen dashboard popups and/or phone notifications. Active messages show until the end date.</p>
+    <p class="note" style="margin-top:0;margin-bottom:14px;">Create dashboard popups and/or phone notifications. Popups can reappear every 20 hours while the message remains active, up to its end date.</p>
     <div class="field"><label for="msgType">Message type</label>
       <select id="msgType">
         <option value="popup">Full-screen popup only</option>
         <option value="notification">Notification only</option>
-        <option value="both">Both (popup + notification)</option>
+        <option value="both">Popup and phone notification</option>
       </select>
     </div>
     <div class="field"><label for="msgTitle">Title</label><input id="msgTitle" type="text" maxlength="200" placeholder="Announcement title"></div>
@@ -338,7 +338,7 @@ async function loadMessages(){
       const endMs=m.ends_at?Date.parse(m.ends_at):0;
       const startMs=m.starts_at?Date.parse(m.starts_at):0;
       const live=m.is_active && startMs<=now && endMs>=now;
-      const typeLabel=m.message_type==="both"?"Popup + notification":(m.message_type==="notification"?"Notification":"Full-screen popup");
+      const typeLabel=m.message_type==="both"?"Popup and notification":(m.message_type==="notification"?"Phone notification":"Popup announcement");
       return `<div class="msg-card" data-id="${m.id}">
         ${m.image_url?`<img class="msg-thumb" src="${escapeHtml(m.image_url)}" alt="">`:""}
         <div class="title">${escapeHtml(m.title||"(Untitled)")}</div>
