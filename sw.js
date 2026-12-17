@@ -1,6 +1,6 @@
 /* Monkey Scout service worker: app-shell caching, offline page fallback and Web Push. */
 const CACHE_PREFIX = "monkey-scout-";
-const CACHE_NAME = "monkey-scout-app-v3";
+const CACHE_NAME = "monkey-scout-app-v4";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -78,19 +78,34 @@ self.addEventListener("fetch", event => {
   if (request.mode === "navigate") {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
-      try {
-        const response = await fetch(request);
+      const pathname = url.pathname || "/";
+      let cached = await cache.match(request, { ignoreSearch: true });
+
+      // Clean URLs (for example /dashboard) may have an .html cache entry.
+      if (!cached && !pathname.endsWith("/") && !/\.[a-z0-9]+$/i.test(pathname)) {
+        cached = await cache.match(pathname + ".html");
+      }
+      if (!cached && pathname === "/") cached = await cache.match("/index.html");
+
+      // Refresh in the background. Do not make the user wait for cache.put().
+      const refresh = fetch(request).then(async response => {
         if (response && response.ok) {
-          await cache.put(request, response.clone());
-          // Also store the extensionless equivalent for clean URLs.
-          if (!/\.[a-z0-9]+$/i.test(url.pathname) && !url.pathname.endsWith("/")) {
-            await cache.put(url.pathname + ".html", response.clone());
+          const copy = response.clone();
+          event.waitUntil(cache.put(request, copy));
+          if (!/\.[a-z0-9]+$/i.test(pathname) && !pathname.endsWith("/")) {
+            event.waitUntil(cache.put(pathname + ".html", response.clone()));
           }
         }
         return response;
+      });
+      event.waitUntil(refresh.then(() => undefined).catch(() => undefined));
+
+      // Serve a cached page immediately when available.
+      if (cached) return cached;
+
+      try {
+        return await refresh;
       } catch (_) {
-        const cached = await cache.match(request);
-        if (cached) return cached;
         const fallback = await offlinePageFor(request.url, cache);
         return fallback || new Response(
           "You are offline. Reconnect to the internet and try again.",

@@ -2247,12 +2247,7 @@ body { background-color: var(--bg); color: var(--text); }
 @media(prefers-reduced-motion:reduce){.ms-global-logo,.ms-global-dots i{animation:none!important}}
 
 </style>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<script defer src="https://unpkg.com/docx@9/dist/index.iife.js"></script>
-<script defer src="https://unpkg.com/docx@9/dist/math.umd.cjs"></script>
-<script defer src="https://unpkg.com/docx@9/dist/html.umd.cjs"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<!-- Export libraries are loaded only when a user requests a Word export. -->
   <meta name="theme-color" content="#075C3B">
   <link rel="manifest" href="/manifest.json">
 </head>
@@ -7326,8 +7321,7 @@ async function downloadMergedAsPDF(includeMonkeyScout = false){
     // Outer overlay already provides the single Print / Save as PDF control.
     // Do not inject a second button inside the iframe document.
     const printHtml = "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + title + "</title><style>" + printCss + "</style></head><body>" +
-      built.innerHTML + "\n\n  <script src="/pwa.js" defer></script>
-</body></html>";
+      built.innerHTML + "</body></html>";
 
     const blob = new Blob([printHtml], { type: "text/html" });
     const blobUrl = URL.createObjectURL(blob);
@@ -7376,17 +7370,47 @@ async function downloadMergedAsPDF(includeMonkeyScout = false){
   }
 }
 
+// Keep the dashboard light: download export-only dependencies on first Word export.
+const monkeyScoutScriptPromises = new Map();
+function loadMonkeyScoutScript(src, readyCheck) {
+  if (typeof readyCheck === "function" && readyCheck()) return Promise.resolve();
+  if (monkeyScoutScriptPromises.has(src)) return monkeyScoutScriptPromises.get(src);
+  const promise = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => {
+      script.remove();
+      monkeyScoutScriptPromises.delete(src);
+      reject(new Error("Could not load an export component. Check your internet connection and try again."));
+    };
+    document.head.appendChild(script);
+  });
+  monkeyScoutScriptPromises.set(src, promise);
+  return promise;
+}
+
+async function ensureWordExportLibraries() {
+  await loadMonkeyScoutScript("https://unpkg.com/docx@9/dist/index.iife.js", () => !!window.docx);
+  await loadMonkeyScoutScript("https://unpkg.com/docx@9/dist/math.umd.cjs");
+  await loadMonkeyScoutScript("https://unpkg.com/docx@9/dist/html.umd.cjs", () => !!(window.docxHtml && window.docxHtml.htmlToContent));
+  await loadMonkeyScoutScript("https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js", () => typeof window.saveAs === "function");
+  await loadMonkeyScoutScript("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js", () => !!window.JSZip);
+  if (!window.docx || !window.docxHtml || !window.docxHtml.htmlToContent || typeof window.saveAs !== "function" || !window.JSZip) {
+    throw new Error("The Word export tools did not finish loading. Please retry.");
+  }
+}
+
 async function downloadMergedAsDocx(includeMonkeyScout = false){
   const btn = document.getElementById("downloadMergedDocxBtn");
   if (!btn) return;
-  if (!window.docx || !window.docxHtml || !window.docxHtml.htmlToContent || typeof saveAs === "undefined") {
-    alert("The Word export library did not load. Check your internet connection and refresh the page.");
-    return;
-  }
   const originalLabel = btn.innerHTML;
   btn.disabled = true;
-  btn.textContent = "Preparing Word…";
+  btn.textContent = "Loading Word tools…";
   try {
+    await ensureWordExportLibraries();
+    btn.textContent = "Preparing Word…";
     const root = buildMergedExportDocument();
     collapseExportLayout(root);
     // Prefer logical export-sections (one major academic unit each).

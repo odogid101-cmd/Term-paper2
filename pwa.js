@@ -79,7 +79,8 @@
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("/sw.js", { scope: "/" })
         .then(registration => {
-          registration.update().catch(() => {});
+          // The browser checks for service-worker updates automatically.
+          // Avoid forcing an extra network request on every page visit.
           registration.addEventListener("updatefound", () => {
             const worker = registration.installing;
             if (!worker) return;
