@@ -2,10 +2,14 @@
   "id": "/",
   "name": "Monkey Scout",
   "short_name": "Monkey Scout",
-  "description": "Your academic project workspace.",
+  "description": "Your academic project workspace. Install Monkey Scout for an app-like experience and cached offline access.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
   "background_color": "#075C3B",
   "theme_color": "#075C3B",
