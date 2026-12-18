@@ -20,6 +20,9 @@
 <title>Monkey Scout | Term Paper Generation & Academic Workspace</title>
 <!-- Desktop layout on all devices: fixed layout width, browser scales to fit -->
 <meta name="viewport" content="width=1100" />
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#075C3B">
+<script defer src="/pwa.js"></script>
 <meta property="og:image" content="https://i.postimg.cc/3xqH7Z6F/20261110-205017.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2194,7 +2197,7 @@ body { background-color: var(--bg); color: var(--text); }
 
 
 /* Monkey Scout global page loader and unified notification cards */
-.logo-dot{width:25px!important;height:25px!important;min-width:25px!important;border-radius:8px!important;background:#fff url("https://i.ibb.co/gGHgNv2/msl.png") center/contain no-repeat!important;box-shadow:none!important}
+.logo-dot{width:25px!important;height:25px!important;min-width:25px!important;border-radius:8px!important;background:#fff url("/monkeyscoutlogo.png") center/contain no-repeat!important;box-shadow:none!important}
 .logo-dot::after{display:none!important}
 .ms-generation-mark{overflow:hidden;background:#fff!important;padding:4px}
 .ms-generation-mark img{width:100%;height:100%;object-fit:contain;border-radius:10px;display:block}
@@ -2257,7 +2260,7 @@ body { background-color: var(--bg); color: var(--text); }
 <body>
 <div id="msGlobalLoader" role="status" aria-live="polite">
   <div class="ms-global-loader-card">
-    <img class="ms-global-logo" src="https://i.ibb.co/gGHgNv2/msl.png" alt="Monkey Scout"/>
+    <img class="ms-global-logo" src="/monkeyscoutlogo.png" alt="Monkey Scout"/>
     <div class="ms-global-brand">Monkey Scout</div>
     <div class="ms-global-caption" id="msGlobalLoaderCaption">Preparing your workspace…</div>
     <div class="ms-global-dots" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -2415,6 +2418,19 @@ body { background-color: var(--bg); color: var(--text); }
           <div style="font-size:26px;font-weight:800;margin-top:8px;color:var(--text);" id="dashStatImages">0</div>
         </div>
       </div>
+
+      <!-- Monkey Scout app downloads -->
+      <section class="ms-app-download-card" aria-label="Get Monkey Scout on your device" style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:17px 18px;margin-bottom:18px;box-shadow:var(--shadow-card);">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+          <img src="/monkeyscoutlogo.png" alt="" style="width:42px;height:42px;object-fit:contain;border-radius:10px;background:#fff;">
+          <div><div style="font-size:14px;font-weight:800;color:var(--text);">Get the Monkey Scout app</div><div style="font-size:11.5px;color:var(--muted);margin-top:3px;">Install it on your device for quicker access.</div></div>
+        </div>
+        <div style="display:flex;gap:9px;flex-wrap:wrap;">
+          <a href="/Monkey_Scout.apk" download="Monkey_Scout.apk" style="display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:10px;background:#087447;color:#fff;text-decoration:none;font-size:12px;font-weight:800;">Download for Android</a>
+          <button type="button" id="msInstallDesktopDashboard" onclick="window.MSInstallPWA && window.MSInstallPWA('desktop')" style="padding:10px 14px;border-radius:10px;background:#e8f4ed;color:#075b3d;font-size:12px;font-weight:800;cursor:pointer;">Install for Desktop</button>
+          <button type="button" id="msInstallIOSDashboard" onclick="window.MSInstallPWA && window.MSInstallPWA('ios')" style="padding:10px 14px;border-radius:10px;background:#eef2f7;color:#243447;font-size:12px;font-weight:800;cursor:pointer;">Install for iPhone</button>
+        </div>
+      </section>
 
       <!-- Quick actions -->
       <div style="margin-bottom:18px;">
@@ -5598,7 +5614,7 @@ function addLoadingMessage(message = "Preparing your academic document...") {
   container.id = "loadingMessage";
   container.innerHTML = `
     <div class="ms-generation-loader" role="status" aria-live="polite">
-      <div class="ms-generation-mark" aria-hidden="true"><img src="https://i.ibb.co/gGHgNv2/msl.png" alt=""/></div>
+      <div class="ms-generation-mark" aria-hidden="true"><img src="/monkeyscoutlogo.png" alt=""/></div>
       <div class="ms-generation-copy">
         <div class="ms-generation-title">Monkey Scout is working</div>
         <div class="ms-generation-subtitle">${escapeHTML(message)}</div>

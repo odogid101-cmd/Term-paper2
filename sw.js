@@ -1,6 +1,6 @@
 /* Monkey Scout service worker; preserves Web Push notifications. */
-const CACHE_NAME = "monkey-scout-static-v2";
-const STATIC_ASSETS = ["/", "/manifest.json", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png", "/favicon-32x32.png"];
+const CACHE_NAME = "monkey-scout-static-v3";
+const STATIC_ASSETS = ["/", "/manifest.json", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png", "/favicon-32x32.png", "/monkeyscoutlogo.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {

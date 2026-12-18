@@ -1,33 +1,40 @@
-/* Monkey Scout PWA setup and install prompt. */
+/* Monkey Scout PWA setup and device installation helpers. */
 (() => {
+  "use strict";
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("/sw.js", { scope: "/" })
         .catch(error => console.warn("Monkey Scout service worker:", error));
     });
   }
+
   let installEvent = null;
   window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
     installEvent = event;
-    if (document.getElementById("ms-pwa-install")) return;
-    const button = document.createElement("button");
-    button.id = "ms-pwa-install";
-    button.type = "button";
-    button.textContent = "Install Monkey Scout";
-    button.setAttribute("aria-label", "Install Monkey Scout app");
-    button.style.cssText = "position:fixed;right:16px;bottom:18px;z-index:2147483000;border:0;border-radius:999px;padding:12px 17px;background:#075C3B;color:#fff;font:700 13px system-ui;box-shadow:0 8px 24px #0003;cursor:pointer";
-    button.addEventListener("click", async () => {
-      if (!installEvent) return;
-      installEvent.prompt();
-      await installEvent.userChoice.catch(() => null);
-      installEvent = null;
-      button.remove();
-    });
-    document.body.appendChild(button);
   });
-  window.addEventListener("appinstalled", () => {
-    document.getElementById("ms-pwa-install")?.remove();
-    installEvent = null;
-  });
+
+  window.MSInstallPWA = async function (target) {
+    const isIOS = target === "ios" || /iphone|ipad|ipod/i.test(navigator.userAgent);
+    if (isIOS) {
+      alert("To install Monkey Scout on your iPhone or iPad:\n\n1. Open monkeyscout.cv in Safari.\n2. Tap the Share button.\n3. Select ‘Add to Home Screen’.\n4. Tap ‘Add’.\n\nMonkey Scout will then appear on your Home Screen like an app.");
+      return;
+    }
+
+    if (installEvent) {
+      try {
+        await installEvent.prompt();
+        await installEvent.userChoice;
+      } catch (error) {
+        console.warn("Monkey Scout installation:", error);
+      } finally {
+        installEvent = null;
+      }
+      return;
+    }
+
+    alert("To install Monkey Scout on your computer, open this website in Chrome or Edge, then use the Install icon in the address bar or open the browser menu and choose ‘Install Monkey Scout’ / ‘Apps → Install this site as an app’. If the option is unavailable, make sure the site is open over HTTPS.");
+  };
+
+  window.addEventListener("appinstalled", () => { installEvent = null; });
 })();
