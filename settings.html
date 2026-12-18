@@ -370,10 +370,11 @@ input:checked + .slider:before { transform: translateX(20px); }
 <div class="section-label">Download the app</div>
 <div class="upgrade-group" style="padding:16px;">
   <div style="font-weight:750;font-size:14px;margin-bottom:5px;">Use Monkey Scout on your device</div>
-  <div style="font-size:12px;color:var(--muted);line-height:1.55;margin-bottom:13px;">Choose the version that matches your device. Desktop and iPhone use the installable web app; Android uses the APK.</div>
+  <div style="font-size:12px;color:var(--muted);line-height:1.55;margin-bottom:13px;">Choose the version that matches your device. Choose browser installation or download the Windows installer. Android uses the APK.</div>
   <div style="display:grid;grid-template-columns:1fr;gap:9px;">
     <a href="/Monkey_Scout.apk" download="Monkey_Scout.apk" style="display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;border-radius:10px;background:#087447;color:#fff;text-decoration:none;font-size:13px;font-weight:800;">Download for Android (APK)</a>
-    <button type="button" onclick="window.MSInstallPWA && window.MSInstallPWA('desktop')" style="padding:12px;border:1px solid #cbdcd1;border-radius:10px;background:#e8f4ed;color:#075b3d;font-size:13px;font-weight:800;cursor:pointer;">Install for Desktop</button>
+    <button type="button" onclick="window.MSInstallPWA && window.MSInstallPWA('desktop')" style="padding:12px;border:1px solid #cbdcd1;border-radius:10px;background:#e8f4ed;color:#075b3d;font-size:13px;font-weight:800;cursor:pointer;">Install as Web App (Chrome / Edge)</button>
+    <a href="/downloads/MonkeyScoutSetup.exe" style="display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;border:1px solid #cbdcd1;border-radius:10px;background:#14251e;color:#fff;text-decoration:none;font-size:13px;font-weight:800;">Download Windows Installer (.exe)</a>
     <button type="button" onclick="window.MSInstallPWA && window.MSInstallPWA('ios')" style="padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg-soft);color:var(--text);font-size:13px;font-weight:800;cursor:pointer;">Install for iPhone</button>
   </div>
 </div>

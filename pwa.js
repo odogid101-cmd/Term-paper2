@@ -33,8 +33,26 @@
       return;
     }
 
-    alert("To install Monkey Scout on your computer, open this website in Chrome or Edge, then use the Install icon in the address bar or open the browser menu and choose ‘Install Monkey Scout’ / ‘Apps → Install this site as an app’. If the option is unavailable, make sure the site is open over HTTPS.");
+    showInstallNotice("Browser installation is not available from this page right now. In Microsoft Edge, open Settings and more (⋯) → Apps → Install this site as an app. In Chrome, open the ⋮ menu → Cast, save and share → Install page as app. Alternatively, download the Windows installer below.");
   };
+
+  function showInstallNotice(message) {
+    let notice = document.getElementById("msInstallNotice");
+    if (!notice) {
+      notice = document.createElement("div");
+      notice.id = "msInstallNotice";
+      notice.setAttribute("role", "status");
+      notice.style.cssText = "position:fixed;z-index:999999;left:50%;bottom:22px;transform:translateX(-50%);width:min(560px,calc(100% - 32px));padding:15px 17px;border-radius:13px;background:#14251e;color:#fff;box-shadow:0 12px 35px rgba(0,0,0,.25);font:13px/1.55 Arial,sans-serif;";
+      document.body.appendChild(notice);
+    }
+    notice.textContent = message;
+    const close = document.createElement("button");
+    close.type = "button";
+    close.textContent = "Dismiss";
+    close.style.cssText = "display:block;margin:10px 0 0 auto;padding:6px 12px;border:0;border-radius:7px;background:#d9f3e5;color:#075b3d;font-weight:700;cursor:pointer;";
+    close.addEventListener("click", () => notice.remove());
+    notice.appendChild(close);
+  }
 
   window.addEventListener("appinstalled", () => { installEvent = null; });
 })();
