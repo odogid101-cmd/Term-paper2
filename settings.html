@@ -303,36 +303,7 @@ input:checked + .slider:before { transform: translateX(20px); }
   margin-top: 28px;
   line-height: 1.5;
 }
-
-/* Progressive Web App installation */
-.pwa-card {
-  background: linear-gradient(135deg, #ffffff 0%, #f0f8f3 100%);
-  border: 1px solid rgba(8,116,71,.16);
-  border-radius: 16px;
-  padding: 17px;
-  margin-bottom: 10px;
-  box-shadow: var(--shadow);
-}
-.pwa-card-top { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
-.pwa-app-icon {
-  width:48px;height:48px;border-radius:14px;display:grid;place-items:center;
-  color:#fff;background:linear-gradient(145deg,#10a66c,#075c3b);
-  font-size:21px;font-weight:800;box-shadow:0 8px 18px rgba(8,116,71,.2);
-}
-.pwa-card-title {font-size:14px;font-weight:800;color:var(--text);}
-.pwa-card-copy {font-size:12px;line-height:1.65;color:var(--muted);margin-top:4px;}
-.pwa-install-btn {
-  width:100%;border:0;border-radius:11px;padding:13px 15px;
-  background:var(--gradient);color:#fff;font-size:13px;font-weight:800;
-  cursor:pointer;box-shadow:0 8px 18px rgba(8,116,71,.2);
-}
-.pwa-install-btn:disabled {opacity:.55;cursor:not-allowed;}
-.pwa-install-status {font-size:11.5px;line-height:1.55;color:var(--muted);margin-top:10px;}
-.pwa-help {font-size:11.5px;line-height:1.6;color:var(--muted);margin-top:8px;}
-
 </style>
-  <meta name="theme-color" content="#075C3B">
-  <link rel="manifest" href="/manifest.json">
 </head>
 <body>
 
@@ -381,21 +352,6 @@ input:checked + .slider:before { transform: translateX(20px); }
   </label>
 </div>
 
-
-
-<div class="section-label">Monkey Scout App</div>
-<section class="pwa-card" aria-labelledby="pwaCardTitle">
-  <div class="pwa-card-top">
-    <div class="pwa-app-icon" aria-hidden="true">MS</div>
-    <div>
-      <div class="pwa-card-title" id="pwaCardTitle">Install Monkey Scout</div>
-      <p class="pwa-card-copy">Add Monkey Scout to your device for a faster, app-like experience and access to previously cached pages when offline.</p>
-    </div>
-  </div>
-  <button type="button" class="pwa-install-btn" id="ms-settings-install">Download / Install App</button>
-  <p class="pwa-install-status" id="ms-install-status" role="status" aria-live="polite">Checking whether this device supports installation…</p>
-  <p class="pwa-help" id="ms-install-help">Your browser may show an installation confirmation. On iPhone or iPad, use Safari's Share menu and choose “Add to Home Screen”.</p>
-</section>
 
 <div class="toggle-row">
   <div class="label-wrap">
@@ -953,6 +909,5 @@ async function onPushToggleChange(e) {
 document.getElementById("pushToggle")?.addEventListener("change", onPushToggleChange);
 refreshPushUI();
 </script>
-  <script src="/pwa.js" defer></script>
 </body>
 </html>
