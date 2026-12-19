@@ -7,7 +7,7 @@
   "license": "UNLICENSED",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win nsis",
+    "dist": "electron-builder --win",
     "dist:portable": "electron-builder --win portable"
   },
   "devDependencies": {
@@ -25,9 +25,11 @@
       "main.js",
       "preload.js",
       "offline.html",
-      "package.json"
+      "package.json",
+      "icon.ico"
     ],
     "win": {
+      "icon": "icon.ico",
       "target": [
         {
           "target": "nsis",
@@ -44,7 +46,10 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Monkey Scout"
+      "shortcutName": "Monkey Scout",
+      "installerIcon": "icon.ico",
+      "uninstallerIcon": "icon.ico",
+      "installerHeaderIcon": "icon.ico"
     }
   }
 }
