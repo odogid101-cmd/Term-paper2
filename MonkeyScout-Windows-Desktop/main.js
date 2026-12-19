@@ -29,6 +29,7 @@ function createWindow() {
     show: false,
     backgroundColor: "#f7faf8",
     autoHideMenuBar: true,
+    icon: path.join(__dirname, "icon.ico"),   // ← Added this
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
