@@ -2256,6 +2256,36 @@ body { background-color: var(--bg); color: var(--text); }
 <script defer src="https://unpkg.com/docx@9/dist/html.umd.cjs"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<style id="ms-installed-app-download-visibility">
+  /* The download/install panel is only for people using Monkey Scout in a browser. */
+  html.ms-installed-app .ms-app-download-card {
+    display: none !important;
+  }
+</style>
+<script>
+(function () {
+  try {
+    var ua = navigator.userAgent || "";
+    var isStandalone =
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      (window.matchMedia && window.matchMedia("(display-mode: minimal-ui)").matches) ||
+      navigator.standalone === true;
+
+    var isElectron = /Electron/i.test(ua);
+    var isAndroidWebView = /;\\s*wv\\)/i.test(ua) || (/Android/i.test(ua) && /Version\\/\\d+/i.test(ua) && !/Chrome\\/\\d+/i.test(ua));
+    var isIOSWebView = /(iPhone|iPad|iPod)/i.test(ua) && !/Safari/i.test(ua);
+    var isNativeWrapper = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform()) ||
+                          !!window.cordova ||
+                          /MonkeyScoutApp/i.test(ua);
+
+    if (isStandalone || isElectron || isAndroidWebView || isIOSWebView || isNativeWrapper) {
+      document.documentElement.classList.add("ms-installed-app");
+    }
+  } catch (e) {}
+})();
+</script>
+
 </head>
 <body>
 <div id="msGlobalLoader" role="status" aria-live="polite">
@@ -2428,7 +2458,7 @@ body { background-color: var(--bg); color: var(--text); }
         <div style="display:flex;gap:9px;flex-wrap:wrap;">
           <a href="/Monkey_Scout.apk" download="Monkey_Scout.apk" style="display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:10px;background:#087447;color:#fff;text-decoration:none;font-size:12px;font-weight:800;">Download for Android</a>
           <button type="button" id="msInstallDesktopDashboard" onclick="window.MSInstallPWA && window.MSInstallPWA('desktop')" style="padding:10px 14px;border-radius:10px;background:#e8f4ed;color:#075b3d;font-size:12px;font-weight:800;cursor:pointer;">Install as Web App</button>
-          <a href="/downloads/MonkeyScoutSetup.exe" style="display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:10px;background:#14251e;color:#fff;text-decoration:none;font-size:12px;font-weight:800;">Download Windows (.exe)</a>
+          <a href="https://github.com/odogid101-cmd/Term-paper2/releases/download/MonkeyScout/Monkey-Scout-Windows-Installers.zip" style="display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:10px;background:#14251e;color:#fff;text-decoration:none;font-size:12px;font-weight:800;">Download Windows (.exe)</a>
           <button type="button" id="msInstallIOSDashboard" onclick="window.MSInstallPWA && window.MSInstallPWA('ios')" style="padding:10px 14px;border-radius:10px;background:#eef2f7;color:#243447;font-size:12px;font-weight:800;cursor:pointer;">Install for iPhone</button>
         </div>
       </section>

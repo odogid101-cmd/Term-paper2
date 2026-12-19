@@ -307,6 +307,36 @@ input:checked + .slider:before { transform: translateX(20px); }
   line-height: 1.5;
 }
 </style>
+
+<style id="ms-installed-app-download-visibility">
+  /* The download/install panel is only for people using Monkey Scout in a browser. */
+  html.ms-installed-app .ms-app-download-card {
+    display: none !important;
+  }
+</style>
+<script>
+(function () {
+  try {
+    var ua = navigator.userAgent || "";
+    var isStandalone =
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      (window.matchMedia && window.matchMedia("(display-mode: minimal-ui)").matches) ||
+      navigator.standalone === true;
+
+    var isElectron = /Electron/i.test(ua);
+    var isAndroidWebView = /;\\s*wv\\)/i.test(ua) || (/Android/i.test(ua) && /Version\\/\\d+/i.test(ua) && !/Chrome\\/\\d+/i.test(ua));
+    var isIOSWebView = /(iPhone|iPad|iPod)/i.test(ua) && !/Safari/i.test(ua);
+    var isNativeWrapper = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform()) ||
+                          !!window.cordova ||
+                          /MonkeyScoutApp/i.test(ua);
+
+    if (isStandalone || isElectron || isAndroidWebView || isIOSWebView || isNativeWrapper) {
+      document.documentElement.classList.add("ms-installed-app");
+    }
+  } catch (e) {}
+})();
+</script>
+
 </head>
 <body>
 
@@ -367,6 +397,7 @@ input:checked + .slider:before { transform: translateX(20px); }
   </label>
 </div>
 
+<section class="ms-app-download-card" aria-label="Get Monkey Scout on your device">
 <div class="section-label">Download the app</div>
 <div class="upgrade-group" style="padding:16px;">
   <div style="font-weight:750;font-size:14px;margin-bottom:5px;">Use Monkey Scout on your device</div>
@@ -374,10 +405,11 @@ input:checked + .slider:before { transform: translateX(20px); }
   <div style="display:grid;grid-template-columns:1fr;gap:9px;">
     <a href="/Monkey_Scout.apk" download="Monkey_Scout.apk" style="display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;border-radius:10px;background:#087447;color:#fff;text-decoration:none;font-size:13px;font-weight:800;">Download for Android (APK)</a>
     <button type="button" onclick="window.MSInstallPWA && window.MSInstallPWA('desktop')" style="padding:12px;border:1px solid #cbdcd1;border-radius:10px;background:#e8f4ed;color:#075b3d;font-size:13px;font-weight:800;cursor:pointer;">Install as Web App (Chrome / Edge)</button>
-    <a href="/downloads/MonkeyScoutSetup.exe" style="display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;border:1px solid #cbdcd1;border-radius:10px;background:#14251e;color:#fff;text-decoration:none;font-size:13px;font-weight:800;">Download Windows Installer (.exe)</a>
+    <a href="https://github.com/odogid101-cmd/Term-paper2/releases/download/MonkeyScout/Monkey-Scout-Windows-Installers.zip" style="display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;border:1px solid #cbdcd1;border-radius:10px;background:#14251e;color:#fff;text-decoration:none;font-size:13px;font-weight:800;">Download Windows Installer (.exe)</a>
     <button type="button" onclick="window.MSInstallPWA && window.MSInstallPWA('ios')" style="padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg-soft);color:var(--text);font-size:13px;font-weight:800;cursor:pointer;">Install for iPhone</button>
   </div>
 </div>
+</section>
 
 <div class="section-label">Account</div>
 <div class="setting-item" onclick="openModal('passwordModal')">
