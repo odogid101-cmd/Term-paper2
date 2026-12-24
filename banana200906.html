@@ -127,6 +127,8 @@ body{background:var(--bg);background-image:radial-gradient(800px 360px at 0% -10
     <div class="stat"><div class="label">Projects</div><div class="value" id="statProjects">—</div></div>
     <div class="stat"><div class="label">Sections</div><div class="value" id="statSections">—</div></div>
     <div class="stat"><div class="label">Suspended</div><div class="value" id="statSuspended">—</div></div>
+    <div class="stat"><div class="label">Unique visitors</div><div class="value" id="statUniqueVisitors">—</div></div>
+    <div class="stat"><div class="label">Total visits</div><div class="value" id="statTotalVisits">—</div></div>
   </div>
   <div class="tabs">
     <button type="button" class="tab-btn active" data-tab="users">Users</button>
@@ -256,6 +258,8 @@ async function loadStats(){
   document.getElementById("statProjects").textContent=data.total_projects??"—";
   document.getElementById("statSections").textContent=data.total_sections??"—";
   document.getElementById("statSuspended").textContent=data.suspended_users??"—";
+  document.getElementById("statUniqueVisitors").textContent=Number(data.unique_visitors??0).toLocaleString();
+  document.getElementById("statTotalVisits").textContent=Number(data.total_visits??0).toLocaleString();
 }
 
 async function loadUsers(q){

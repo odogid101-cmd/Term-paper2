@@ -237,6 +237,7 @@
           <a class="btn btn-outline" href="#workflow">Explore How It Works</a>
         </div>
         <div class="trust-line"><span class="trust-check">✓</span> A structured workspace from project idea to finished document.</div>
+        <div class="trust-line" id="visitorCounter" aria-live="polite" style="margin-top:10px;font-size:13px;color:#64748b;"><span class="trust-check">↗</span> <strong id="visitorCountValue">Loading visitor count…</strong> <span>visits</span></div>
       </div>
       <div class="hero-art" aria-label="Monkey Scout academic workspace illustration">
         <div class="art-halo"></div>
@@ -344,6 +345,36 @@
 (function(){
   "use strict";
   const API_BASE = "https://term-paper-n4kl.onrender.com";
+  // One anonymous browser token; the server counts it again only after 24 hours.
+  (async function trackSiteVisitor(){
+    const output = document.getElementById("visitorCountValue");
+    if (!output) return;
+    try {
+      let visitorId = localStorage.getItem("ms_public_visitor_id");
+      if (!visitorId || !/^[a-f0-9-]{32,36}$/i.test(visitorId)) {
+        visitorId = (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+              const r = Math.random() * 16 | 0;
+              return (c === "x" ? r : (r & 3 | 8)).toString(16);
+            });
+        localStorage.setItem("ms_public_visitor_id", visitorId);
+      }
+      const response = await fetch(API_BASE + "/track-visitor", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({visitor_id: visitorId})
+      });
+      if (!response.ok) throw new Error("Visitor count unavailable");
+      const data = await response.json();
+      const count = Number(data.total_visits || 0);
+      output.textContent = count >= 1000
+        ? (count / 1000).toFixed(count >= 10000 ? 0 : 1).replace(/\.0$/, "")
+        : count.toLocaleString();
+    } catch (_) {
+      output.textContent = "Visitor count temporarily unavailable";
+    }
+  })();
   const landingView = document.getElementById("landingView");
   const authView = document.getElementById("authView");
   const authTitle = document.getElementById("authTitle");
