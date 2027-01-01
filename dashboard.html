@@ -5698,9 +5698,121 @@ async function workflowJSON(url, payload, fallback){
   const response=await fetch(`${API_URL}${url}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
   let data={};
   try{data=await response.json();}catch(_){throw new Error("The server returned an unreadable response.");}
-  if(!response.ok)throw new Error(data.error||fallback||"The request failed.");
+  if(!response.ok){
+    const err = new Error(data.error||fallback||"The request failed.");
+    err.status = response.status;
+    err.payload = data;
+    throw err;
+  }
   return data;
 }
+
+/** Global Pull Next queue + AI cooldown helpers (per-project isolation stays on the server). */
+let pullNextCooldownUntil = 0;
+
+function pullNextCooldownRemaining(){
+  return Math.max(0, Math.ceil((pullNextCooldownUntil - Date.now()) / 1000));
+}
+
+function armPullNextCooldown(seconds){
+  const s = Math.max(0, Number(seconds) || 0);
+  if (s <= 0) return;
+  pullNextCooldownUntil = Math.max(pullNextCooldownUntil, Date.now() + s * 1000);
+}
+
+async function waitForPullNextJob(jobId, userId, projectId, onStatus){
+  const maxAttempts = 180; // ~6 minutes of polling
+  for (let attempt = 0; attempt < maxAttempts; attempt++){
+    if (typeof onStatus === "function") {
+      try { onStatus({ phase: "poll", attempt }); } catch(_){}
+    }
+    const url = `${API_URL}/pull-next/status?user_id=${encodeURIComponent(userId)}&job_id=${encodeURIComponent(jobId)}`;
+    let response, data = {};
+    try {
+      response = await fetch(url, { method: "GET", cache: "no-store" });
+      try { data = await response.json(); } catch(_){ data = {}; }
+    } catch (netErr) {
+      await new Promise(r => setTimeout(r, 2000));
+      continue;
+    }
+    if (data.cooldown_seconds) armPullNextCooldown(data.cooldown_seconds);
+    if (data.status === "done" || (data.result && data.title) || data.done) {
+      return data;
+    }
+    if (data.status === "error" || (response && response.status >= 400 && data.error && data.status !== "queued" && data.status !== "processing")) {
+      const err = new Error(data.error || "Pull Next failed in queue.");
+      err.payload = data;
+      err.status = response ? response.status : 500;
+      throw err;
+    }
+    // Still queued / processing
+    if (typeof onStatus === "function") {
+      try {
+        onStatus({
+          phase: data.status || "queued",
+          place: data.place,
+          ahead: data.ahead,
+          cooldown: data.cooldown_seconds || 0,
+          message: data.message
+        });
+      } catch(_){}
+    }
+    const waitMs = (data.cooldown_seconds && data.cooldown_seconds > 0)
+      ? Math.min(5000, 1000 + data.cooldown_seconds * 50)
+      : (data.status === "processing" ? 2500 : 1800);
+    await new Promise(r => setTimeout(r, waitMs));
+  }
+  throw new Error("Timed out waiting in the Pull Next queue. Your place was saved — try Pull Next again.");
+}
+
+async function requestPullNextSection(userId, projectId, onStatus){
+  const remaining = pullNextCooldownRemaining();
+  if (remaining > 0) {
+    const err = new Error(`AI limit pause: try again in about ${remaining}s.`);
+    err.payload = { queue_paused: true, cooldown_seconds: remaining };
+    err.status = 429;
+    throw err;
+  }
+  let data;
+  try {
+    data = await workflowJSON("/pull-next", {
+      user_id: userId,
+      project_id: projectId,
+      action: "next"
+    }, "Could not generate next section.");
+  } catch (err) {
+    const p = err.payload || {};
+    if (p.cooldown_seconds) armPullNextCooldown(p.cooldown_seconds);
+    if (p.job_id && (err.status === 202 || p.queued)) {
+      data = p;
+    } else if (err.status === 429) {
+      throw err;
+    } else {
+      throw err;
+    }
+  }
+  if (data && data.cooldown_seconds) armPullNextCooldown(data.cooldown_seconds);
+  // Immediate result
+  if (data && !data.queued && (data.result || data.done || data.skipped)) {
+    return data;
+  }
+  // Queued — poll until this project's job finishes
+  if (data && (data.queued || data.status === "queued" || data.status === "processing") && data.job_id) {
+    if (typeof onStatus === "function") {
+      try {
+        onStatus({
+          phase: "queued",
+          place: data.place,
+          ahead: data.ahead,
+          message: data.message || "Waiting in the Pull Next queue…"
+        });
+      } catch(_){}
+    }
+    return await waitForPullNextJob(data.job_id, userId, projectId, onStatus);
+  }
+  return data;
+}
+
 
 function resetWorkflowView(){
   document.getElementById("chatArea").innerHTML="";
@@ -8791,8 +8903,22 @@ async function handleWorkflowAction(button,container){
         : (hasFig ? "Full chapter rewritten. Figures were kept." : "Full chapter rewritten (no figures in this section).")));
       try { await refreshListOfFigures(); } catch(_){}
     } else if(action==="next"){
-      const d=await workflowJSON("/pull-next",{user_id:userId,project_id:projectId,action:"next"},"Could not generate next section.");
+      if (pullNextCooldownRemaining() > 0) {
+        throw new Error(`AI limit pause: Pull Next is inactive for about ${pullNextCooldownRemaining()}s to reduce token usage.`);
+      }
+      const d = await requestPullNextSection(userId, projectId, (st) => {
+        if (!st) return;
+        if (st.phase === "queued" || st.phase === "poll") {
+          const place = st.place ? ` (place ${st.place})` : "";
+          addLoadingMessage(`In Pull Next queue${place}… Your paper stays private; only one section generates at a time.`);
+        } else if (st.phase === "processing") {
+          addLoadingMessage("Monkey Scout is writing your next section…");
+        } else if (st.cooldown && st.cooldown > 0) {
+          addLoadingMessage(`AI limit pause (~${st.cooldown}s). Queue is waiting…`);
+        }
+      });
       if(d.done){showMergeControl();addWorkflowStatus(d.message||"All sections have been generated.");return;}
+      if(d.skipped){addWorkflowStatus(d.message||"Section skipped.");return;}
       if(!d.result||!d.title||!Number.isInteger(Number(d.order_no)))throw new Error("The server returned an incomplete section.");
       addWorkflowSection({...d,project_id:projectId,toc_code:activeTocCode,kind:"chapter"});
       activeChatHistory.push({prompt:"Pull Next: "+d.title,result:d.result,isPaper:true,workflow:true,project_id:projectId,order_no:d.order_no,kind:"chapter"});saveChatSession();
@@ -8804,7 +8930,11 @@ async function handleWorkflowAction(button,container){
         try{const tocContainer=document.querySelector('#chatArea .chat-msg[data-kind="toc"]');if(tocContainer)await updateCurrentTOC(tocContainer.querySelector('[data-action="update-toc"]'),tocContainer);}catch(syncError){addWorkflowStatus("Section saved, but TOC page numbers could not be refreshed: "+syncError.message);}
       }
     }
-  }catch(err){alert(err.message||"Workflow action failed.");}
+  }catch(err){
+    const p = err && err.payload;
+    if (p && p.cooldown_seconds) armPullNextCooldown(p.cooldown_seconds);
+    alert(err.message||"Workflow action failed.");
+  }
   finally{
     if(showNextLoader) removeLoadingMessage();
     workflowBusy=false;
